@@ -9217,6 +9217,12 @@ function ceilingFall10(t) {   // 11.53: the ceiling comes down behind them (x 33
     ctx.globalAlpha = a; ctx.drawImage(E10.dust, 320 + 150 * hash(i * 6.3) - 70 * eo(clamp(v / 4)) - r, 90 + 190 * hash(i * 8.1) - 40 * v - r * .8, r * 2, r * 1.6); }
   ctx.globalAlpha = 1; ctx.restore();
 }
+function blastDust10(t) {   // dust pushed from the right: soft pale-brown puffs sweeping right -> left across the three (screen space)
+  const u = t - BL10.t0; if (u < -.05 || u > 2.6) return; ctx.save(); ctx.setTransform(RS, 0, 0, RS, 0, 0);
+  for (let i = 0; i < 9; i++) { const d0 = .12 * hash(i * 3.7), v = u - d0; if (v < 0 || v > 2.2) continue; const x = W + 120 - (W + 400) * eo(clamp(v / 1.6)) * (.8 + .2 * hash(i)), y = 420 + 300 * hash(i * 5.1), r = 120 + 110 * hash(i * 2.3);
+    ctx.globalAlpha = .34 * (1 - ss(1.0, 2.2, v)) * ss(0, .15, v); ctx.drawImage(E10.dust, x - r, y - r * .7, r * 2, r * 1.4); }
+  ctx.globalAlpha = 1; ctx.restore();
+}
 function grit10(t, q) {   // light grit / dust falling from the ceiling (screen-space, a function of t)
   if (q < .02) return; ctx.save(); ctx.setTransform(RS, 0, 0, RS, 0, 0);
   for (let i = 0; i < 46; i++) { const sp = 90 + 170 * hash(i * 1.9), ph = (t * sp / 900 + hash(i * 3.3)) % 1, x = 10 + (W - 20) * hash(i * 5.7), y = 150 + ph * 760, s = 1.2 + 2.2 * hash(i * 9.1);
@@ -9230,6 +9236,16 @@ function walk10(t, segs, limp, fw) {   // chain of foot-locked walks (Jack's wra
   if (t < t0 && i === 0) return { X: X0, LG: standLG(fw, limp ? .55 : .5), walking: false, D: 0, hitch: 0 };
   return limp ? walkLimp9(t, X0, X1, t0, t1, fw) : walkX6(t, X0, X1, t0, t1, fw, false);
 }
+/* 11.53: the air pressure + dust from the right push the three a few steps to the LEFT (the way they face): feet-locked stumble 11.53–11.88, back to the spot 12.05–13.0 */
+const BL10 = { t0: X10.rockT, t1: X10.rockT + .35, r0: 12.05, r1: 13.0, end: 13.2, dJ: 50, dD: 34, dN: 38 };
+function blast10(t, Xb, d, limp, fw) {   // -> null outside the window; else {X, LG, walking, hitch, off}
+  if (t < BL10.t0 || t >= BL10.end) return null;
+  const W = limp ? walkLimp9(Math.min(t, BL10.r0), Xb, Xb - d, BL10.t0, BL10.t1, fw) : walkX6(Math.min(t, BL10.r0), Xb, Xb - d, BL10.t0, BL10.t1, fw, false);
+  if (t < BL10.r0) return { X: W.X, LG: W.LG, walking: W.walking, hitch: W.hitch || 0, off: Xb - W.X };
+  const u = eio(clamp((t - BL10.r0) / (BL10.r1 - BL10.r0))), off = d * (1 - u); return { X: Xb - off, LG: W.LG, walking: false, hitch: 0, off };
+}
+const blastK10 = { push: t => ss(BL10.t0, BL10.t0 + .2, t) * (1 - ss(BL10.t0 + .55, BL10.t0 + 1.2, t)), shield: t => ss(BL10.t0, BL10.t0 + .12, t) * (1 - ss(BL10.t0 + .6, BL10.t0 + 1.0, t)),
+  bal: t => ss(BL10.t0 + .3, BL10.t0 + .55, t) * (1 - ss(BL10.t0 + 1.1, BL10.t0 + 1.5, t)), brush: t => ss(12.2, 12.45, t) * (1 - ss(12.95, 13.25, t)) };
 function crew10(t, face) {   // face: +1 = 1a (turned to the terminal) · -1 = 1b / 1c (after the turn)
   const q = q10(t), sh = q * Math.sin(t * 9), fw = face;
   const gaze = (a, b, c, d) => lerp(lerp(a, b, ss(10.9, 11.6, t)), lerp(c, d, ss(14.1, 14.8, t)), ss(14.1, 14.8, t));
@@ -9240,19 +9256,29 @@ function crew10(t, face) {   // face: +1 = 1a (turned to the terminal) · -1 = 1
     D = danSt(t, { X: -125, Y: GROUND - 34, fw, LG: standLG(fw, .4), hx: 1.2 * Math.sin(t * .7), lean: .03 + .02 * sh, E: DAN_E(t > 6.2 ? .72 : .66, { bl: 1.3, br: 1.3 }), wind: 0, rimA: 0, look: .7 + .1 * Math.sin(t * 1.3), lookY: .1, tilt: -.02, dir: .4, sc: .96, an: AD.an, af: AD.af }); D.mouth = mouth10(t, 'แดน') * .85; D.up9 = true;
     N = niranSt(t, { X: -30, Y: GROUND - 18, fw, LG: standLG(fw, .5), hx: .8 * Math.sin(t * .5 + 1), lean: .05 + .02 * sh, NE: niranE([[0, 'wary'], [4.4, 'hard'], [6.8, 'firm']], t), mouth: mouth10(t, 'นิรัญ'), look: .85, lookY: .1, tilt: .02, wind: 0, rim: .35, rimCol: '#a8d4d0', an: AN.an, af: AN.af, hN: 'relax', hF: 'relax' }); N.pouchFolio = true; N.up9 = true;
   } else {
-    const Wd = walk10(t, SEG10.D, false, fw), Wn = walk10(t, SEG10.N, false, fw), Wj = walk10(t, SEG10.J, true, fw);
+    let Wd = walk10(t, SEG10.D, false, fw), Wn = walk10(t, SEG10.N, false, fw), Wj = walk10(t, SEG10.J, true, fw);
     const B = { D: walk10(t - .06, SEG10.D, false, fw), N: walk10(t - .06, SEG10.N, false, fw), J: walk10(t - .06, SEG10.J, true, fw) };
     const aD = walkF9(Wd, B.D), aN = walkF9(Wn, B.N), aJ = walkF9(Wj, B.J), AD = armsAt9(Wd.D, t, 9, aD), AN = armsAt9(Wn.D, t, 31, aN), AJ = armsAt9(Wj.D, t, 3, aJ, .26);
+    const bD = blast10(t, Wd.X, BL10.dD, false, fw), bN = blast10(t, Wn.X, BL10.dN, false, fw), bJ = blast10(t, Wj.X, BL10.dJ, true, fw);
+    if (bD) Wd = Object.assign({}, Wd, bD); if (bN) Wn = Object.assign({}, Wn, bN); if (bJ) Wj = Object.assign({}, Wj, bJ);
+    const K = blastK10, push = K.push(t), shield = K.shield(t), bal = K.bal(t), brush = K.brush(t), reach = ss(11.6, 11.85, t) * (1 - ss(12.5, 13.0, t));
     const lJ = ss(17.0, 18.3, t), lk = {   // gaze: back at the screen -> back at the heap -> ahead at the lights
       J: lerp(lerp(-.5, -.62, ss(10.9, 11.6, t)), .6, lJ), N: lerp(lerp(-.4, -.62, ss(10.9, 11.6, t)), .85, ss(14.2, 14.9, t)), D: lerp(lerp(.15, -.55, ss(10.9, 11.6, t)), .85, ss(14.6, 15.2, t)) };
-    const rise = ss(11.53, 11.85, t) * (1 - ss(13.4, 14.4, t)), pull = ss(7.35, 7.7, t) * (1 - ss(10.4, 11.2, t));   // Jack: a hand at the chest at the crash · Dan: the arm that waves them back
-    const jb = { X: Wj.X, Y: GROUND, fw, LG: Wj.LG, walk: Wj.walking ? .8 : 0, lean: .05 + .06 * Wj.hitch + .05 * rise + .02 * sh, E: exprAtT([[0, 'worry'], [11.53, 'shock'], [12.9, 'gulp'], [15.0, 'worry'], [17.4, 'gulp'], [19.2, 'worry']], t), mouth: mouth10(t, 'แจ็ค'), wind: 0, rimA: .28, rim: '#a8d4d0', armShadow: true, packBottle: true, tilt: .03 + .02 * sh, look: lk.J, lookY: .05, up9: true };
+    const rise = brush, pull = ss(7.35, 7.7, t) * (1 - ss(10.4, 11.2, t));   // Jack: a hand at the chest at the crash · Dan: the arm that waves them back
+    const jb = { X: Wj.X, Y: GROUND, fw, LG: Wj.LG, walk: Wj.walking ? .8 : 0, lean: .05 + .06 * Wj.hitch + .05 * rise + .02 * sh + .14 * push + .12 * bal * (.6 + .4 * Math.sin(t * 9)), E: exprAtT([[0, 'worry'], [11.53, 'shock'], [12.9, 'gulp'], [15.0, 'worry'], [17.4, 'gulp'], [19.2, 'worry']], t), mouth: mouth10(t, 'แจ็ค'), wind: 0, rimA: .28, rim: '#a8d4d0', armShadow: true, packBottle: true, tilt: .03 + .02 * sh + .05 * push, look: lk.J, lookY: .05, up9: true };
     let an = AJ.an, hN = 'relax'; { const k = jackSt(t, Object.assign({}, jb, { tN: [26, 58] })); an = [lerp(an[0], k.an[0], rise), lerp(an[1], k.an[1], rise)]; hN = rise > .5 ? 'open' : 'relax'; }
-    J = jackSt(t, Object.assign({}, jb, { an, af: AJ.af, hN, hF: 'relax' })); jackFeet9(J);
-    const db = { X: Wd.X, Y: GROUND - 34, fw, LG: Wd.LG, walk: Wd.walking ? .8 : 0, lean: .04 + .02 * sh, E: DAN_E(t < 11 ? .76 : .7, { bl: 1.4, br: 1.4 }), wind: 0, rimA: 0, look: lk.D, lookY: .05, tilt: -.02, dir: .45, sc: .96 };
-    let dAn = AD.an, dH = 'relax'; { const k = danSt(t, Object.assign({}, db, { tN: [-40, 44] })); dAn = [lerp(dAn[0], k.an[0], pull), lerp(dAn[1], k.an[1], pull)]; dH = pull > .5 ? 'open' : 'relax'; }
-    D = danSt(t, Object.assign({}, db, { an: dAn, af: AD.af, hN: dH })); D.mouth = mouth10(t, 'แดน') * .85; D.up9 = true;
-    N = niranSt(t, { X: Wn.X, Y: GROUND - 18, fw, LG: Wn.LG, walk: Wn.walking ? .8 : 0, lean: .05 + .03 * rise + .02 * sh, NE: niranE([[0, 'hard'], [11.53, 'wary'], [14.6, 'firm'], [17.3, 'tired']], t), mouth: mouth10(t, 'นิรัญ'), look: lk.N, lookY: 0, tilt: .02, wind: 0, rim: .3, rimCol: '#a8d4d0', an: AN.an, af: AN.af, hN: 'relax', hF: 'relax' }); N.pouchFolio = true; N.up9 = true;
+    let af = AJ.af;
+    { const sh2 = jackSt(t, Object.assign({}, jb, { tN: [24, -18], tF: [18, -8] })); an = [lerp(an[0], sh2.an[0], shield), lerp(an[1], sh2.an[1], shield)]; af = [lerp(af[0], sh2.af[0], shield), lerp(af[1], sh2.af[1], shield)]; if (shield > .5) hN = 'open';   // arms up in front of the face
+      an = [lerp(an[0], 1.1, bal), lerp(an[1], 1.45, bal)]; af = [lerp(af[0], .75, bal), lerp(af[1], 1.25, bal)]; if (bal > .5) hN = 'open'; }   // both arms out for balance (nearly falls, does not)
+    J = jackSt(t, Object.assign({}, jb, { an, af, hN, hF: shield > .5 || bal > .5 ? 'open' : 'relax' })); jackFeet9(J);
+    const db = { X: Wd.X, Y: GROUND - 34, fw, LG: Wd.LG, walk: Wd.walking ? .8 : 0, lean: .04 + .02 * sh + .08 * push, E: DAN_E(t < 11 ? .76 : .7, { bl: 1.4, br: 1.4 }), wind: 0, rimA: 0, look: lk.D, lookY: .05, tilt: -.02, dir: .45, sc: .96 };
+    let dAn = AD.an, dAf = AD.af, dH = 'relax'; { const k = danSt(t, Object.assign({}, db, { tN: [-40, 44] })); dAn = [lerp(dAn[0], k.an[0], pull), lerp(dAn[1], k.an[1], pull)]; dH = pull > .5 ? 'open' : 'relax';
+      const kr = danSt(t, Object.assign({}, db, { tN: [-44, 30] })); dAn = [lerp(dAn[0], kr.an[0], reach), lerp(dAn[1], kr.an[1], reach)]; if (reach > .5) dH = 'open';   // Dan reaches back toward Jack
+      const ks = danSt(t, Object.assign({}, db, { tF: [22, -12] })); dAf = [lerp(dAf[0], ks.af[0], shield), lerp(dAf[1], ks.af[1], shield)]; }   // far arm up over the face
+    D = danSt(t, Object.assign({}, db, { an: dAn, af: dAf, hN: dH })); D.mouth = mouth10(t, 'แดน') * .85; D.up9 = true;
+    N = niranSt(t, { X: Wn.X, Y: GROUND - 18, fw, LG: Wn.LG, walk: Wn.walking ? .8 : 0, lean: .05 + .03 * rise + .02 * sh + .1 * push, NE: niranE([[0, 'hard'], [11.53, 'wary'], [14.6, 'firm'], [17.3, 'tired']], t), mouth: mouth10(t, 'นิรัญ'), look: lk.N, lookY: 0, tilt: .02, wind: 0, rim: .3, rimCol: '#a8d4d0', an: AN.an, af: AN.af, hN: 'relax', hF: 'relax' }); N.pouchFolio = true; N.up9 = true;
+    { const ns = niranSt(t, { X: Wn.X, Y: GROUND - 18, fw, LG: Wn.LG, lean: .1, NE: niranE([[0, 'wary']], t), look: -.6, tN: [24, -18], tF: [18, -8] }), nb = niranSt(t, { X: Wn.X, Y: GROUND - 18, fw, LG: Wn.LG, lean: .1, NE: niranE([[0, 'wary']], t), look: -.6, tN: [26, 58] });
+      const an = [lerp(N.an[0], ns.an[0], shield), lerp(N.an[1], ns.an[1], shield)], af = [lerp(N.af[0], ns.af[0], shield), lerp(N.af[1], ns.af[1], shield)]; N.an = an; N.af = af; if (brush > .01) N.an = [lerp(N.an[0], nb.an[0], brush), lerp(N.an[1], nb.an[1], brush)]; if (shield > .02) N._s = rig(N); }   // Niran: arm up over his face, then dusts his chest
   }
   return { J, D, N };
 }
@@ -9271,14 +9297,14 @@ function corridor10(t) {   // wall, floor, pieces behind the cast
 function ep10S1(t, si) {
   const q = q10(t), face = si === 0 ? 1 : -1; let cam;
   if (si === 0) { const u = eio(clamp(t / 7.33)); cam = camOn(lerp(90, 82, u), GROUND - 172, W * .5, H * .5, lerp(1.12, 1.2, u)); }
-  else if (si === 1) { const u = eio(clamp((t - 12.6) / 4.3)); cam = camOn(lerp(70, 40, u), GROUND - 168, W * .5, H * .5, lerp(.93, .9, eio(clamp((t - 7.33) / 9.6)))); }
+  else if (si === 1) { const u = eio(clamp((t - 12.6) / 4.3)); cam = camOn(lerp(70, 40, u) - 38 * ss(11.3, 11.7, t) * (1 - ss(12.8, 13.6, t)), GROUND - 168, W * .5, H * .5, lerp(.93, .9, eio(clamp((t - 7.33) / 9.6)))); }
   else { const P0 = [SEG10.D, SEG10.N, SEG10.J].map(s => walk10(t, s, false, -1).X); cam = camOn(P0.reduce((a, b) => a + b, 0) / 3 - 30, GROUND - 165, W * .5, H * .48, lerp(1.2, 1.3, clamp((t - 16.92) / 7))); }
   setCam(t, Object.assign(cam, { shake: .15 + .1 * q, rotation: .07 * D2R * Math.sin(t * .4) })); quakeCam9(t, q, 1);
   corridor10(t);
   const P = crew10(t, face);
   drawCast8([{ s: P.D, k: 'dan', sw: 150 }, { s: P.N, k: 'niran', sw: 140 }, { s: P.J, k: 'jack', sw: 150 }]);
   lightFaces10(P, t, face);
-  grit10(t, q * .9 + .12 * (t < 23.9 ? 1 : 0)); window.CAST10 = P;
+  blastDust10(t); grit10(t, q * .9 + .12 * (t < 23.9 ? 1 : 0)); window.CAST10 = P;
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = 'rgba(4,8,10,.12)'; ctx.fillRect(0, 0, W, H);
   lap('s101');
 }

@@ -1,0 +1,44 @@
+{
+ "blast": {
+  "unsafeFrames": [],
+  "mouthViolations": 0,
+  "push": {
+   "J": {
+    "maxPushPx": 50,
+    "atT": 11.9,
+    "backWithin1pxAt": 12.87,
+    "offsetAt14_5": 0
+   },
+   "D": {
+    "maxPushPx": 34,
+    "atT": 11.9,
+    "backWithin1pxAt": 12.83,
+    "offsetAt14_5": 0
+   },
+   "N": {
+    "maxPushPx": 38,
+    "atT": 11.9,
+    "backWithin1pxAt": 12.83,
+    "offsetAt14_5": 0
+   }
+  }
+ },
+ "play": {
+  "from10_clockAfter6_2s": 16.2
+ },
+ "seeks": [
+  {
+   "seekTo": 11.6,
+   "clockAfter2_5s": 14.12
+  },
+  {
+   "seekTo": 12.5,
+   "clockAfter2_5s": 15.01
+  },
+  {
+   "seekTo": 14,
+   "clockAfter2_5s": 16.51
+  }
+ ],
+ "consoleErrors": []
+}
