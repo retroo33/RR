@@ -1,0 +1,1252 @@
+{
+ "cues": [
+  {
+   "id": "R9",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "text": "มันกำลังมองอะไร?",
+   "start": 162.16,
+   "end": 163.43,
+   "firstFrameT": 162.1667,
+   "offsetFrames": 0.2,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 154
+  },
+  {
+   "id": "D8",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "text": "ไม่ใช่พวกเรา...",
+   "start": 165,
+   "end": 166.21,
+   "firstFrameT": 165,
+   "offsetFrames": 0,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 105
+  },
+  {
+   "id": "J9",
+   "speaker": "แจ็ค",
+   "color": "#7FD1FF",
+   "text": "แม้แต่ตัวนั้นยังกลัวอะไรบางอย่างเหรอ?",
+   "start": 171.89,
+   "end": 174.7,
+   "firstFrameT": 171.9,
+   "offsetFrames": 0.3,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 118
+  },
+  {
+   "id": "D9",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "text": "เราไม่ได้ปลุกมัน...",
+   "start": 176.83,
+   "end": 178.54,
+   "firstFrameT": 176.8333,
+   "offsetFrames": 0.1,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 108
+  },
+  {
+   "id": "D10",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "text": "เราปลุกบางอย่างที่อยู่ลึกกว่ามัน",
+   "start": 180.56,
+   "end": 183.15,
+   "firstFrameT": 180.5667,
+   "offsetFrames": 0.2,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 107
+  }
+ ],
+ "mouth": {
+  "frames": 910,
+  "violations": 0,
+  "first": [],
+  "framesOpen": {
+   "แจ็ค": 97,
+   "แดน": 193,
+   "นิรัญ": 36
+  },
+  "framesOpenPerWindow": {
+   "นิรัญ 162.16-163.43": 36,
+   "แดน 165-166.21": 30,
+   "แจ็ค 169.5-171.07": 22,
+   "แจ็ค 171.89-174.7": 75,
+   "แดน 176.83-178.54": 46,
+   "แดน 180.56-183.15": 68,
+   "แดน 184.19-186.88": 49
+  },
+  "windows": [
+   "นิรัญ 162.16-163.43",
+   "แดน 165-166.21",
+   "แจ็ค 171.89-174.7",
+   "แดน 176.83-178.54",
+   "แดน 180.56-183.15",
+   "แจ็ค 169.5-171.07",
+   "แดน 184.19-186.88"
+  ]
+ },
+ "cuts": [
+  {
+   "angle": "7a",
+   "t0": 159.01,
+   "t1": 164,
+   "length": 4.99,
+   "cutAt": 164,
+   "dissolve": [
+    163.85,
+    164.15
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "7b",
+   "t0": 164,
+   "t1": 168,
+   "length": 4,
+   "cutAt": 168,
+   "dissolve": [
+    167.85,
+    168.15
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "7c",
+   "t0": 168,
+   "t1": 175.5,
+   "length": 7.5,
+   "cutAt": 175.5,
+   "dissolve": [
+    175.35,
+    175.65
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "7d",
+   "t0": 175.5,
+   "t1": 183.67,
+   "length": 8.17,
+   "cutAt": 183.67,
+   "dissolve": [
+    183.52,
+    183.82
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "7e",
+   "t0": 183.67,
+   "t1": 189.38,
+   "length": 5.71,
+   "cutAt": 189.38,
+   "dissolve": [
+    189.23,
+    189.53
+   ],
+   "speechInDissolve": []
+  }
+ ],
+ "zoom": [
+  {
+   "cue": "R9",
+   "speaker": "นิรัญ",
+   "start": 162.16,
+   "end": 163.43,
+   "cameraZoomAtStart": 0.155,
+   "cameraZoomAtEnd": 0.1689,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -3.6,
+    "br": 1.4,
+    "inner": -0.1
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 0.98,
+    "bl": -1.2,
+    "br": -0.6,
+    "inner": 0.15
+   },
+   "lookJack": -0.28,
+   "lookDan": 0.85,
+   "lookNiran": 0.82
+  },
+  {
+   "cue": "D8",
+   "speaker": "แดน",
+   "start": 165,
+   "end": 166.21,
+   "cameraZoomAtStart": 0.72,
+   "cameraZoomAtEnd": 0.7848,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -3.6,
+    "br": 1.4,
+    "inner": -0.1
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 0.62,
+    "bl": 1.8,
+    "br": 1.3,
+    "inner": 0.1
+   },
+   "lookJack": -0.26,
+   "lookDan": 0.86,
+   "lookNiran": -0.26
+  },
+  {
+   "cue": "J9",
+   "speaker": "แจ็ค",
+   "start": 171.89,
+   "end": 174.7,
+   "cameraZoomAtStart": 1.1056,
+   "cameraZoomAtEnd": 1.199,
+   "pushInAtEndPct": 8.45,
+   "peakPushInPct": 8.45,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -3.6,
+    "br": 1.4,
+    "inner": -0.1
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 1,
+    "bl": -0.9,
+    "br": -0.9,
+    "inner": 0.4
+   },
+   "lookJack": 0.81,
+   "lookDan": 0.86,
+   "lookNiran": 0.84
+  },
+  {
+   "cue": "D9",
+   "speaker": "แดน",
+   "start": 176.83,
+   "end": 178.54,
+   "cameraZoomAtStart": 0.42,
+   "cameraZoomAtEnd": 0.4578,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -3.6,
+    "br": 1.4,
+    "inner": -0.1
+   },
+   "faceDan": {
+    "eye": 0.5,
+    "bl": 0.9,
+    "br": 0.2,
+    "inner": 0.6
+   },
+   "faceNiran": {
+    "eye": 0.62,
+    "bl": 1.8,
+    "br": 1.3,
+    "inner": 0.1
+   },
+   "lookJack": -0.28,
+   "lookDan": 0.88,
+   "lookNiran": -0.27
+  },
+  {
+   "cue": "D10",
+   "speaker": "แดน",
+   "start": 180.56,
+   "end": 183.15,
+   "cameraZoomAtStart": 0.42,
+   "cameraZoomAtEnd": 0.4578,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 1,
+    "bl": -0.9,
+    "br": -0.9,
+    "inner": 0.4
+   },
+   "lookJack": -0.27,
+   "lookDan": 0.81,
+   "lookNiran": -0.28
+  },
+  {
+   "cue": "react แจ็ค",
+   "speaker": "แจ็ค",
+   "start": 169.5,
+   "end": 171.07,
+   "cameraZoomAtStart": 1.1,
+   "cameraZoomAtEnd": 1.199,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "faceDan": {
+    "eye": 0.5,
+    "bl": 0.9,
+    "br": 0.2,
+    "inner": 0.6
+   },
+   "faceNiran": {
+    "eye": 1,
+    "bl": -0.9,
+    "br": -0.9,
+    "inner": 0.4
+   },
+   "lookJack": 0.89,
+   "lookDan": 0.83,
+   "lookNiran": 0.87
+  },
+  {
+   "cue": "react แดน",
+   "speaker": "แดน",
+   "start": 184.19,
+   "end": 186.88,
+   "cameraZoomAtStart": 1.35,
+   "cameraZoomAtEnd": 1.4715,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "faceJack": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "faceDan": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "faceNiran": {
+    "eye": 0.7,
+    "bl": 2.3,
+    "br": 2.1,
+    "inner": -0.4
+   },
+   "lookJack": 0.08,
+   "lookDan": 0.87,
+   "lookNiran": 0.06
+  }
+ ],
+ "silences": [
+  {
+   "from": 159.01,
+   "to": 162.16,
+   "len": 3.15,
+   "between": "scene start → R9"
+  },
+  {
+   "from": 163.43,
+   "to": 165,
+   "len": 1.57,
+   "between": "R9 → D8"
+  },
+  {
+   "from": 166.21,
+   "to": 169.5,
+   "len": 3.29,
+   "between": "D8 → react แจ็ค"
+  },
+  {
+   "from": 171.07,
+   "to": 171.89,
+   "len": 0.82,
+   "between": "react แจ็ค → J9"
+  },
+  {
+   "from": 174.7,
+   "to": 176.83,
+   "len": 2.13,
+   "between": "J9 → D9"
+  },
+  {
+   "from": 178.54,
+   "to": 180.56,
+   "len": 2.02,
+   "between": "D9 → D10"
+  },
+  {
+   "from": 183.15,
+   "to": 184.19,
+   "len": 1.04,
+   "between": "D10 → react แดน"
+  },
+  {
+   "from": 186.88,
+   "to": 189.38,
+   "len": 2.5,
+   "between": "react แดน → scene end"
+  }
+ ],
+ "proportions": {
+  "rows": [
+   {
+    "t": 160,
+    "scale": 1.0104,
+    "personHeightPx": {
+     "jack": 357,
+     "dan": 336,
+     "niran": 350,
+     "mean": 347.7
+    },
+    "sleeperShoulderPx": 1415,
+    "sleeperLengthPx": 3597,
+    "shoulderOverMean": 4.07,
+    "lengthOverMean": 10.35,
+    "shoulderOverJack": 3.96,
+    "lengthOverJack": 10.08,
+    "shoulderOverDan": 4.21,
+    "lengthOverDan": 10.71,
+    "shoulderOverNiran": 4.04,
+    "lengthOverNiran": 10.28,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "head": {
+     "headTurn": -0.06,
+     "eyeLook": -0.35,
+     "headLower": 0.056,
+     "headAngleDownDeg": 23.8,
+     "towardCameraLane": false,
+     "note": "headTurn > 0 = towards the camera lane (where the three stand); <= 0 = profile or away; the face always points +x (right, away from the three at x 1090-1300 under its body)"
+    },
+    "gait": 0.2535,
+    "originX": 1996,
+    "cameraZoom": 0.472
+   },
+   {
+    "t": 166,
+    "scale": 1.0104,
+    "personHeightPx": {
+     "jack": 357,
+     "dan": 337,
+     "niran": 349,
+     "mean": 347.7
+    },
+    "sleeperShoulderPx": 1427,
+    "sleeperLengthPx": 3601,
+    "shoulderOverMean": 4.1,
+    "lengthOverMean": 10.36,
+    "shoulderOverJack": 4,
+    "lengthOverJack": 10.09,
+    "shoulderOverDan": 4.23,
+    "lengthOverDan": 10.69,
+    "shoulderOverNiran": 4.09,
+    "lengthOverNiran": 10.32,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "head": {
+     "headTurn": -0.06,
+     "eyeLook": -0.35,
+     "headLower": 0.079,
+     "headAngleDownDeg": 25,
+     "towardCameraLane": false,
+     "note": "headTurn > 0 = towards the camera lane (where the three stand); <= 0 = profile or away; the face always points +x (right, away from the three at x 1090-1300 under its body)"
+    },
+    "gait": 0.2535,
+    "originX": 1996,
+    "cameraZoom": 0.783
+   },
+   {
+    "t": 172,
+    "scale": 1.0104,
+    "personHeightPx": {
+     "jack": 358,
+     "dan": 336,
+     "niran": 349,
+     "mean": 347.7
+    },
+    "sleeperShoulderPx": 1431,
+    "sleeperLengthPx": 3601,
+    "shoulderOverMean": 4.12,
+    "lengthOverMean": 10.36,
+    "shoulderOverJack": 4,
+    "lengthOverJack": 10.06,
+    "shoulderOverDan": 4.26,
+    "lengthOverDan": 10.72,
+    "shoulderOverNiran": 4.1,
+    "lengthOverNiran": 10.32,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "head": {
+     "headTurn": -0.06,
+     "eyeLook": -0.35,
+     "headLower": 0.041,
+     "headAngleDownDeg": 23.1,
+     "towardCameraLane": false,
+     "note": "headTurn > 0 = towards the camera lane (where the three stand); <= 0 = profile or away; the face always points +x (right, away from the three at x 1090-1300 under its body)"
+    },
+    "gait": -0.0035,
+    "originX": 1830,
+    "cameraZoom": 1.1
+   },
+   {
+    "t": 180,
+    "scale": 1.0104,
+    "personHeightPx": {
+     "jack": 357,
+     "dan": 337,
+     "niran": 350,
+     "mean": 348
+    },
+    "sleeperShoulderPx": 1427,
+    "sleeperLengthPx": 3609,
+    "shoulderOverMean": 4.1,
+    "lengthOverMean": 10.37,
+    "shoulderOverJack": 4,
+    "lengthOverJack": 10.11,
+    "shoulderOverDan": 4.23,
+    "lengthOverDan": 10.71,
+    "shoulderOverNiran": 4.08,
+    "lengthOverNiran": 10.31,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "head": {
+     "headTurn": -0.06,
+     "eyeLook": -0.35,
+     "headLower": 0.031,
+     "headAngleDownDeg": 22.6,
+     "towardCameraLane": false,
+     "note": "headTurn > 0 = towards the camera lane (where the three stand); <= 0 = profile or away; the face always points +x (right, away from the three at x 1090-1300 under its body)"
+    },
+    "gait": -0.0035,
+    "originX": 1830,
+    "cameraZoom": 0.42
+   },
+   {
+    "t": 187,
+    "scale": 1.0104,
+    "personHeightPx": {
+     "jack": 356,
+     "dan": 335,
+     "niran": 350,
+     "mean": 347
+    },
+    "sleeperShoulderPx": 1419,
+    "sleeperLengthPx": 3593,
+    "shoulderOverMean": 4.09,
+    "lengthOverMean": 10.35,
+    "shoulderOverJack": 3.98,
+    "lengthOverJack": 10.09,
+    "shoulderOverDan": 4.23,
+    "lengthOverDan": 10.73,
+    "shoulderOverNiran": 4.05,
+    "lengthOverNiran": 10.27,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "head": {
+     "headTurn": -0.06,
+     "eyeLook": -0.35,
+     "headLower": 0.078,
+     "headAngleDownDeg": 24.9,
+     "towardCameraLane": false,
+     "note": "headTurn > 0 = towards the camera lane (where the three stand); <= 0 = profile or away; the face always points +x (right, away from the three at x 1090-1300 under its body)"
+    },
+    "gait": -0.0035,
+    "originX": 1830,
+    "cameraZoom": 1.469
+   }
+  ],
+  "calibration": {
+   "scale": 1.0104403409090907,
+   "human": 347
+  }
+ },
+ "headTurnRange": {
+  "maxHeadTurn": 0.261,
+  "atT": 159.04,
+  "minHeadTurn": -0.11,
+  "headTurnAt159_01": 0.261,
+  "headTurnAt160": -0.06,
+  "headTurnFrom162_6_max": -0.06
+ },
+ "sfx": {
+  "rows": [
+   {
+    "file": "SFX_sleeper_groan_1.opus",
+    "tableS": 167.5,
+    "actualS": 167.5,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 266.5,
+    "audibleOnsetS": 167.766,
+    "durS": 2.613,
+    "endS": 170.113,
+    "gainDbRelPeak": 1.3517908720092677,
+    "peakInMixDb": -15.4,
+    "speechPeakDb": -3.4,
+    "dbBelowSpeechPeak": 12,
+    "overlaps": [
+     {
+      "with": "react แจ็ค",
+      "overlapMs": 613
+     }
+    ]
+   },
+   {
+    "file": "SFX_deep_pulse_1.opus",
+    "tableS": 179.04,
+    "actualS": 179.04,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 113.7,
+    "audibleOnsetS": 179.154,
+    "durS": 6.046,
+    "endS": 185.086,
+    "gainDbRelPeak": -7.065633307751575,
+    "peakInMixDb": -19.4,
+    "speechPeakDb": -3.4,
+    "dbBelowSpeechPeak": 16,
+    "overlaps": [
+     {
+      "with": "D10",
+      "overlapMs": 2590
+     },
+     {
+      "with": "react แดน",
+      "overlapMs": 896
+     }
+    ]
+   }
+  ],
+  "allSfxEventsIn155_192": [
+   [
+    167.5,
+    "SFX_sleeper_groan_1"
+   ],
+   [
+    179.04,
+    "SFX_deep_pulse_1"
+   ]
+  ],
+  "deepPulseEvents": [
+   49.78,
+   179.04
+  ],
+  "backStepLanding": [
+   169.931
+  ]
+ },
+ "popups": {
+  "list": [
+   {
+    "who": "นิรัญ",
+    "kind": "ques",
+    "inS": 162.35,
+    "fullAt": 162.63,
+    "holdS": 1,
+    "outStart": 163.63,
+    "end": 163.88,
+    "cue": "R9",
+    "centreScreen": [
+     254,
+     721
+    ],
+    "clearOfHeadPx": 17
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 162.55,
+    "fullAt": 162.83,
+    "holdS": 0.8,
+    "outStart": 163.63,
+    "end": 163.88,
+    "cue": "R9",
+    "centreScreen": [
+     235,
+     721
+    ],
+    "clearOfHeadPx": 16
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "ques",
+    "inS": 162.75,
+    "fullAt": 163.03,
+    "holdS": 0.7,
+    "outStart": 163.73,
+    "end": 163.98,
+    "cue": "R9",
+    "centreScreen": [
+     271,
+     724
+    ],
+    "clearOfHeadPx": 17
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 165.2,
+    "fullAt": 165.48,
+    "holdS": 0.9,
+    "outStart": 166.38,
+    "end": 166.63,
+    "cue": "D8",
+    "centreScreen": [
+     295,
+     707
+    ],
+    "clearOfHeadPx": 56
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "dots",
+    "inS": 165.45,
+    "fullAt": 165.73,
+    "holdS": 0.8,
+    "outStart": 166.53,
+    "end": 166.78,
+    "cue": "D8",
+    "centreScreen": [
+     377,
+     709
+    ],
+    "clearOfHeadPx": 58
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "sweat",
+    "inS": 165.65,
+    "fullAt": 165.93,
+    "holdS": 0.7,
+    "outStart": 166.63,
+    "end": 166.88,
+    "cue": "D8",
+    "centreScreen": [
+     457,
+     722
+    ],
+    "clearOfHeadPx": 58
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 167.7,
+    "fullAt": 167.98,
+    "holdS": 0.7,
+    "outStart": 168.68,
+    "end": 168.93,
+    "cue": "groan167.50",
+    "centreScreen": [
+     269,
+     560
+    ],
+    "clearOfHeadPx": 81
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "bang",
+    "inS": 169.65,
+    "fullAt": 169.93,
+    "holdS": 0.8,
+    "outStart": 170.73,
+    "end": 170.98,
+    "cue": "react169.50",
+    "centreScreen": [
+     361,
+     577
+    ],
+    "clearOfHeadPx": 86
+   },
+   {
+    "who": "แดน",
+    "kind": "sweat",
+    "inS": 170,
+    "fullAt": 170.28,
+    "holdS": 0.8,
+    "outStart": 171.08,
+    "end": 171.33,
+    "cue": "react169.50",
+    "centreScreen": [
+     120,
+     553
+    ],
+    "clearOfHeadPx": 85
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "ques",
+    "inS": 172.15,
+    "fullAt": 172.43,
+    "holdS": 1.1,
+    "outStart": 173.53,
+    "end": 173.78,
+    "cue": "J9",
+    "centreScreen": [
+     364,
+     579
+    ],
+    "clearOfHeadPx": 83
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 172.55,
+    "fullAt": 172.83,
+    "holdS": 0.9,
+    "outStart": 173.73,
+    "end": 173.98,
+    "cue": "J9",
+    "centreScreen": [
+     112,
+     556
+    ],
+    "clearOfHeadPx": 82
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "sweat",
+    "inS": 172.95,
+    "fullAt": 173.23,
+    "holdS": 0.8,
+    "outStart": 174.03,
+    "end": 174.28,
+    "cue": "J9",
+    "centreScreen": [
+     231,
+     554
+    ],
+    "clearOfHeadPx": 87
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 177,
+    "fullAt": 177.28,
+    "holdS": 0.9,
+    "outStart": 178.18,
+    "end": 178.43,
+    "cue": "D9",
+    "centreScreen": [
+     130,
+     812
+    ],
+    "clearOfHeadPx": 39
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "ques",
+    "inS": 177.4,
+    "fullAt": 177.68,
+    "holdS": 0.8,
+    "outStart": 178.48,
+    "end": 178.73,
+    "cue": "D9",
+    "centreScreen": [
+     219,
+     827
+    ],
+    "clearOfHeadPx": 41
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "dots",
+    "inS": 177.7,
+    "fullAt": 177.98,
+    "holdS": 0.7,
+    "outStart": 178.68,
+    "end": 178.93,
+    "cue": "D9",
+    "centreScreen": [
+     168,
+     819
+    ],
+    "clearOfHeadPx": 41
+   },
+   {
+    "who": "แดน",
+    "kind": "sweat",
+    "inS": 180.8,
+    "fullAt": 181.08,
+    "holdS": 1,
+    "outStart": 182.08,
+    "end": 182.33,
+    "cue": "D10",
+    "centreScreen": [
+     125,
+     807
+    ],
+    "clearOfHeadPx": 38
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "bang",
+    "inS": 181,
+    "fullAt": 181.28,
+    "holdS": 0.9,
+    "outStart": 182.18,
+    "end": 182.43,
+    "cue": "D10",
+    "centreScreen": [
+     212,
+     817
+    ],
+    "clearOfHeadPx": 40
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "dots",
+    "inS": 181.45,
+    "fullAt": 181.73,
+    "holdS": 0.8,
+    "outStart": 182.53,
+    "end": 182.78,
+    "cue": "D10",
+    "centreScreen": [
+     161,
+     816
+    ],
+    "clearOfHeadPx": 40
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 184.35,
+    "fullAt": 184.63,
+    "holdS": 1,
+    "outStart": 185.63,
+    "end": 185.88,
+    "cue": "react184.19",
+    "centreScreen": [
+     249,
+     442
+    ],
+    "clearOfHeadPx": 97
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "sweat",
+    "inS": 184.8,
+    "fullAt": 185.08,
+    "holdS": 1,
+    "outStart": 186.08,
+    "end": 186.33,
+    "cue": "react184.19",
+    "centreScreen": [
+     548,
+     463
+    ],
+    "clearOfHeadPx": 105
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "dots",
+    "inS": 185.15,
+    "fullAt": 185.43,
+    "holdS": 1,
+    "outStart": 186.43,
+    "end": 186.68,
+    "cue": "react184.19",
+    "centreScreen": [
+     417,
+     433
+    ],
+    "clearOfHeadPx": 107
+   }
+  ],
+  "maxPerPersonPerCue": 1,
+  "perPersonPerCue": {
+   "นิรัญ|R9": 1,
+   "แดน|R9": 1,
+   "แจ็ค|R9": 1,
+   "แดน|D8": 1,
+   "นิรัญ|D8": 1,
+   "แจ็ค|D8": 1,
+   "นิรัญ|groan167.50": 1,
+   "แจ็ค|react169.50": 1,
+   "แดน|react169.50": 1,
+   "แจ็ค|J9": 1,
+   "แดน|J9": 1,
+   "นิรัญ|J9": 1,
+   "แดน|D9": 1,
+   "แจ็ค|D9": 1,
+   "นิรัญ|D9": 1,
+   "แดน|D10": 1,
+   "แจ็ค|D10": 1,
+   "นิรัญ|D10": 1,
+   "แดน|react184.19": 1,
+   "แจ็ค|react184.19": 1,
+   "นิรัญ|react184.19": 1
+  }
+ },
+ "safe": {
+  "frames": 910,
+  "violations": 0,
+  "first": [],
+  "minMargins": {
+   "headL": 90,
+   "headR": 153,
+   "headT": 534,
+   "feetBottomMargin": 244,
+   "capL": 138,
+   "capR": 139,
+   "capBottom": 331,
+   "popL": 79,
+   "popR": 126,
+   "popT": 404,
+   "sleeperHeadRightIn7a": 57,
+   "sleeperTailLeftIn7a": 55
+  },
+  "rule": "head x>=60 from both sides (only while the head is in frame), head y>=150, feet >=220 above bottom, caption box >=60 sides / >=220 bottom, popup box x>=60 / y>=150; sleeperHead/Tail = distance of the creature tip from the edge in 7a (info)"
+ },
+ "renderMs": {
+  "7a": {
+   "frames": 150,
+   "meanMs": 35.03,
+   "maxMs": 67.3,
+   "p95Ms": 60.2
+  },
+  "7b": {
+   "frames": 121,
+   "meanMs": 50.86,
+   "maxMs": 106.1,
+   "p95Ms": 66.4
+  },
+  "7c": {
+   "frames": 226,
+   "meanMs": 50.35,
+   "maxMs": 79.3,
+   "p95Ms": 70
+  },
+  "7d": {
+   "frames": 246,
+   "meanMs": 44.76,
+   "maxMs": 76.8,
+   "p95Ms": 58.8
+  },
+  "7e": {
+   "frames": 172,
+   "meanMs": 39.38,
+   "maxMs": 65.3,
+   "p95Ms": 54
+  }
+ },
+ "noMouthInModule": {
+  "containsMouthWord": false
+ },
+ "signalDraw": {
+  "hudFunctionsExist": false,
+  "paleLightFillText": false,
+  "paleLightPrimitives": [
+   "lightPatch"
+  ],
+  "usesLines": false
+ },
+ "continuity": {
+  "camera6dEnd": {
+   "x": 1260,
+   "y": 300,
+   "z": 0.62,
+   "rot": -0.02951293101049376
+  },
+  "camera7aStart": {
+   "x": 1260,
+   "y": 300,
+   "z": 0.62,
+   "rot": -0.02951293101049376
+  },
+  "creatureOriginX_6": 1996,
+  "creatureOriginX_7": 1996,
+  "creatureOriginDiffPx": 0,
+  "creatureScaleDiff": 0,
+  "poseDiff": [
+   [
+    "gait",
+    0
+   ],
+   [
+    "breath",
+    0
+   ],
+   [
+    "headTurn",
+    0
+   ],
+   [
+    "headLower",
+    0
+   ],
+   [
+    "bob",
+    0
+   ],
+   [
+    "eyeOpen",
+    0
+   ]
+  ],
+  "castPosDiffPx": [
+   [
+    "J",
+    0
+   ],
+   [
+    "D",
+    0
+   ],
+   [
+    "N",
+    0
+   ]
+  ],
+  "meanAbsPixelDiff_0to255": 0,
+  "maxPixelDiff": 0,
+  "note": "same t, frame of 6d vs 7a, 1/4 of the pixels sampled"
+ },
+ "frames": [
+  "ep10/build/frames/s7c_159.30.png",
+  "ep10/build/frames/s7c_162.50.png",
+  "ep10/build/frames/s7c_166.00.png",
+  "ep10/build/frames/s7c_168.00.png",
+  "ep10/build/frames/s7c_172.00.png",
+  "ep10/build/frames/s7c_178.00.png",
+  "ep10/build/frames/s7c_179.50.png",
+  "ep10/build/frames/s7c_184.50.png",
+  "ep10/build/frames/s7c_188.90.png"
+ ],
+ "dissolves": {
+  "in": {
+   "cut": 159.01,
+   "half": 0.15,
+   "from": 158.86,
+   "to": 159.16,
+   "speechOrReactionInside": [],
+   "D7end": 155.73,
+   "firstCueScene7": "R9 start 162.16",
+   "gapBeforeR9": 3
+  },
+  "cut7b": {
+   "cut": 164,
+   "half": 0.15,
+   "from": 163.85,
+   "to": 164.15,
+   "speechOrReactionInside": []
+  },
+  "cut7c": {
+   "cut": 168,
+   "half": 0.15,
+   "from": 167.85,
+   "to": 168.15,
+   "speechOrReactionInside": []
+  },
+  "cut7d": {
+   "cut": 175.5,
+   "half": 0.15,
+   "from": 175.35,
+   "to": 175.65,
+   "speechOrReactionInside": []
+  },
+  "cut7e": {
+   "cut": 183.67,
+   "half": 0.15,
+   "from": 183.52,
+   "to": 183.82,
+   "speechOrReactionInside": []
+  },
+  "out": {
+   "cut": 189.38,
+   "half": 0.15,
+   "from": 189.23,
+   "to": 189.53,
+   "speechOrReactionInside": [],
+   "lastSpeechOfScene7": "Dan reaction ends 186.88",
+   "firstCueScene8": "R10 start 192.54",
+   "gapAfterReaction": 2.35
+  }
+ },
+ "playback": {
+  "clockEvery2s": [
+   158.02,
+   160.02,
+   162.05,
+   164.16,
+   166.18,
+   168.19,
+   170.22,
+   172.27,
+   174.3,
+   176.3,
+   178.37,
+   180.43,
+   182.5,
+   184.51,
+   186.52,
+   188.53,
+   190.54,
+   192.56
+  ],
+  "clockAtEnd": 192.56
+ },
+ "seeks": [
+  {
+   "seekTo": 162,
+   "clockAfter3s": 165.06
+  },
+  {
+   "seekTo": 170,
+   "clockAfter3s": 173.02
+  },
+  {
+   "seekTo": 179,
+   "clockAfter3s": 182.05
+  },
+  {
+   "seekTo": 185,
+   "clockAfter3s": 188.06
+  }
+ ],
+ "consoleErrorsDuringPlayback": [],
+ "consoleErrorsAll": [
+  "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ]
+}
