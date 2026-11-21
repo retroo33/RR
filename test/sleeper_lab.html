@@ -428,7 +428,7 @@ function renderSize() {
   ctx.beginPath(); ctx.moveTo(sx(M.x0), sy(60)); ctx.lineTo(sx(M.x1), sy(60)); ctx.moveTo(sx(M.x0), sy(30)); ctx.lineTo(sx(M.x0), sy(90)); ctx.moveTo(sx(M.x1), sy(30)); ctx.lineTo(sx(M.x1), sy(90)); ctx.stroke();
   ctx.fillText('length ' + M.lengthX.toFixed(1) + ' x person (' + Math.round(M.length) + ' px)', sx(M.x0) + 10, sy(60) + 30);
   ctx.beginPath(); ctx.moveTo(sx(-1100), sy(0)); ctx.lineTo(sx(-1100), sy(-M.height)); ctx.stroke(); ctx.fillText('shoulder ' + M.heightX.toFixed(1) + ' x', sx(-1100) - 5, sy(-M.height) - 12);
-  ctx.textAlign = 'right'; ctx.fillText('3 people, ' + HUMAN9 + ' px each', 700, sy(-HUMAN9) - 70); ctx.restore();
+  ctx.textAlign = 'right'; ctx.fillText('3 people, ' + HUMAN9 + ' px each', 700, sy(0) + 60); ctx.restore();
 }
 /* ---- EP9 canon partial, copied verbatim from engine/stranded_export_template.html (lines 7760-7776 helpers, 7929-8110 s03_drawSleeperHideAndEye); used ONLY by mode=ref for the side-by-side ---- */
 var uTime = 0;
@@ -637,7 +637,7 @@ function renderRef() {   // EP9 partial dome, same framing as the engine clip (d
   ctx.save(); ctx.translate(360, 845); ctx.scale(2.4, 2.4); uTime = 18.2; s03_drawSleeperHideAndEye(ctx, 18.2, 1, 1); ctx.restore();
 }
 function renderHeadCloseup() {   // new creature, head and shoulders at about the EP9 dome's apparent size
-  const z = .62, C = { cx: 1000, gy: 1300, z }, P = poseAt(0); ctx.setTransform(RS, 0, 0, RS, 0, 0); drawBackdrop(ctx, 0, C);
+  const z = .5, C = { cx: 1150, gy: 1230, z }, P = poseAt(0); ctx.setTransform(RS, 0, 0, RS, 0, 0); drawBackdrop(ctx, 0, C);
   ctx.save(); ctx.translate(360 - C.cx * z, C.gy + 60); ctx.scale(z, z); P.x = 0; drawSleeperFull(ctx, P, 0); ctx.restore(); drawFog(ctx, 0, C);
 }
 const MODE = QS.get('mode') || 'reel';
