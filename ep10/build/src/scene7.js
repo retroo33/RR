@@ -2,12 +2,12 @@
    EP.10 STAGE 7 — SCENE 7 "มันไม่ได้มองเรา" (159.01–189.38). Spliced in by ep10/build/build_stage7.py after scene6.js (scenes 1–6, CAPTIONS_EMB, AUDIO_B64 untouched).
    Same world as scene 6 (hall60 / slab60 / spillFloor60 / drawCast60 / calib60 / SLP60, same Sleeper scale, same creature + cast positions): the scene starts on the LAST frame of 6d
    (cx 1260 cy 300 z .62 rot -.03, low angle on Dan) and pulls out to a wide. The Sleeper (window.drawSleeperFull, pose parameters only) never turns to the three: head forward / slightly away,
-   eye ahead. UNKNOWN SIGNAL is a HUD card overlay (top right, screen space; nobody holds any device) showing an abstract graph ( rings / jittery wave / dots / depth gauge, same style as scene 3, no shape).
-   When the signal flares (166.4–167.5) the Sleeper groans (SFX_sleeper_groan_1 @167.50: torso / shoulders / belly swell, head dips a little, NO mouth), hesitates, steps BACK once (gait runs
-   backwards .2535 -> -.0035: the module's own gait phase, one foot lands at 169.95), then stands still and breathes. deep_pulse @179.04: the floor shakes, the screen beats.
+   eye ahead. UNKNOWN SIGNAL has NO graphic any more (no HUD card, no screen in the world, nothing in anyone's hands): it is only a very faint pale light, uneven and flickering, on the wall / floor (paleLight70: soft patches, not electric, no sparks, no shape) plus the floor tremor.
+   When the light flares (166.4–167.5) the Sleeper groans (SFX_sleeper_groan_1 @167.50: torso / shoulders / belly swell, head dips a little, NO mouth), hesitates, steps BACK once (gait runs
+   backwards .2535 -> -.0035: the module's own gait phase, one foot lands at 169.95), then stands still and breathes. deep_pulse @179.04: the floor shakes lightly and the pale light beats once.
    Camera (every cut in a silence, 0.3 s dissolve centred on the cut by the engine, every angle >= 4 s):
      7a 159.01–164.00 pull-out from 6d's last frame to a wide (whole Sleeper, the three small) · R9 162.16
-     7b 164.00–168.00 medium on the three (Dan speaks D8 165.00; they look at the screen, then at the Sleeper) · groan 167.50
+     7b 164.00–168.00 medium on the three (Dan speaks D8 165.00; they look at the Sleeper) · groan 167.50
      7c 168.00–175.50 closer, Niran + Jack, Sleeper's hind legs behind: the back-step · Jack reaction 169.50 · J9 171.89
      7d 175.50–183.67 low angle, the Sleeper towers over the three, still · D9 176.83 · deep_pulse 179.04 · D10 180.56
      7e 183.67–189.38 tighter on Dan · Dan reaction 184.19, held to the dissolve into scene 8 at 189.38
@@ -106,38 +106,20 @@ function dust70(t) {   // the landing dust of the back-step (same recipe as scen
   }
   ctx.restore();
 }
-/* ---------- UNKNOWN SIGNAL graphic (abstract only: rings, jittery wave, drifting points, depth gauge; no shape, no sparks, no extra words) ---------- */
-function sigK70(t) {   // how strongly the signal is showing: a faint flicker when the card fades in, grows, FLARES at 166.4–167.5 (the Sleeper reacts), holds, beats on deep_pulse
+/* ---------- UNKNOWN SIGNAL as light only (no HUD, no screen, no shape): pale uneven flicker on the wall / floor, very faint, not electric, no sparks ---------- */
+function sigK70(t) {   // how strongly the pale light shows: a faint flicker from 160.3, grows, FLARES at 166.4–167.4 (the Sleeper reacts), holds, beats on deep_pulse
   return clamp(.2 * ss(160.3, 161.2, t) + .3 * ss(161.2, 166.2, t) + .5 * ss(166.4, 167.4, t) + .22 * bump70(t, X70.pulse + .1, .35), 0, 1.2);
 }
-function drawSig70(t, k) {   // virtual screen 270 x 190, origin at its centre
-  const fl = flick10(t, 41), A = clamp(k * (.55 + .45 * fl), 0, 1), pl = bump70(t, X70.pulse + .08, .3), B = .5 + .5 * Math.sin(t * 1.3) * Math.sin(t * .53 + 1);
-  ctx.fillStyle = '#060d14'; ctx.fillRect(-135, -95, 270, 190);
-  ctx.globalAlpha = Math.min(1, A * 1.5); ctx.fillStyle = '#c8d8f2'; ctx.font = `800 21px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('UNKNOWN SIGNAL', 0, -77);
-  const gx = -36, gy = 3;
-  for (let i = 0; i < 5; i++) { const r = (13 + i * 14) * (1 + (.05 + .03 * i + .09 * pl) * (.55 + .45 * k) * Math.sin(t * (1.1 + .37 * i) + i * 2 + 1.5 * B)), a = (.5 - i * .07) * (.65 + .35 * flick10(t, i + 2)) * A * 1.3;
-    ctx.strokeStyle = i % 2 ? `rgba(160,150,225,${a})` : `rgba(120,215,205,${a})`; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(gx, gy, r, 0, TAU); ctx.stroke(); }
-  ctx.strokeStyle = `rgba(120,215,205,${.22 * A})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx - 84, gy); ctx.lineTo(gx + 84, gy); ctx.moveTo(gx, gy - 62); ctx.lineTo(gx, gy + 62); ctx.stroke();
-  for (let i = 0; i < 7; i++) { const ph = hash(i * 3.3) * TAU, rr = 20 + 52 * hash(i * 1.9), a = ph + t * (.12 + .1 * hash(i * 7.7)) * (i % 2 ? -1 : 1), on = flick10(t, i + 9); ctx.fillStyle = `rgba(210,232,246,${.7 * on * A})`; ctx.beginPath(); ctx.arc(gx + Math.cos(a) * rr, gy + Math.sin(a) * rr * .85, 2 + 1.4 * hash(i), 0, TAU); ctx.fill(); }
-  const wy = 66; ctx.strokeStyle = `rgba(200,236,232,${.9 * A})`; ctx.lineWidth = 1.8; ctx.beginPath();
-  for (let i = 0; i <= 78; i++) { const px = -126 + i * 3.23, s = Math.floor(t * 9 + i * .5), amp = (hash(s * 1.7 + i) < .12 + .1 * pl ? 16 : 3.4) * (.55 + .45 * k) * (.4 + hash(s * .37 + i * 2.1)) * (1 + .7 * pl), py = wy + (hash(i * 3.7 + s) - .5) * 2 * amp; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
-  const gxr = 112; ctx.strokeStyle = `rgba(143,166,198,${.5 * A})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gxr, -39); ctx.lineTo(gxr, 45); ctx.stroke(); for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(gxr - 4, -39 + i * 16.8); ctx.lineTo(gxr + 4, -39 + i * 16.8); ctx.stroke(); }
-  ctx.fillStyle = `rgba(190,170,240,${(.6 + .35 * flick10(t, 4)) * A})`; ctx.fillRect(gxr - 7, 33 + 3 * Math.sin(t * 1.9) + 4 * pl, 14, 5);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let y = -95; y < 95; y += 3) ctx.fillRect(-135, y, 270, 1.2);
-}
-/* HUD card (screen space, top right, inside the 60 / 150 safe margins, clear of the caption): UNKNOWN SIGNAL as an overlay graphic. Nobody holds anything (no device exists in scenes 1–6 for the three). */
-const HUD70 = { x: 440, y: 162, w: 214, h: 150 };
-function hud70(t) {
-  const al = ss(160.3, 161.1, t); if (al <= 0) return;
-  const k = sigK70(t), H0 = HUD70, fl = flick10(t, 52);
-  ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.save(); ctx.globalAlpha = al * (.55 + .3 * Math.min(1, k) + .15 * fl);
-  ctx.fillStyle = 'rgba(4,10,14,.62)'; ctx.beginPath(); ctx.roundRect(H0.x - 6, H0.y - 6, H0.w + 12, H0.h + 12, 8); ctx.fill(); ctx.strokeStyle = 'rgba(160,200,205,.3)'; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.beginPath(); ctx.rect(H0.x, H0.y, H0.w, H0.h); ctx.clip(); ctx.translate(H0.x + H0.w / 2, H0.y + H0.h / 2); ctx.scale(H0.w / 270, H0.h / 190); drawSig70(t, k);
+function paleLight70(t) {   // world space, soft glow patches only (lightPatch), each on its own irregular flicker; faint (alpha <= ~.1)
+  const k = sigK70(t); if (k <= .01) return;
+  const GS = X60.GS, pl = bump70(t, X70.pulse + .08, .3), al = ss(160.3, 161.1, t);
+  const P = [[1000, GS - 520, 520, .055, 3, 1], [1330, GS - 760, 600, .045, 8, 1], [1650, GS - 420, 480, .04, 14, 1], [1150, GS + 40, 760, .08, 21, .24], [1500, GS + 70, 900, .07, 27, .22], [2000, GS + 60, 800, .05, 33, .22]];
+  pushCam(1);
+  for (const [x, y, r, a, i, fl] of P) { const f = flick10(t, i), g = f * (.7 + .3 * flick10(t, i + 40)); lightPatch(x + 14 * Math.sin(t * .31 + i), y, r, a * k * al * (g + .9 * pl * f), i % 2 ? '#b4c8e6' : '#a9d8d0', fl < 1 ? fl : undefined); }
   ctx.restore();
 }
 /* ---------- acting ---------- */
-const SCRL70 = [];   // windows where the others look at the card (unused: empty) (otherwise they look up at the Sleeper, or at the speaker)
+const SCRL70 = [];   // (unused, empty) the three look up at the Sleeper, or at the speaker
 const scrW70 = t => { let w = 0; for (const [a, b] of SCRL70) w = Math.max(w, ss(a - .2, a + .3, t) * (1 - ss(b - .2, b + .3, t))); return w; };
 function cast70(t) {
   const fw = 1, sp = spk70(t), env = envAt(t) || 0, nod = n => (sp.name === n ? env * sp.w : 0), tr = trem70(t), sw = scrW70(t) * (1 - sp.w);
@@ -145,7 +127,7 @@ function cast70(t) {
   const AJ = armsAt9(0, t, 3, 0, .26), AD = armsAt9(0, t, 9, 0, .3), AN = armsAt9(0, t, 31, 0, .2);
   const br = (ph, a) => a * Math.sin(2.3 * t + ph), shift = (ph, a) => a * Math.sin(.4 * t + ph), tremX = (ph, a) => tr * a * Math.sin(t * 9.5 + ph);
   const lookTo = (me, base, myX) => { let b = base; if (sw > 0 && me !== 'นิรัญ') b = lerp(b, me === 'แดน' ? .9 : -.5, sw); if (!sp.name || sp.name === me) return b; const sx = sp.name === 'แจ็ค' ? X60.jX : sp.name === 'แดน' ? X60.dX : X60.nX, tgt = sx > myX ? .85 : -.55; return lerp(b, tgt, sp.w * .8); };
-  const up = ss(135.25, 135.6, t) * (1 - sp.w * .8) * (1 - .55 * sw);   // gaze rests on the Sleeper (up, ahead) while nobody speaks; turns to the speaker during a cue, to the tablet in the SCRL windows
+  const up = ss(135.25, 135.6, t) * (1 - sp.w * .8) * (1 - .55 * sw);   // gaze rests on the Sleeper (up, ahead) while nobody speaks; turns to the speaker during a cue
   const f1 = bump70(t, X70.groan + .25, .3), f2 = bump70(t, X70.stepT1 + .05, .3), f3 = bump70(t, X70.pulse + .1, .38), flinch = .5 * f1 + .45 * f2 + f3, rea = bump70(t, 170.3, .5) + bump70(t, 185.4, .6);
   /* Jack: edgy, flinch on the groan / landing / pulse, recoil in the reaction windows */
   const jl = lookTo('แจ็ค', .85 + .04 * Math.sin(t * 1.3), X60.jX);
@@ -185,19 +167,19 @@ function ep10S7(t, si) {
   window.ZK70 = { t, k: fk, zoomX: 1 + ZK, speaker: sp.name, camZoom: z, shot: 'ABCDE'[si] };
   const cam = camOn(c.cx, c.cy, W * .5, H * .5, z), sh = trem70(t);
   setCam(t, Object.assign(cam, { shake: .08 + 3.0 * sh * Math.min(1, .5 / z), rotation: c.rot + .04 * D2R * Math.sin(t * .4) }));
-  hall60(t, c.haze); creature70(t); slab60(t); dust70(t);
+  hall60(t, c.haze); creature70(t); slab60(t); dust70(t); paleLight70(t);
   const P = cast70(t); drawCast60(P);
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = 'rgba(2,4,6,.1)'; ctx.fillRect(0, 0, W, H);
   spillFloor60(t);
   const gb = lightB60(t); for (const [s, k] of [[P.N, .9], [P.D, 1.0], [P.J, .85]]) faceLight8(s, (.16 * gb) * k, '#a8e4dc');
-  hud70(t); popups70(t, P); window.CAST70 = P; window.CAST60 = null; window.CAST10 = null;
+  popups70(t, P); window.CAST70 = P; window.CAST60 = null; window.CAST10 = null;
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = 'rgba(3,6,8,.04)'; ctx.fillRect(0, 0, W, H);
   lap('s701');
 }
 function buildEp70Art() { }
 const SHOTS70 = [
-  { t0: window.CAPTIONS_EMB.scene_starts[6], t1: X70.cutB, n: '7a pull-out from 6d\'s last frame to a wide: the whole Sleeper turned away, the three small, the tablet lights · R9 162.16', f: t => ep10S7(t, 0) },
-  { t0: X70.cutB, t1: X70.cutC, n: '7b medium on the three: D8 165.00 (Dan) · they look at the screen, then at the Sleeper · groan 167.50', f: t => ep10S7(t, 1) },
+  { t0: window.CAPTIONS_EMB.scene_starts[6], t1: X70.cutB, n: '7a pull-out from 6d\'s last frame to a wide: the whole Sleeper turned away, the three small, the pale light starts to flicker · R9 162.16', f: t => ep10S7(t, 0) },
+  { t0: X70.cutB, t1: X70.cutC, n: '7b medium on the three: D8 165.00 (Dan) · they look at the Sleeper · groan 167.50', f: t => ep10S7(t, 1) },
   { t0: X70.cutC, t1: X70.cutD, n: '7c closer, Niran + Jack, the Sleeper behind: hesitates, steps back once · Jack reaction 169.50 · J9 171.89', f: t => ep10S7(t, 2) },
   { t0: X70.cutD, t1: X70.cutE, n: '7d low angle, the Sleeper towers over the three, still · D9 176.83 · deep_pulse 179.04 · D10 180.56', f: t => ep10S7(t, 3) },
   { t0: X70.cutE, t1: window.CAPTIONS_EMB.scene_starts[7], n: '7e tighter on Dan · Dan reaction 184.19 · held to the dissolve into scene 8 at 189.38', f: t => ep10S7(t, 4) },
