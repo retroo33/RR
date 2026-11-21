@@ -2,13 +2,13 @@
    EP.10 STAGE 7 — SCENE 7 "มันไม่ได้มองเรา" (159.01–189.38). Spliced in by ep10/build/build_stage7.py after scene6.js (scenes 1–6, CAPTIONS_EMB, AUDIO_B64 untouched).
    Same world as scene 6 (hall60 / slab60 / spillFloor60 / drawCast60 / calib60 / SLP60, same Sleeper scale, same creature + cast positions): the scene starts on the LAST frame of 6d
    (cx 1260 cy 300 z .62 rot -.03, low angle on Dan) and pulls out to a wide. The Sleeper (window.drawSleeperFull, pose parameters only) never turns to the three: head forward / slightly away,
-   eye ahead. Niran (middle, x 1195) lifts a palm-size team tablet; it shows UNKNOWN SIGNAL (abstract rings / jittery wave / dots / depth gauge, same style as scene 3, no shape).
+   eye ahead. UNKNOWN SIGNAL is a HUD card overlay (top right, screen space; nobody holds any device) showing an abstract graph ( rings / jittery wave / dots / depth gauge, same style as scene 3, no shape).
    When the signal flares (166.4–167.5) the Sleeper groans (SFX_sleeper_groan_1 @167.50: torso / shoulders / belly swell, head dips a little, NO mouth), hesitates, steps BACK once (gait runs
    backwards .2535 -> -.0035: the module's own gait phase, one foot lands at 169.95), then stands still and breathes. deep_pulse @179.04: the floor shakes, the screen beats.
    Camera (every cut in a silence, 0.3 s dissolve centred on the cut by the engine, every angle >= 4 s):
      7a 159.01–164.00 pull-out from 6d's last frame to a wide (whole Sleeper, the three small) · R9 162.16
      7b 164.00–168.00 medium on the three (Dan speaks D8 165.00; they look at the screen, then at the Sleeper) · groan 167.50
-     7c 168.00–175.50 closer, tablet + Niran + Jack, Sleeper's hind legs behind: the back-step · Jack reaction 169.50 · J9 171.89
+     7c 168.00–175.50 closer, Niran + Jack, Sleeper's hind legs behind: the back-step · Jack reaction 169.50 · J9 171.89
      7d 175.50–183.67 low angle, the Sleeper towers over the three, still · D9 176.83 · deep_pulse 179.04 · D10 180.56
      7e 183.67–189.38 tighter on Dan · Dan reaction 184.19, held to the dissolve into scene 8 at 189.38
    ===================================================================== */
@@ -106,8 +106,8 @@ function dust70(t) {   // the landing dust of the back-step (same recipe as scen
   }
   ctx.restore();
 }
-/* ---------- the tablet + UNKNOWN SIGNAL (abstract only: rings, jittery wave, drifting points, depth gauge; no shape, no sparks, no extra words) ---------- */
-function sigK70(t) {   // how strongly the signal is showing: a faint flicker when the tablet comes up, grows, FLARES at 166.4–167.5 (the Sleeper reacts), holds, beats on deep_pulse
+/* ---------- UNKNOWN SIGNAL graphic (abstract only: rings, jittery wave, drifting points, depth gauge; no shape, no sparks, no extra words) ---------- */
+function sigK70(t) {   // how strongly the signal is showing: a faint flicker when the card fades in, grows, FLARES at 166.4–167.5 (the Sleeper reacts), holds, beats on deep_pulse
   return clamp(.2 * ss(160.3, 161.2, t) + .3 * ss(161.2, 166.2, t) + .5 * ss(166.4, 167.4, t) + .22 * bump70(t, X70.pulse + .1, .35), 0, 1.2);
 }
 function drawSig70(t, k) {   // virtual screen 270 x 190, origin at its centre
@@ -126,22 +126,18 @@ function drawSig70(t, k) {   // virtual screen 270 x 190, origin at its centre
   ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let y = -95; y < 95; y += 3) ctx.fillRect(-135, y, 270, 1.2);
 }
-const TAB70 = { w: 92, h: 64, sw: 80, sh: 54 };   // world px (a palm-size field tablet, a little enlarged so the screen reads)
-function tablet70(t, N) {   // drawn after the cast, at Niran's near hand; the same hand that lifts it
-  const up = ss(159.95, 160.25, t); if (up <= 0) return;
-  const open = ss(160.3, 161.3, t), h = wp(N, 'hN'), fw = N.fw, sx = Math.max(.08, open);
-  pushCam(1); ctx.translate(h[0] + fw * 20, h[1] - 28); ctx.rotate(-.1 * fw * (1 - open) - .05 * fw); ctx.scale(sx * (.35 + .65 * up), .35 + .65 * up); ctx.globalAlpha = up;
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.roundRect(-TAB70.w / 2 + 3, -TAB70.h / 2 + 5, TAB70.w, TAB70.h, 5); ctx.fill();
-  ctx.fillStyle = '#10171b'; ctx.beginPath(); ctx.roundRect(-TAB70.w / 2, -TAB70.h / 2, TAB70.w, TAB70.h, 5); ctx.fill(); ctx.strokeStyle = 'rgba(150,185,190,.28)'; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.save(); ctx.beginPath(); ctx.rect(-TAB70.sw / 2, -TAB70.sh / 2, TAB70.sw, TAB70.sh); ctx.clip(); const q = TAB70.sw / 270; ctx.scale(q, TAB70.sh / 190); drawSig70(t, sigK70(t)); ctx.restore();
+/* HUD card (screen space, top right, inside the 60 / 150 safe margins, clear of the caption): UNKNOWN SIGNAL as an overlay graphic. Nobody holds anything (no device exists in scenes 1–6 for the three). */
+const HUD70 = { x: 440, y: 162, w: 214, h: 150 };
+function hud70(t) {
+  const al = ss(160.3, 161.1, t); if (al <= 0) return;
+  const k = sigK70(t), H0 = HUD70, fl = flick10(t, 52);
+  ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.save(); ctx.globalAlpha = al * (.55 + .3 * Math.min(1, k) + .15 * fl);
+  ctx.fillStyle = 'rgba(4,10,14,.62)'; ctx.beginPath(); ctx.roundRect(H0.x - 6, H0.y - 6, H0.w + 12, H0.h + 12, 8); ctx.fill(); ctx.strokeStyle = 'rgba(160,200,205,.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.rect(H0.x, H0.y, H0.w, H0.h); ctx.clip(); ctx.translate(H0.x + H0.w / 2, H0.y + H0.h / 2); ctx.scale(H0.w / 270, H0.h / 190); drawSig70(t, k);
   ctx.restore();
-  /* the holding hand: fingers curl over the lower edge of the tablet (drawn after it, same skin as the engine's Niran) */
-  pushCam(1); ctx.translate(h[0], h[1]); ctx.globalAlpha = up * ss(160.5, 161.2, t); ctx.fillStyle = NIR.skin; ctx.strokeStyle = 'rgba(84,50,30,.5)'; ctx.lineWidth = 1.2;
-  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(fw * (3 + i * 9), -3 - i * .6, 5.2, 8.5, .22 * fw, 0, TAU); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle = NIR.lit; ctx.beginPath(); ctx.ellipse(fw * 2, 8, 12, 7, 0, 0, TAU); ctx.fill(); ctx.restore();
 }
 /* ---------- acting ---------- */
-const SCRL70 = [[160.7, 161.9], [166.3, 167.4], [174.95, 176.6], [178.9, 180.4]];   // windows where the others look at the tablet (otherwise they look up at the Sleeper, or at the speaker)
+const SCRL70 = [];   // windows where the others look at the card (unused: empty) (otherwise they look up at the Sleeper, or at the speaker)
 const scrW70 = t => { let w = 0; for (const [a, b] of SCRL70) w = Math.max(w, ss(a - .2, a + .3, t) * (1 - ss(b - .2, b + .3, t))); return w; };
 function cast70(t) {
   const fw = 1, sp = spk70(t), env = envAt(t) || 0, nod = n => (sp.name === n ? env * sp.w : 0), tr = trem70(t), sw = scrW70(t) * (1 - sp.w);
@@ -164,12 +160,10 @@ function cast70(t) {
   const idD = .025 * Math.sin(t * 1.0 + 2) * (1 - dK), dl = lookTo('แดน', .85 + .04 * Math.sin(t * 1.1), X60.dX);
   const D = danSt(t, Object.assign({ X: Wd.X, Y: X60.YB - 34, fw, LG: Wd.LG, walk: 0, lean: .035 + .02 * flinch + br(.4, .007) + .02 * nod('แดน') - .015 * dK - .03 * rea * (sp.name === 'แดน' ? 1 : 0), hx: shift(.2, 2.6) - 3 * flinch + tremX(.4, 1.0), E: exprAtT(DAN_E70, t), wind: 0, rimA: 0,
     look: dl, lookY: -.2 * up + .05 * nod('แดน') + .05 * sw, tilt: -.02 + .04 * nod('แดน'), dir: .45, sc: .96, af: [AD.af[0] + .02 * Math.sin(t * 1.2), AD.af[1] + .025 * Math.sin(t * 1.5)], hN: dK > .5 ? 'open' : 'relax' }, dK > .001 ? { tN: tgD } : { an: [AD.an[0] + idD, AD.an[1] + idD * 1.4] })); D.mouth = mouth70(t, 'แดน') * .85; D.up9 = true; D.pale = .5;
-  /* Niran: pulls the tablet up (159.9–161.1), looks down at it, then up at the Sleeper; relaxed -> stiff */
-  const nl = lookTo('นิรัญ', .85 + .04 * Math.sin(t * 1.4 + 2), X60.nX), idN = .03 * Math.sin(t * 1.1 + 1.2), kN = ss(159.9, 161.1, t), tgN = [lerp(HANG[0], 34, kN), lerp(HANG[1], 44, kN)];
-  const tabLook = kN * (1 - ss(166.2, 166.9, t) * (1 - ss(171.5, 172.0, t))) * (1 - sp.w) * (1 - .8 * (1 - sw));   // brief checks of the tablet between lines
-  const N = niranSt(t, Object.assign({ X: Wn.X, Y: X60.YB - 18, fw, LG: Wn.LG, walk: 0, lean: .03 + br(2.2, .008) + .02 * nod('นิรัญ') + .025 * flinch, hx: shift(2.6, 3.2) - 3 * flinch + tremX(2.6, .9), NE: niranE(NIR_E70, t), mouth: mouth70(t, 'นิรัญ'),
-    look: nl, lookY: -.14 * up + .03 * Math.sin(t * .7) + .03 * nod('นิรัญ') + .1 * tabLook, tilt: .02 + .03 * nod('นิรัญ') + .02 * kN, wind: 0, rim: .3, rimCol: '#a8d4d0', af: [AN.af[0] + .02 * Math.sin(t * 1.2 + .4), AN.af[1] + .025 * Math.sin(t * 1.5)], hN: 'relax', hF: 'relax' },
-    kN > .001 ? { tN: tgN } : { an: [AN.an[0] + idN, AN.an[1] + idN * 1.4] })); N.pouchFolio = true; N.up9 = true;
+  /* Niran: hands exactly as scene 6 (nothing held), looks up at the Sleeper / the speaker */
+  const nl = lookTo('นิรัญ', .85 + .04 * Math.sin(t * 1.4 + 2), X60.nX), idN = .03 * Math.sin(t * 1.1 + 1.2);
+  const N = niranSt(t, { X: Wn.X, Y: X60.YB - 18, fw, LG: Wn.LG, walk: 0, lean: .03 + br(2.2, .008) + .02 * nod('นิรัญ') + .025 * flinch, hx: shift(2.6, 3.2) - 3 * flinch + tremX(2.6, .9), NE: niranE(NIR_E70, t), mouth: mouth70(t, 'นิรัญ'),
+    look: nl, lookY: -.14 * up + .03 * Math.sin(t * .7) + .03 * nod('นิรัญ'), tilt: .02 + .03 * nod('นิรัญ'), wind: 0, rim: .3, rimCol: '#a8d4d0', an: [AN.an[0] + idN, AN.an[1] + idN * 1.4], af: [AN.af[0] + .02 * Math.sin(t * 1.2 + .4), AN.af[1] + .025 * Math.sin(t * 1.5)], hN: 'relax', hF: 'relax' }); N.pouchFolio = true; N.up9 = true;
   return { J, D, N, spk: sp };
 }
 function popups70(t, P) {
@@ -192,11 +186,11 @@ function ep10S7(t, si) {
   const cam = camOn(c.cx, c.cy, W * .5, H * .5, z), sh = trem70(t);
   setCam(t, Object.assign(cam, { shake: .08 + 3.0 * sh * Math.min(1, .5 / z), rotation: c.rot + .04 * D2R * Math.sin(t * .4) }));
   hall60(t, c.haze); creature70(t); slab60(t); dust70(t);
-  const P = cast70(t); drawCast60(P); tablet70(t, P.N);
+  const P = cast70(t); drawCast60(P);
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = 'rgba(2,4,6,.1)'; ctx.fillRect(0, 0, W, H);
   spillFloor60(t);
-  const gb = lightB60(t), sk = sigK70(t); for (const [s, k] of [[P.N, .9 + .5 * sk], [P.D, 1.0], [P.J, .85]]) faceLight8(s, (.16 * gb + .07 * sk) * k, s === P.N ? '#b4eee6' : '#a8e4dc');
-  popups70(t, P); window.CAST70 = P; window.CAST60 = null; window.CAST10 = null;
+  const gb = lightB60(t); for (const [s, k] of [[P.N, .9], [P.D, 1.0], [P.J, .85]]) faceLight8(s, (.16 * gb) * k, '#a8e4dc');
+  hud70(t); popups70(t, P); window.CAST70 = P; window.CAST60 = null; window.CAST10 = null;
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = 'rgba(3,6,8,.04)'; ctx.fillRect(0, 0, W, H);
   lap('s701');
 }
@@ -204,7 +198,7 @@ function buildEp70Art() { }
 const SHOTS70 = [
   { t0: window.CAPTIONS_EMB.scene_starts[6], t1: X70.cutB, n: '7a pull-out from 6d\'s last frame to a wide: the whole Sleeper turned away, the three small, the tablet lights · R9 162.16', f: t => ep10S7(t, 0) },
   { t0: X70.cutB, t1: X70.cutC, n: '7b medium on the three: D8 165.00 (Dan) · they look at the screen, then at the Sleeper · groan 167.50', f: t => ep10S7(t, 1) },
-  { t0: X70.cutC, t1: X70.cutD, n: '7c closer, tablet + Niran + Jack, the Sleeper behind: hesitates, steps back once · Jack reaction 169.50 · J9 171.89', f: t => ep10S7(t, 2) },
+  { t0: X70.cutC, t1: X70.cutD, n: '7c closer, Niran + Jack, the Sleeper behind: hesitates, steps back once · Jack reaction 169.50 · J9 171.89', f: t => ep10S7(t, 2) },
   { t0: X70.cutD, t1: X70.cutE, n: '7d low angle, the Sleeper towers over the three, still · D9 176.83 · deep_pulse 179.04 · D10 180.56', f: t => ep10S7(t, 3) },
   { t0: X70.cutE, t1: window.CAPTIONS_EMB.scene_starts[7], n: '7e tighter on Dan · Dan reaction 184.19 · held to the dissolve into scene 8 at 189.38', f: t => ep10S7(t, 4) },
 ];
