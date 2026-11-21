@@ -1,0 +1,27 @@
+import json, subprocess, numpy as np, re
+SR=44100
+cap=json.load(open("/home/claude/out/captions_stranded_ep10_v1.json"))
+p=subprocess.run(["ffmpeg","-v","error","-i","/home/claude/out/stranded_ep10_narration_v1.mp3","-f","f32le","-ac","1","-ar",str(SR),"-"],capture_output=True)
+a=np.frombuffer(p.stdout,dtype=np.float32)
+print("decoded dur", round(len(a)/SR,2), "caption duration", cap['duration'], "peak", round(float(np.max(np.abs(a))),3))
+def rms_db(x): return 20*np.log10(np.sqrt(np.mean(x**2))+1e-9)
+bad=[]
+for c in cap['cues']:
+    s,e=int(c['start']*SR),int(c['end']*SR); seg=a[s:e]
+    r=rms_db(seg)
+    # 0.25s just before start and after end should be quieter than the cue unless overlapping speech
+    if r<-45: bad.append((c['id'],'quiet',round(r,1)))
+print("cues with low energy in window:", bad)
+ov=[]
+cs=sorted(cap['cues'],key=lambda c:c['start'])
+for x,y in zip(cs,cs[1:]):
+    if y['start']<x['end']-0.001: ov.append((x['id'],y['id'],round(x['end']-y['start'],2)))
+print("caption overlaps:", ov)
+gaps=[(x['id'],y['id'],round(y['start']-x['end'],2)) for x,y in zip(cs,cs[1:]) if 0<=y['start']-x['end']<0.3]
+print("tight gaps <0.3s:", gaps)
+# loudness of the whole mix
+e=subprocess.run(["ffmpeg","-nostats","-i","/home/claude/out/stranded_ep10_narration_v1.mp3","-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True).stderr
+print("LUFS", re.findall(r"I:\s+(-?[\d.]+) LUFS",e)[-1], "peak", re.findall(r"Peak:\s+(-?[\d.]+) dBFS",e)[-1])
+print("S6 first cue start vs scene start:", [ (c['id'],c['start']) for c in cap['cues'] if c['scene']==6][:1], cap['scene_starts'][5])
+print("first cue", cap['cues'][0]['id'], cap['cues'][0]['start'])
+print([ (c['scene'],c['id'],c['start'],c['end']) for c in cap['cues'][:6]])
