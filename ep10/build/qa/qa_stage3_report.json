@@ -1,0 +1,772 @@
+{
+ "cues": [
+  {
+   "id": "T1",
+   "speaker": "สมาชิกทีม",
+   "color": "#9BD0C9",
+   "start": 53.68,
+   "firstFrameT": 53.7,
+   "offsetFrames": 0.6,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 278
+  },
+  {
+   "id": "L1",
+   "speaker": "หัวหน้าทีม",
+   "color": "#FF9E6B",
+   "start": 57.67,
+   "firstFrameT": 57.7,
+   "offsetFrames": 0.9,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 274
+  },
+  {
+   "id": "T2",
+   "speaker": "สมาชิกทีม",
+   "color": "#9BD0C9",
+   "start": 59.4,
+   "firstFrameT": 59.4,
+   "offsetFrames": 0,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 260
+  },
+  {
+   "id": "L2",
+   "speaker": "หัวหน้าทีม",
+   "color": "#FF9E6B",
+   "start": 66.25,
+   "firstFrameT": 66.2667,
+   "offsetFrames": 0.5,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 249
+  },
+  {
+   "id": "T3",
+   "speaker": "สมาชิกทีม",
+   "color": "#9BD0C9",
+   "start": 72.06,
+   "firstFrameT": 72.0667,
+   "offsetFrames": 0.2,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 281
+  },
+  {
+   "id": "L3",
+   "speaker": "หัวหน้าทีม",
+   "color": "#FF9E6B",
+   "start": 77.39,
+   "firstFrameT": 77.4,
+   "offsetFrames": 0.3,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 253
+  }
+ ],
+ "mouth": {
+  "frames": 886,
+  "violations": 0,
+  "first": [],
+  "framesOpen": {
+   "สมาชิกทีม": 324,
+   "หัวหน้าทีม": 146
+  },
+  "windows": [
+   "สมาชิกทีม 53.68-56.79",
+   "หัวหน้าทีม 57.67-58.46",
+   "สมาชิกทีม 59.4-63.14",
+   "หัวหน้าทีม 66.25-68.28",
+   "สมาชิกทีม 72.06-76.08",
+   "หัวหน้าทีม 77.39-79.39",
+   "หัวหน้าทีม 64.11-65.6",
+   "สมาชิกทีม 69.53-71.25"
+  ]
+ },
+ "cuts": [
+  {
+   "angle": "3a",
+   "t0": 51.48,
+   "t1": 58.93,
+   "length": 7.45,
+   "cutAt": 58.93,
+   "dissolve": [
+    58.78,
+    59.08
+   ],
+   "speechOrReactionInDissolve": []
+  },
+  {
+   "angle": "3b",
+   "t0": 58.93,
+   "t1": 68.9,
+   "length": 9.97,
+   "cutAt": 68.9,
+   "dissolve": [
+    68.75,
+    69.05
+   ],
+   "speechOrReactionInDissolve": []
+  },
+  {
+   "angle": "3c",
+   "t0": 68.9,
+   "t1": 76.73,
+   "length": 7.83,
+   "cutAt": 76.73,
+   "dissolve": [
+    76.58,
+    76.88
+   ],
+   "speechOrReactionInDissolve": []
+  },
+  {
+   "angle": "3d",
+   "t0": 76.73,
+   "t1": 81.03,
+   "length": 4.3,
+   "cutAt": 81.03,
+   "dissolve": [
+    80.88,
+    81.18
+   ],
+   "speechOrReactionInDissolve": []
+  }
+ ],
+ "sfx": {
+  "eventsInScene3": [],
+  "allEvents": [
+   [
+    0,
+    "SFX_ground_rumble_1"
+   ],
+   [
+    11.53,
+    "SFX_rockfall_1"
+   ],
+   [
+    14.83,
+    "SFX_old_lights_1"
+   ],
+   [
+    49.78,
+    "SFX_deep_pulse_1"
+   ]
+  ],
+  "cueTableNote": "cue_table_ep10_v1.md: no SFX in 51.48-81.03 (SFX_deep_pulse_1 49.78 = scene 2, SFX_terminal_1 81.53 = scene 4)"
+ },
+ "zoom": [
+  {
+   "cue": "T1",
+   "speaker": "สมาชิกทีม",
+   "start": 53.68,
+   "end": 56.79,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.125,
+   "cameraZoomAtEnd": 1.27,
+   "faceMedic": {
+    "eye": 1.12,
+    "bl": -2.3,
+    "br": -2.3,
+    "inner": 0.35,
+    "jaw": 0
+   },
+   "faceLead": {
+    "eye": 1,
+    "bl": -0.2,
+    "br": -0.2,
+    "inner": 0.2,
+    "jaw": 0
+   },
+   "lookMedic": -0.76,
+   "lookLead": 0.86
+  },
+  {
+   "cue": "L1",
+   "speaker": "หัวหน้าทีม",
+   "start": 57.67,
+   "end": 58.46,
+   "zoomMult_atStart": 1.0015,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.171,
+   "cameraZoomAtEnd": 1.275,
+   "faceMedic": {
+    "eye": 0.95,
+    "bl": -1.5,
+    "br": -1.5,
+    "inner": 0.9,
+    "jaw": 0
+   },
+   "faceLead": {
+    "eye": 0.6,
+    "bl": 2.2,
+    "br": -1,
+    "inner": -0.3,
+    "jaw": 0.4
+   },
+   "lookMedic": -0.59,
+   "lookLead": 0.9
+  },
+  {
+   "cue": "T2",
+   "speaker": "สมาชิกทีม",
+   "start": 59.4,
+   "end": 63.14,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.3,
+   "cameraZoomAtEnd": 1.443,
+   "faceMedic": {
+    "eye": 1,
+    "bl": -1.2,
+    "br": -2.2,
+    "inner": 0.6,
+    "jaw": 0
+   },
+   "faceLead": {
+    "eye": 0.52,
+    "bl": 1.9,
+    "br": 1,
+    "inner": -0.1,
+    "jaw": 0.5
+   },
+   "lookMedic": 0.66,
+   "lookLead": 0.73
+  },
+  {
+   "cue": "react-lead",
+   "speaker": "หัวหน้าทีม",
+   "start": 64.11,
+   "end": 65.6,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.345,
+   "cameraZoomAtEnd": 1.491,
+   "faceMedic": {
+    "eye": 0.95,
+    "bl": -1.5,
+    "br": -1.5,
+    "inner": 0.9,
+    "jaw": 0
+   },
+   "faceLead": {
+    "eye": 0.36,
+    "bl": 1,
+    "br": 1,
+    "inner": 0.4,
+    "jaw": 0
+   },
+   "lookMedic": -0.49,
+   "lookLead": 0.82
+  },
+  {
+   "cue": "L2",
+   "speaker": "หัวหน้าทีม",
+   "start": 66.25,
+   "end": 68.28,
+   "zoomMult_atStart": 1.0233,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.406,
+   "cameraZoomAtEnd": 1.504,
+   "faceMedic": {
+    "eye": 0.68,
+    "bl": 2.3,
+    "br": 2.3,
+    "inner": -0.4,
+    "jaw": 0.8
+   },
+   "faceLead": {
+    "eye": 0.68,
+    "bl": 2.3,
+    "br": 2.3,
+    "inner": -0.4,
+    "jaw": 0.8
+   },
+   "lookMedic": -0.08,
+   "lookLead": 0.87
+  },
+  {
+   "cue": "react-medic",
+   "speaker": "สมาชิกทีม",
+   "start": 69.53,
+   "end": 71.25,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.22,
+   "cameraZoomAtEnd": 1.337,
+   "faceMedic": {
+    "eye": 1.12,
+    "bl": -2.3,
+    "br": -2.3,
+    "inner": 0.35,
+    "jaw": 0
+   },
+   "faceLead": {
+    "eye": 1.12,
+    "bl": -2.3,
+    "br": -2.3,
+    "inner": 0.35,
+    "jaw": 0
+   },
+   "lookMedic": 0.87,
+   "lookLead": 0.72
+  },
+  {
+   "cue": "T3",
+   "speaker": "สมาชิกทีม",
+   "start": 72.06,
+   "end": 76.08,
+   "zoomMult_atStart": 1.0059,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.243,
+   "cameraZoomAtEnd": 1.395,
+   "faceMedic": {
+    "eye": 0.92,
+    "bl": -0.7,
+    "br": -0.7,
+    "inner": 0.75,
+    "jaw": 0.35
+   },
+   "faceLead": {
+    "eye": 0.92,
+    "bl": -0.7,
+    "br": -0.7,
+    "inner": 0.75,
+    "jaw": 0.35
+   },
+   "lookMedic": 0.79,
+   "lookLead": 0.82
+  },
+  {
+   "cue": "L3",
+   "speaker": "หัวหน้าทีม",
+   "start": 77.39,
+   "end": 79.39,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.211,
+   "cameraZoomAtEnd": 1.355,
+   "faceMedic": {
+    "eye": 0.68,
+    "bl": 2.3,
+    "br": 2.3,
+    "inner": -0.4,
+    "jaw": 0.8
+   },
+   "faceLead": {
+    "eye": 0.68,
+    "bl": 2.3,
+    "br": 2.3,
+    "inner": -0.4,
+    "jaw": 0.8
+   },
+   "lookMedic": 0.71,
+   "lookLead": 0.9
+  }
+ ],
+ "popups": {
+  "list": [
+   {
+    "who": "สมาชิกทีม",
+    "kind": "bang",
+    "inS": 53.75,
+    "fullAt": 54.03,
+    "holdS": 0.9,
+    "outStart": 54.93,
+    "end": 55.18,
+    "cue": [
+     "T1"
+    ],
+    "centreScreen": [
+     284,
+     335
+    ],
+    "bbox": [
+     264,
+     314,
+     305,
+     355
+    ],
+    "headCentreScreen": [
+     291,
+     417
+    ],
+    "clearOfHeadPx": 26,
+    "insideSafe": true
+   },
+   {
+    "who": "หัวหน้าทีม",
+    "kind": "ques",
+    "inS": 57.72,
+    "fullAt": 58,
+    "holdS": 0.6,
+    "outStart": 58.6,
+    "end": 58.85,
+    "cue": [
+     "L1"
+    ],
+    "centreScreen": [
+     407,
+     259
+    ],
+    "bbox": [
+     384,
+     236,
+     430,
+     282
+    ],
+    "headCentreScreen": [
+     415,
+     357
+    ],
+    "clearOfHeadPx": 33,
+    "insideSafe": true
+   },
+   {
+    "who": "สมาชิกทีม",
+    "kind": "sweat",
+    "inS": 59.55,
+    "fullAt": 59.83,
+    "holdS": 1.1,
+    "outStart": 60.93,
+    "end": 61.18,
+    "cue": [
+     "T2"
+    ],
+    "centreScreen": [
+     344,
+     369
+    ],
+    "bbox": [
+     320,
+     345,
+     367,
+     393
+    ],
+    "headCentreScreen": [
+     351,
+     463
+    ],
+    "clearOfHeadPx": 30,
+    "insideSafe": true
+   },
+   {
+    "who": "หัวหน้าทีม",
+    "kind": "dots",
+    "inS": 64.2,
+    "fullAt": 64.48,
+    "holdS": 1,
+    "outStart": 65.48,
+    "end": 65.73,
+    "cue": [
+     "react-lead"
+    ],
+    "centreScreen": [
+     481,
+     291
+    ],
+    "bbox": [
+     455,
+     265,
+     507,
+     318
+    ],
+    "headCentreScreen": [
+     489,
+     403
+    ],
+    "clearOfHeadPx": 37,
+    "insideSafe": true
+   },
+   {
+    "who": "หัวหน้าทีม",
+    "kind": "sweat",
+    "inS": 66.45,
+    "fullAt": 66.73,
+    "holdS": 0.9,
+    "outStart": 67.63,
+    "end": 67.88,
+    "cue": [
+     "L2"
+    ],
+    "centreScreen": [
+     483,
+     298
+    ],
+    "bbox": [
+     457,
+     272,
+     509,
+     324
+    ],
+    "headCentreScreen": [
+     491,
+     408
+    ],
+    "clearOfHeadPx": 37,
+    "insideSafe": true
+   },
+   {
+    "who": "สมาชิกทีม",
+    "kind": "bang",
+    "inS": 69.65,
+    "fullAt": 69.93,
+    "holdS": 0.8,
+    "outStart": 70.73,
+    "end": 70.98,
+    "cue": [
+     "react-medic"
+    ],
+    "centreScreen": [
+     321,
+     330
+    ],
+    "bbox": [
+     298,
+     307,
+     343,
+     353
+    ],
+    "headCentreScreen": [
+     328,
+     421
+    ],
+    "clearOfHeadPx": 29,
+    "insideSafe": true
+   },
+   {
+    "who": "สมาชิกทีม",
+    "kind": "ques",
+    "inS": 72.25,
+    "fullAt": 72.53,
+    "holdS": 1,
+    "outStart": 73.53,
+    "end": 73.78,
+    "cue": [
+     "T3"
+    ],
+    "centreScreen": [
+     307,
+     331
+    ],
+    "bbox": [
+     284,
+     308,
+     329,
+     354
+    ],
+    "headCentreScreen": [
+     314,
+     422
+    ],
+    "clearOfHeadPx": 29,
+    "insideSafe": true
+   },
+   {
+    "who": "หัวหน้าทีม",
+    "kind": "bang",
+    "inS": 72.7,
+    "fullAt": 72.98,
+    "holdS": 0.8,
+    "outStart": 73.78,
+    "end": 74.03,
+    "cue": [
+     "T3"
+    ],
+    "centreScreen": [
+     469,
+     285
+    ],
+    "bbox": [
+     446,
+     262,
+     492,
+     308
+    ],
+    "headCentreScreen": [
+     477,
+     384
+    ],
+    "clearOfHeadPx": 33,
+    "insideSafe": true
+   },
+   {
+    "who": "สมาชิกทีม",
+    "kind": "dots",
+    "inS": 77.55,
+    "fullAt": 77.83,
+    "holdS": 0.8,
+    "outStart": 78.63,
+    "end": 78.88,
+    "cue": [
+     "L3"
+    ],
+    "centreScreen": [
+     257,
+     311
+    ],
+    "bbox": [
+     234,
+     288,
+     280,
+     333
+    ],
+    "headCentreScreen": [
+     250,
+     401
+    ],
+    "clearOfHeadPx": 29,
+    "insideSafe": true
+   }
+  ],
+  "maxPerPersonPerCue": 1,
+  "perPersonPerCue": {
+   "สมาชิกทีม|T1": 1,
+   "หัวหน้าทีม|L1": 1,
+   "สมาชิกทีม|T2": 1,
+   "หัวหน้าทีม|react-lead": 1,
+   "หัวหน้าทีม|L2": 1,
+   "สมาชิกทีม|react-medic": 1,
+   "สมาชิกทีม|T3": 1,
+   "หัวหน้าทีม|T3": 1,
+   "สมาชิกทีม|L3": 1
+  }
+ },
+ "safe": {
+  "frames": 886,
+  "violations": 0,
+  "first": [],
+  "minMargins": {
+   "headL": 215,
+   "headR": 134,
+   "headT": 347,
+   "bodyL": 157,
+   "bodyR": 73,
+   "feetBottomMargin": 390,
+   "capL": 112,
+   "capR": 114,
+   "capBottom": 322,
+   "popL": 215,
+   "popR": 187,
+   "popT": 235
+  },
+  "rule": "head x>=60 from both sides, head y>=150, body x>=60, feet >=220 above bottom, caption box >=60 sides / >=220 bottom, popup box x>=60 / y>=150"
+ },
+ "frames": [
+  "ep10/build/frames/s3_052.00.png",
+  "ep10/build/frames/s3_055.00.png",
+  "ep10/build/frames/s3_060.00.png",
+  "ep10/build/frames/s3_065.00.png",
+  "ep10/build/frames/s3_072.00.png",
+  "ep10/build/frames/s3_078.00.png",
+  "ep10/build/frames/s3_080.80.png"
+ ],
+ "dissolves": {
+  "in": {
+   "cut": 51.48,
+   "half": 0.15,
+   "from": 51.33,
+   "to": 51.63,
+   "lastCueOfScene2": "R4 end 49.18",
+   "gapAfterThatS": 2.15,
+   "firstCueOfScene3": "T1 start 53.68",
+   "gapBeforeT1S": 2.05
+  },
+  "out": {
+   "cut": 81.03,
+   "half": 0.15,
+   "from": 80.88,
+   "to": 81.18,
+   "L3end": 79.39,
+   "gapAfterL3S": 1.49,
+   "firstCueOfScene4": "R5 start 82.11",
+   "gapBeforeItS": 0.93,
+   "sceneStarts": [
+    0,
+    23.9,
+    51.48,
+    81.03,
+    111.61
+   ]
+  }
+ },
+ "playback": {
+  "clockEvery2s": [
+   50.03,
+   52.06,
+   54.07,
+   56.09,
+   58.1,
+   60.12,
+   62.15,
+   64.17,
+   66.18,
+   68.24,
+   70.27,
+   72.28,
+   74.28,
+   76.32,
+   78.34,
+   80.36,
+   82.37,
+   84.38
+  ],
+  "clockAtEnd": 84.38
+ },
+ "seeks": [
+  {
+   "seekTo": 54,
+   "clockAfter3s": 56.99
+  },
+  {
+   "seekTo": 60,
+   "clockAfter3s": 63.03
+  },
+  {
+   "seekTo": 70,
+   "clockAfter3s": 73.02
+  },
+  {
+   "seekTo": 78,
+   "clockAfter3s": 81.04
+  }
+ ],
+ "consoleErrorsDuringPlayback": [],
+ "consoleErrorsAll": [
+  "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ]
+}
