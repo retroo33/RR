@@ -132,15 +132,75 @@ function sleeperRim(c, yTop, yFade, a, lw, ang) {
   c.strokeStyle = g; c.lineWidth = lw * 2; c.stroke(); c.restore();
 }
 
+/* ---------- sleeperEye: muted pale-green iris, vertical black pupil, deep socket, cold rim (canon eye, scaled s) ---------- */
+function sleeperEye(c, x, y, s, open, look, panic, a) {
+  const ew = 16.5 * s, eh = Math.max(.8 * s, 9.2 * s * open * (1 + .18 * panic)), tl = -.06, squint = (1 - .35 * look) * (1 - .55 * panic);
+  c.save(); c.translate(x, y); c.globalAlpha = a;
+  const sg = c.createRadialGradient(0, 2 * s, 2 * s, 0, 2 * s, (ew + 12 * s)); sg.addColorStop(0, '#0d0b0a'); sg.addColorStop(.7, '#151210'); sg.addColorStop(1, 'rgba(21,18,16,0)');
+  c.fillStyle = sg; c.beginPath(); c.ellipse(0, 1.5 * s, ew + 9 * s, 14.5 * s, tl, 0, TAU); c.fill();                       // deep socket
+  c.strokeStyle = 'rgba(168,202,214,0.34)'; c.lineWidth = 1.4 * s; c.beginPath(); c.ellipse(0, -s, ew + 8.5 * s, 14.2 * s, tl, Math.PI * 1.12, TAU - .12); c.stroke();
+  if (open > .05) {
+    c.save(); c.beginPath(); c.ellipse(0, 0, ew, eh, tl, 0, TAU); c.clip();
+    c.fillStyle = PAL.eye; c.fillRect(-ew, -eh, ew * 2, eh * 2);
+    const px = -look * 4.2 * s;
+    c.fillStyle = '#050706'; c.beginPath(); c.ellipse(px, 0, Math.max(1.1 * s, 2.5 * s * squint), Math.max(1.4 * s, eh * .92), 0, 0, TAU); c.fill();   // vertical pupil
+    c.fillStyle = 'rgba(226,244,232,.85)'; c.beginPath(); c.arc(px * .5 - 3.2 * s, -eh * .25, 1.8 * s, 0, TAU); c.fill();
+    c.restore();
+    c.globalCompositeOperation = 'lighter'; const gl = c.createRadialGradient(0, 0, s, 0, 0, 28 * s); gl.addColorStop(0, `rgba(176,218,194,${.34 * open})`); gl.addColorStop(1, 'rgba(176,218,194,0)');
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 28 * s, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
+/* ---------- sleeperHead: thick short neck + broad heavy head. NO mouth, no teeth, no horns: heavy brow + jowl folds only ---------- */
+function sleeperHead(c, pose, att) {
+  const hl = pose.headLower || 0, ht = pose.headTurn === undefined ? .35 : pose.headTurn, dip = (pose.dip || 0);
+  const P0 = att(640, -1090), a1 = .2 + .85 * hl + (pose.neckAdd || 0), len = 440 + 70 * hl;
+  const P1 = [P0[0] + Math.cos(a1) * len, P0[1] + Math.sin(a1) * len + dip];
+  const away = Math.max(0, -ht), a2 = .28 + .5 * a1 + .45 * hl - .22 * away + (pose.headPitch || 0);
+  /* neck */
+  const nk = dense([[P0[0] - 150, P0[1] + 60], [(P0[0] + P1[0]) / 2 - 20, (P0[1] + P1[1]) / 2 + 20], P1], [760, 700, 640], 8);
+  c.save(); limbPath(c, nk);
+  fillTextured(c, sprite('neck', -500, -500, 1100, 1000, .5, x => sleeperScales(x, -500, -500, 1100, 1000, 2202, { rx: 62, ry: 36, mul: .9 })), P0[0], P0[1], a1);
+  shade(c, P0[1] - 380, P1[1] + 380, 0, .6); c.save(); c.clip(); sleeperRim(c, P0[1] - 380, P0[1] - 80, .45, 4); c.restore(); c.restore();
+  /* head (local: origin at the neck end, +x along the face) */
+  c.save(); c.translate(P1[0], P1[1]); c.rotate(a2); c.scale(lerp(1, .6, away) * lerp(1, .93, Math.max(0, ht)), 1);
+  const hp = () => { c.beginPath(); c.moveTo(-260, -230); c.bezierCurveTo(-120, -300, 120, -312, 250, -252); c.bezierCurveTo(340, -222, 432, -172, 448, -90);
+    c.bezierCurveTo(458, -20, 452, 60, 430, 130); c.bezierCurveTo(400, 232, 300, 292, 170, 304); c.bezierCurveTo(40, 334, -150, 334, -250, 262);
+    c.bezierCurveTo(-322, 200, -332, -120, -260, -230); c.closePath(); };
+  hp(); c.fillStyle = PAL.mid; c.fill();
+  fillTextured(c, sprite('head', -400, -400, 900, 820, .8, x => sleeperScales(x, -400, -400, 900, 820, 3303, { rx: 50, ry: 30, mul: .95, lit: .9 })), 0, 0, 0);
+  shade(c, -310, 330, 0, .72);
+  c.save(); hp(); c.clip();
+  /* heavy brow overhang + deep socket */
+  const ex = 150, ey = -62, eyeA = 1 - ss(-.3, -.85, ht);
+  c.fillStyle = 'rgba(3,4,5,.62)'; c.beginPath(); c.ellipse(ex, ey + 6, 124, 92, -.1, 0, TAU); c.fill();
+  sleeperEye(c, ex, ey, 2.7, pose.eyeOpen === undefined ? 1 : pose.eyeOpen, pose.eyeLook || 0, pose.panic || 0, eyeA);
+  c.fillStyle = '#211d1a'; c.beginPath(); c.moveTo(ex - 150, ey - 40); c.bezierCurveTo(ex - 120, ey - 200, ex + 130, ey - 215, ex + 175, ey - 60);
+  c.bezierCurveTo(ex + 120, ey - 112, ex - 95, ey - 118, ex - 150, ey - 40); c.closePath(); c.fill();                          // brow ridge
+  c.strokeStyle = PAL.rim + '.42)'; c.lineWidth = 5; c.beginPath(); c.moveTo(ex - 140, ey - 62); c.bezierCurveTo(ex - 90, ey - 188, ex + 90, ey - 196, ex + 160, ey - 76); c.stroke();
+  /* jowl + cheek folds: short drooping diagonal creases (never one long horizontal line) */
+  const folds = [[-120, 100, -150, 200, -96, 288], [-10, 128, -44, 232, 18, 322], [112, 150, 88, 232, 132, 304], [-215, -20, -258, 64, -205, 152], [232, 70, 214, 150, 248, 220]];
+  for (const f of folds) {
+    c.strokeStyle = 'rgba(2,3,4,.62)'; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); c.moveTo(f[0], f[1]); c.quadraticCurveTo(f[2], f[3], f[4], f[5]); c.stroke();
+    c.strokeStyle = 'rgba(164,198,210,.13)'; c.lineWidth = 4; c.beginPath(); c.moveTo(f[0] + 11, f[1] + 2); c.quadraticCurveTo(f[2] + 11, f[3], f[4] + 11, f[5] - 6); c.stroke();
+  }
+  c.fillStyle = 'rgba(2,3,4,.7)'; c.beginPath(); c.ellipse(404, -78, 20, 9, .5, 0, TAU); c.fill();                                     // nostril slit
+  c.restore();
+  hp(); c.save(); c.clip(); sleeperRim(c, -320, -120, .55, 4.5); c.restore();
+  c.restore();
+  return { P0, P1, a1, a2 };
+}
+
 /*@@NEXT@@*/
 
 /* ---------- entry (temporary stub until all modules exist) ---------- */
-function drawSleeperFull(c, pose, t) { sleeperBody(c, pose); }
+function drawSleeperFull(c, pose, t) { const b = sleeperBody(c, pose); sleeperHead(c, pose, b.bp); }
 
 window.TOTAL = TOTAL;
 function renderAt(t) {
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.translate(360, 900); ctx.scale(.2, .2); drawSleeperFull(ctx, { breath: Math.sin(t) }, t); ctx.restore();
+  ctx.save(); const Z = +(QS.get('z') || .2); ctx.translate(+(QS.get('x') || 360), +(QS.get('y') || 900)); ctx.scale(Z, Z); drawSleeperFull(ctx, { breath: Math.sin(t), headLower: +(QS.get('hl') || 0), headTurn: QS.has('ht') ? +QS.get('ht') : .35 }, t); ctx.restore();
 }
 window.renderAt = renderAt; window.__ready = true; renderAt(0);
 </script></body></html>
