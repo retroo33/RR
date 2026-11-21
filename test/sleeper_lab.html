@@ -46,30 +46,26 @@ const blit = (c, s) => c.drawImage(s.c, s.bx, s.by, s.bw, s.bh);
 
 /* ---------- sleeperScales: overlapping oval scales, deep dark grooves, seeded RNG (canon recipe, scaled up) ---------- */
 function sleeperScales(c, bx, by, bw, bh, seed, o = {}) {
-  const R = mulberry(seed), rx0 = o.rx || 66, ry0 = o.ry || 38, stepY = ry0 * 1.2, stepX = rx0 * 1.45;
+  /* EP9 dome measured: halfW 112 (width 224), scale rx 14.5 / ry 8.4 (x .82-1.18), column pitch ~15, row pitch ~24.8, stagger .42, arch drop 26 at the edges.
+     k = body-part width / 224 keeps those ratios (head ~ 990 wide -> k 4.4; the same k is used on every part so scale size is constant over the animal). */
+  const R = mulberry(seed), k = o.k || 4.4, rx0 = 14.5 * k, ry0 = 8.4 * k, stepX = 15 * k, stepY = 24.8 * k, arch = bh * .12;
   const g = c.createLinearGradient(0, by, 0, by + bh);
   g.addColorStop(0, PAL.top); g.addColorStop(.32, PAL.mid); g.addColorStop(.7, PAL.low); g.addColorStop(1, PAL.bot);
   c.fillStyle = g; c.fillRect(bx, by, bw, bh);
   const rows = Math.ceil(bh / stepY) + 3, cols = Math.ceil(bw / stepX) + 3;
-  for (let r = 0; r < rows; r++) {
-    const v = r / (rows - 1), y0 = by + r * stepY - ry0;
-    for (let k = 0; k < cols; k++) {
-      const sx = bx + (k + (r % 2) * .5) * stepX - rx0 + (R() - .5) * 16, sy = y0 + (R() - .5) * 10;
-      const mul = (.82 + R() * .36) * (o.mul || 1), rx = rx0 * mul, ry = ry0 * mul, tilt = (R() - .5) * .3 + (o.tilt || 0);
-      c.save(); c.translate(sx, sy); c.rotate(tilt);
-      c.fillStyle = 'rgba(4,5,6,0.72)'; c.beginPath(); c.ellipse(0, -ry * .48, rx * 1.02, ry * .34, 0, 0, TAU); c.fill();     // deep groove above
-      c.fillStyle = PAL.tones[(r + k) % 3]; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); c.fill();
-      c.strokeStyle = PAL.rim + (.05 + .2 * (1 - v) * (o.lit === undefined ? 1 : o.lit)) + ')'; c.lineWidth = 3.2;
-      c.beginPath(); c.ellipse(0, -ry * .18, rx * .76, ry * .42, 0, Math.PI * 1.12, TAU - .12); c.stroke();                   // cold rim arc
-      if (R() < .12) { c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse((R() - .5) * rx * .6, (R() - .3) * ry * .5, rx * .22, ry * .2, 0, 0, TAU); c.fill(); }  // pits
-      c.restore();
-    }
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+    const u = (q + (r % 2) * .42) * stepX - stepX, nx = (u / bw - .5) * 2, sx = bx + u, sy = by + (r - 1) * stepY + nx * nx * arch + (R() - .5) * 8;
+    const mul = (.82 + R() * .36) * lerp(.72, 1, clamp(1 - Math.abs(nx) * .6)) * (o.mul || 1), rx = rx0 * mul, ry = ry0 * mul, tilt = nx * .22 + (R() - .5) * .14 + (o.tilt || 0);
+    c.save(); c.translate(sx, sy); c.rotate(tilt);
+    c.fillStyle = 'rgba(4,5,6,0.72)'; c.beginPath(); c.ellipse(0, -ry * .48, rx * 1.02, ry * .34, 0, 0, TAU); c.fill();       // deep groove above (canon)
+    c.fillStyle = PAL.tones[(r + q) % 3]; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(164,198,210,0.22)'; c.lineWidth = 1.0 * k; c.beginPath(); c.ellipse(0, -ry * .18, rx * .76, ry * .42, 0, Math.PI * 1.12, TAU - .12); c.stroke();   // lit top edge (canon)
+    c.restore();
   }
-  const nc = Math.round(bw * bh / 60000);     // weathering: hairline cracks + a few pale mineral smears
+  const nc = Math.round(bw * bh / 160000);     // a few hairline weathering cracks
   for (let i = 0; i < nc; i++) {
-    let px = bx + R() * bw, py = by + R() * bh, a = R() * TAU; c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3 + R() * 3; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.beginPath(); c.moveTo(px, py); for (let s = 0; s < 6; s++) { a += (R() - .5) * 1.1; px += Math.cos(a) * (26 + R() * 30); py += Math.sin(a) * (26 + R() * 30); c.lineTo(px, py); } c.stroke();
-    if (i % 3 === 0) { c.fillStyle = 'rgba(130,140,128,.05)'; c.beginPath(); c.ellipse(bx + R() * bw, by + R() * bh, 40 + R() * 60, 12 + R() * 16, R() * 3, 0, TAU); c.fill(); }
+    let px = bx + R() * bw, py = by + R() * bh, a = R() * TAU; c.strokeStyle = 'rgba(0,0,0,.38)'; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(px, py); for (let t = 0; t < 5; t++) { a += (R() - .5) * 1.1; px += Math.cos(a) * 40; py += Math.sin(a) * 40; c.lineTo(px, py); } c.stroke();
   }
 }
 
@@ -117,9 +113,9 @@ function sleeperBody(c, pose) {
   c.bezierCurveTo(430, -440, -100, -425, -400, -465);
   c.bezierCurveTo(-650, -500, -830, -640, -850, -800);
   c.bezierCurveTo(-860, -880, -840, -950, -820, -990); c.closePath();
-  const sp = sprite('torso', -1000, -1450, 2000, 1100, .55, x => sleeperScales(x, -1000, -1450, 2000, 1100, 1101, { rx: 70, ry: 41 }));
+  const sp = sprite('torso', -1000, -1450, 2000, 1100, .55, x => sleeperScales(x, -1000, -1450, 2000, 1100, 1101, {}));
   c.save(); fillTextured(c, sp, 0, 0, 0); c.restore();
-  shade(c, -1400, -420, 0, .78);
+  shade(c, -1400, -420, 0, .5);
   const bl = c.createRadialGradient(-100, -1100, 100, -100, -900, 900); bl.addColorStop(0, 'rgba(0,0,0,0)'); bl.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = bl; c.fill();   // body core is darker toward the limbs
   c.save(); c.clip(); sleeperRim(c, -1400, -1000, .55, 4.5); c.restore();
   c.restore();
@@ -161,34 +157,27 @@ function sleeperHead(c, pose, att) {
   /* neck */
   const nk = dense([[P0[0] - 150, P0[1] + 60], [(P0[0] + P1[0]) / 2 - 20, (P0[1] + P1[1]) / 2 + 20], P1], [760, 700, 640], 8);
   c.save(); limbPath(c, nk);
-  fillTextured(c, sprite('neck', -500, -500, 1100, 1000, .5, x => sleeperScales(x, -500, -500, 1100, 1000, 2202, { rx: 62, ry: 36, mul: .9 })), P0[0], P0[1], a1);
+  fillTextured(c, sprite('neck', -500, -500, 1100, 1000, .5, x => sleeperScales(x, -500, -500, 1100, 1000, 2202, {})), P0[0], P0[1], a1);
   shade(c, P0[1] - 380, P1[1] + 380, 0, .6); c.save(); c.clip(); sleeperRim(c, P0[1] - 380, P0[1] - 80, .45, 4); c.restore(); c.restore();
   /* head (local: origin at the neck end, +x along the face) */
-  c.save(); c.translate(P1[0], P1[1]); c.rotate(a2); c.scale(1.12, 1.12); c.scale(lerp(1, .6, away) * lerp(1, .93, Math.max(0, ht)), 1);
-  const hp = () => { c.beginPath(); c.moveTo(-260, -230); c.bezierCurveTo(-120, -300, 120, -312, 250, -252); c.bezierCurveTo(340, -222, 432, -172, 448, -90);
-    c.bezierCurveTo(458, -20, 452, 60, 430, 130); c.bezierCurveTo(400, 232, 300, 292, 170, 304); c.bezierCurveTo(40, 334, -150, 334, -250, 262);
+  c.save(); c.translate(P1[0], P1[1]); c.rotate(a2); c.scale(1.25, 1.25); c.scale(lerp(1, .6, away) * lerp(1, .93, Math.max(0, ht)), 1);
+  const hp = () => { c.beginPath(); c.moveTo(-260, -230); c.bezierCurveTo(-120, -330, 120, -345, 250, -270); c.bezierCurveTo(340, -222, 432, -172, 448, -90);
+    c.bezierCurveTo(458, -20, 452, 60, 430, 130); c.bezierCurveTo(410, 250, 310, 330, 170, 350); c.bezierCurveTo(40, 385, -170, 380, -260, 290);
     c.bezierCurveTo(-322, 200, -332, -120, -260, -230); c.closePath(); };
   hp(); c.fillStyle = PAL.mid; c.fill();
-  fillTextured(c, sprite('head', -400, -400, 900, 820, .8, x => sleeperScales(x, -400, -400, 900, 820, 3303, { rx: 50, ry: 30, mul: .95, lit: .9 })), 0, 0, 0);
-  shade(c, -310, 330, 0, .72);
+  fillTextured(c, sprite('head', -400, -400, 900, 820, .8, x => sleeperScales(x, -400, -400, 900, 820, 3303, {})), 0, 0, 0);
+  shade(c, -310, 330, 0, .4);
   c.save(); hp(); c.clip();
   /* heavy brow overhang + deep socket */
   const ex = 150, ey = -62, eyeA = 1 - ss(-.3, -.85, ht);
   c.fillStyle = 'rgba(3,4,5,.62)'; c.beginPath(); c.ellipse(ex, ey + 6, 124, 92, -.1, 0, TAU); c.fill();
   sleeperEye(c, ex, ey, 2.7, pose.eyeOpen === undefined ? 1 : pose.eyeOpen, pose.eyeLook || 0, pose.panic || 0, eyeA);
-  c.fillStyle = '#1e1a17'; c.beginPath(); c.moveTo(ex - 160, ey - 20); c.bezierCurveTo(ex - 130, ey - 215, ex + 140, ey - 230, ex + 185, ey - 40);
-  c.bezierCurveTo(ex + 120, ey - 82, ex - 95, ey - 86, ex - 160, ey - 20); c.closePath(); c.fill();                          // brow ridge
+  c.fillStyle = "#1e1a17"; c.beginPath(); c.moveTo(ex - 160, ey - 14); c.bezierCurveTo(ex - 130, ey - 215, ex + 140, ey - 230, ex + 185, ey - 40);
+  c.bezierCurveTo(ex + 120, ey - 50, ex - 95, ey - 56, ex - 160, ey - 14); c.closePath(); c.fill();                          // brow ridge
   c.strokeStyle = PAL.rim + '.42)'; c.lineWidth = 5; c.beginPath(); c.moveTo(ex - 140, ey - 62); c.bezierCurveTo(ex - 90, ey - 188, ex + 90, ey - 196, ex + 160, ey - 76); c.stroke();
   /* jowl + cheek folds: short drooping diagonal creases (never one long horizontal line) */
-  /* loose heavy jowl flaps (two broad drooping folds, shadow under each, crease only on the upper edge: nothing reads as a mouth line or gills) */
-  const flaps = [[-250, 30, -235, 210, -70, 320, -128, 250, -170, 60], [-30, 120, -20, 270, 150, 330, 90, 270, 60, 150]];
-  for (const f of flaps) {
-    c.fillStyle = 'rgba(2,3,4,.34)'; c.beginPath(); c.moveTo(f[0], f[1]); c.bezierCurveTo(f[2], f[3], f[4] - 80, f[5] + 30, f[4], f[5]); c.bezierCurveTo(f[6], f[7], f[8] - 30, f[9] + 120, f[8], f[9]); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(2,3,4,.66)'; c.lineWidth = 20; c.lineCap = 'round'; c.beginPath(); c.moveTo(f[8], f[9]); c.bezierCurveTo(f[8] + 10, f[9] + 120, f[6], f[7] + 20, f[4], f[5]); c.stroke();
-    c.strokeStyle = 'rgba(164,198,210,.14)'; c.lineWidth = 4; c.beginPath(); c.moveTo(f[8] + 14, f[9] + 8); c.bezierCurveTo(f[8] + 22, f[9] + 120, f[6] + 12, f[7] + 20, f[4] - 6, f[5] - 8); c.stroke();
-  }
-  c.strokeStyle = 'rgba(2,3,4,.5)'; c.lineWidth = 10; c.beginPath(); c.moveTo(-170, -60); c.quadraticCurveTo(-230, 0, -215, 80); c.stroke();     // temple crease
-  c.fillStyle = 'rgba(2,3,4,.7)'; c.beginPath(); c.ellipse(404, -78, 20, 9, .5, 0, TAU); c.fill();                                     // nostril slit
+  /* heavy jowl mass: soft shadow volumes only (no stroked lines, so nothing reads as a mouth, jaw or gill) */
+  for (const [jx, jy, jr] of [[-80, 230, 190], [120, 250, 150], [-230, 120, 140]]) { const jg = c.createRadialGradient(jx, jy, 10, jx, jy, jr); jg.addColorStop(0, 'rgba(2,3,4,.5)'); jg.addColorStop(1, 'rgba(2,3,4,0)'); c.fillStyle = jg; c.beginPath(); c.arc(jx, jy, jr, 0, TAU); c.fill(); }
   c.restore();
   hp(); c.save(); c.clip(); sleeperRim(c, -320, -120, .55, 4.5); c.restore();
   c.restore();
@@ -217,7 +206,7 @@ function sleeperLegs(c, pose, T, far) {
     const K = [(hip[0] + A[0]) / 2 + dy / d * hgt, (hip[1] + A[1]) / 2 - dx / d * hgt];
     const dn = dense([hip, K, A], [470, 390, 310], 8), rot = Math.atan2(A[1] - hip[1], A[0] - hip[0]) - Math.PI / 2;
     c.save(); limbPath(c, dn);
-    fillTextured(c, sprite('leg', -320, -150, 640, 1100, .5, x => sleeperScales(x, -320, -150, 640, 1100, 4404, { rx: 60, ry: 34, mul: .9 })), hip[0], hip[1], rot);
+    fillTextured(c, sprite('leg', -320, -150, 640, 1100, .5, x => sleeperScales(x, -320, -150, 640, 1100, 4404, {})), hip[0], hip[1], rot);
     shade(c, hip[1] - 100, 0, .05, .7);
     if (!L.near) { c.fillStyle = 'rgba(3,4,6,.5)'; c.fill(); }
     c.strokeStyle = 'rgba(2,3,4,.6)'; c.lineWidth = 9; c.stroke();                                // overlap edge so the leg separates from the torso
@@ -268,7 +257,7 @@ function tailPts(pose, T) {
 function sleeperTail(c, pose, T, tp) {
   const d = dense(tp.P, tp.Wd, 3); c.save(); limbPath(c, d);
   const rot = Math.atan2(tp.P[3][1] - tp.P[0][1], tp.P[3][0] - tp.P[0][0]);
-  fillTextured(c, sprite('tail', -200, -360, 1500, 720, .5, x => sleeperScales(x, -200, -360, 1500, 720, 5505, { rx: 62, ry: 36 })), tp.P[0][0], tp.P[0][1], rot);
+  fillTextured(c, sprite('tail', -200, -360, 1500, 720, .5, x => sleeperScales(x, -200, -360, 1500, 720, 5505, {})), tp.P[0][0], tp.P[0][1], rot);
   shade(c, -950, 0, .15, .72); c.save(); c.clip(); sleeperRim(c, -1000, -300, .4, 4); c.restore();
   c.strokeStyle = 'rgba(2,3,4,.45)'; c.lineWidth = 8; c.stroke(); c.restore();
 }
