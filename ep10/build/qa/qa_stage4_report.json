@@ -1,0 +1,867 @@
+{
+ "cues": [
+  {
+   "id": "R5",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "start": 82.11,
+   "firstFrameT": 82.1333,
+   "offsetFrames": 0.7,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 152
+  },
+  {
+   "id": "K1",
+   "speaker": "นักวิจัย",
+   "color": "#E6A8B8",
+   "start": 86.83,
+   "firstFrameT": 86.8333,
+   "offsetFrames": 0.1,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 199
+  },
+  {
+   "id": "K2",
+   "speaker": "นักวิจัย",
+   "color": "#E6A8B8",
+   "start": 91.85,
+   "firstFrameT": 91.8667,
+   "offsetFrames": 0.5,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 205
+  },
+  {
+   "id": "J6",
+   "speaker": "แจ็ค",
+   "color": "#7FD1FF",
+   "start": 98.42,
+   "firstFrameT": 98.4333,
+   "offsetFrames": 0.4,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 117
+  },
+  {
+   "id": "R6",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "start": 102.32,
+   "firstFrameT": 102.3333,
+   "offsetFrames": 0.4,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 140
+  },
+  {
+   "id": "D4",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "start": 105.93,
+   "firstFrameT": 105.9333,
+   "offsetFrames": 0.1,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 108
+  }
+ ],
+ "mouth": {
+  "frames": 917,
+  "violations": 0,
+  "first": [],
+  "framesOpen": {
+   "แจ็ค": 77,
+   "แดน": 80,
+   "นิรัญ": 117
+  },
+  "windows": [
+   "นิรัญ 82.11-84.58",
+   "นักวิจัย 86.83-90.85",
+   "นักวิจัย 91.85-96.63",
+   "แจ็ค 98.42-101.4",
+   "นิรัญ 102.32-104.18",
+   "แดน 105.93-109.42"
+  ]
+ },
+ "cuts": [
+  {
+   "angle": "4a",
+   "t0": 81.03,
+   "t1": 85.7,
+   "length": 4.67,
+   "cutAt": 85.7,
+   "dissolve": [
+    85.55,
+    85.85
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "4b",
+   "t0": 85.7,
+   "t1": 91.35,
+   "length": 5.65,
+   "cutAt": 91.35,
+   "dissolve": [
+    91.2,
+    91.5
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "4c",
+   "t0": 91.35,
+   "t1": 97.52,
+   "length": 6.17,
+   "cutAt": 97.52,
+   "dissolve": [
+    97.37,
+    97.67
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "4d",
+   "t0": 97.52,
+   "t1": 105.05,
+   "length": 7.53,
+   "cutAt": 105.05,
+   "dissolve": [
+    104.9,
+    105.2
+   ],
+   "speechInDissolve": []
+  },
+  {
+   "angle": "4e",
+   "t0": 105.05,
+   "t1": 111.61,
+   "length": 6.56,
+   "cutAt": 111.61,
+   "dissolve": [
+    111.46,
+    111.76
+   ],
+   "speechInDissolve": []
+  }
+ ],
+ "sfx": {
+  "events": [
+   [
+    81.53,
+    "SFX_terminal_1"
+   ]
+  ],
+  "startS": 81.53,
+  "startsMsFrom8153": 0,
+  "fileLeadSilenceMs": 27.8,
+  "audibleStartS": 81.53,
+  "durS": 2.052,
+  "endS": 83.582,
+  "peakInMixDb": -17.4,
+  "speechPeakDb": -3.4,
+  "dbBelowSpeechPeak": 14,
+  "relPeakDbSetting": -14,
+  "gainDb": -2.67,
+  "rmsDbFile": -36.8,
+  "captionsOverlappingSfx": [
+   [
+    "R5",
+    82.11,
+    84.58
+   ]
+  ]
+ },
+ "zoom": [
+  {
+   "cue": "R5",
+   "speaker": "นิรัญ",
+   "start": 82.11,
+   "end": 84.58,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 0.982,
+   "cameraZoomAtEnd": 1.119,
+   "faceJack": {
+    "eye": 1.16,
+    "bl": -2.4,
+    "br": -2.4,
+    "inner": 0.2
+   },
+   "faceDan": {
+    "eye": 0.72,
+    "bl": -0.6,
+    "br": 0,
+    "inner": 0
+   },
+   "faceNiran": {
+    "eye": 0.98,
+    "bl": -1.2,
+    "br": -0.6,
+    "inner": 0.15,
+    "jaw": 0
+   },
+   "lookJack": 0.85,
+   "lookDan": 0.85,
+   "lookNiran": 0.81
+  },
+  {
+   "cue": "K1",
+   "speaker": "นักวิจัย",
+   "start": 86.83,
+   "end": 90.85,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.343,
+   "cameraZoomAtEnd": 1.548,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -2.2,
+    "br": -2.2,
+    "inner": 0.6
+   },
+   "faceDan": {
+    "eye": 0.78,
+    "bl": 1.9,
+    "br": 1.9,
+    "inner": -0.2
+   },
+   "faceNiran": {
+    "eye": 0.7,
+    "bl": 2.3,
+    "br": 2.1,
+    "inner": -0.4,
+    "jaw": 0.6
+   },
+   "lookJack": 0.85,
+   "lookDan": 0.85,
+   "lookNiran": 0.85
+  },
+  {
+   "cue": "K2",
+   "speaker": "นักวิจัย",
+   "start": 91.85,
+   "end": 96.63,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.36,
+   "cameraZoomAtEnd": 1.633,
+   "faceJack": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 1,
+    "bl": -0.9,
+    "br": -0.9,
+    "inner": 0.4,
+    "jaw": 0.3
+   },
+   "lookJack": 0.85,
+   "lookDan": 0.85,
+   "lookNiran": 0.85
+  },
+  {
+   "cue": "J6",
+   "speaker": "แจ็ค",
+   "start": 98.42,
+   "end": 101.4,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.101,
+   "cameraZoomAtEnd": 1.245,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -3.6,
+    "br": 1.4,
+    "inner": -0.1
+   },
+   "faceDan": {
+    "eye": 0.5,
+    "bl": 0.9,
+    "br": 0.2,
+    "inner": 0.6
+   },
+   "faceNiran": {
+    "eye": 1,
+    "bl": -0.9,
+    "br": -0.9,
+    "inner": 0.4,
+    "jaw": 0.3
+   },
+   "lookJack": 0.83,
+   "lookDan": -0.55,
+   "lookNiran": -0.55
+  },
+  {
+   "cue": "R6",
+   "speaker": "นิรัญ",
+   "start": 102.32,
+   "end": 104.18,
+   "zoomMult_atStart": 1.0003,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.165,
+   "cameraZoomAtEnd": 1.286,
+   "faceJack": {
+    "eye": 1.18,
+    "bl": -3.2,
+    "br": -3.2,
+    "inner": 0.45
+   },
+   "faceDan": {
+    "eye": 1.2,
+    "bl": -3,
+    "br": -3,
+    "inner": 0.5
+   },
+   "faceNiran": {
+    "eye": 0.72,
+    "bl": 2.5,
+    "br": 2.3,
+    "inner": -0.45,
+    "jaw": 0.95
+   },
+   "lookJack": 0.64,
+   "lookDan": -0.11,
+   "lookNiran": -0.55
+  },
+  {
+   "cue": "D4",
+   "speaker": "แดน",
+   "start": 105.93,
+   "end": 109.42,
+   "zoomMult_atStart": 1,
+   "zoomMult_mid": 1.045,
+   "zoomMult_atEnd": 1.09,
+   "pushInAtEndPct": 9,
+   "peakPushInPct": 9,
+   "cameraZoomAtStart": 1.161,
+   "cameraZoomAtEnd": 1.338,
+   "faceJack": {
+    "eye": 1.08,
+    "bl": -2.2,
+    "br": -2.2,
+    "inner": 0.6
+   },
+   "faceDan": {
+    "eye": 0.6,
+    "bl": 1.1,
+    "br": 0.3,
+    "inner": 0.6
+   },
+   "faceNiran": {
+    "eye": 0.62,
+    "bl": 1.8,
+    "br": 1.3,
+    "inner": 0.1,
+    "jaw": 0.5
+   },
+   "lookJack": 0.64,
+   "lookDan": 0.8,
+   "lookNiran": -0.55
+  }
+ ],
+ "popups": {
+  "list": [
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 82.3,
+    "fullAt": 82.58,
+    "holdS": 0.9,
+    "outStart": 83.48,
+    "end": 83.73,
+    "cue": [
+     "R5"
+    ],
+    "centreScreen": [
+     335,
+     355
+    ],
+    "bbox": [
+     317,
+     336,
+     353,
+     373
+    ],
+    "headCentreScreen": [
+     341,
+     430
+    ],
+    "clearOfHeadPx": 24,
+    "insideSafe": true
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "ques",
+    "inS": 88.1,
+    "fullAt": 88.38,
+    "holdS": 0.9,
+    "outStart": 89.28,
+    "end": 89.53,
+    "cue": [
+     "K1"
+    ],
+    "centreScreen": [
+     557,
+     272
+    ],
+    "bbox": [
+     531,
+     246,
+     583,
+     298
+    ],
+    "headCentreScreen": [
+     566,
+     380
+    ],
+    "clearOfHeadPx": 35,
+    "insideSafe": true
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 92.9,
+    "fullAt": 93.18,
+    "holdS": 0.9,
+    "outStart": 94.08,
+    "end": 94.33,
+    "cue": [
+     "K2"
+    ],
+    "centreScreen": [
+     551,
+     284
+    ],
+    "bbox": [
+     526,
+     259,
+     577,
+     310
+    ],
+    "headCentreScreen": [
+     560,
+     389
+    ],
+    "clearOfHeadPx": 34,
+    "insideSafe": true
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "ques",
+    "inS": 98.6,
+    "fullAt": 98.88,
+    "holdS": 0.9,
+    "outStart": 99.78,
+    "end": 100.03,
+    "cue": [
+     "J6"
+    ],
+    "centreScreen": [
+     480,
+     362
+    ],
+    "bbox": [
+     459,
+     342,
+     500,
+     382
+    ],
+    "headCentreScreen": [
+     486,
+     445
+    ],
+    "clearOfHeadPx": 27,
+    "insideSafe": true
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 99.9,
+    "fullAt": 100.18,
+    "holdS": 1,
+    "outStart": 101.18,
+    "end": 101.43,
+    "cue": [
+     "J6"
+    ],
+    "centreScreen": [
+     361,
+     312
+    ],
+    "bbox": [
+     339,
+     290,
+     383,
+     334
+    ],
+    "headCentreScreen": [
+     368,
+     399
+    ],
+    "clearOfHeadPx": 27,
+    "insideSafe": true
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "dots",
+    "inS": 100.3,
+    "fullAt": 100.58,
+    "holdS": 0.8,
+    "outStart": 101.38,
+    "end": 101.63,
+    "cue": [
+     "J6"
+    ],
+    "centreScreen": [
+     148,
+     311
+    ],
+    "bbox": [
+     126,
+     288,
+     170,
+     333
+    ],
+    "headCentreScreen": [
+     155,
+     402
+    ],
+    "clearOfHeadPx": 30,
+    "insideSafe": true
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "ques",
+    "inS": 102.5,
+    "fullAt": 102.78,
+    "holdS": 0.8,
+    "outStart": 103.58,
+    "end": 103.83,
+    "cue": [
+     "R6"
+    ],
+    "centreScreen": [
+     198,
+     316
+    ],
+    "bbox": [
+     176,
+     294,
+     220,
+     338
+    ],
+    "headCentreScreen": [
+     205,
+     406
+    ],
+    "clearOfHeadPx": 29,
+    "insideSafe": true
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 103,
+    "fullAt": 103.28,
+    "holdS": 0.6,
+    "outStart": 103.88,
+    "end": 104.13,
+    "cue": [
+     "R6"
+    ],
+    "centreScreen": [
+     457,
+     299
+    ],
+    "bbox": [
+     434,
+     276,
+     479,
+     321
+    ],
+    "headCentreScreen": [
+     464,
+     389
+    ],
+    "clearOfHeadPx": 28,
+    "insideSafe": true
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "dots",
+    "inS": 106.6,
+    "fullAt": 106.88,
+    "holdS": 1,
+    "outStart": 107.88,
+    "end": 108.13,
+    "cue": [
+     "D4"
+    ],
+    "centreScreen": [
+     510,
+     346
+    ],
+    "bbox": [
+     488,
+     325,
+     532,
+     368
+    ],
+    "headCentreScreen": [
+     517,
+     435
+    ],
+    "clearOfHeadPx": 29,
+    "insideSafe": true
+   },
+   {
+    "who": "แดน",
+    "kind": "sweat",
+    "inS": 108.6,
+    "fullAt": 108.88,
+    "holdS": 1.1,
+    "outStart": 109.98,
+    "end": 110.23,
+    "cue": [
+     "D4"
+    ],
+    "centreScreen": [
+     401,
+     287
+    ],
+    "bbox": [
+     377,
+     263,
+     425,
+     311
+    ],
+    "headCentreScreen": [
+     409,
+     382
+    ],
+    "clearOfHeadPx": 30,
+    "insideSafe": true
+   }
+  ],
+  "maxPerPersonPerCue": 1,
+  "perPersonPerCue": {
+   "นิรัญ|R5": 1,
+   "นิรัญ|K1": 1,
+   "นิรัญ|K2": 1,
+   "แจ็ค|J6": 1,
+   "แดน|J6": 1,
+   "นิรัญ|J6": 1,
+   "นิรัญ|R6": 1,
+   "แดน|R6": 1,
+   "แจ็ค|D4": 1,
+   "แดน|D4": 1
+  }
+ },
+ "safe": {
+  "frames": 917,
+  "violations": 0,
+  "first": [],
+  "minMargins": {
+   "headL": 153,
+   "headR": 110,
+   "headT": 350,
+   "bodyL": 107,
+   "bodyR": 47,
+   "feetBottomMargin": 421,
+   "capL": 65,
+   "capR": 66,
+   "capBottom": 322,
+   "popL": 124,
+   "popR": 127,
+   "popT": 230
+  },
+  "rule": "head x>=60 from both sides (only while the head is in frame), head y>=150, feet >=220 above bottom, caption box >=60 sides / >=220 bottom, popup box x>=60 / y>=150"
+ },
+ "darkRoom": [
+  {
+   "t": 81.1,
+   "topBandMeanLuma": 22,
+   "topBandMaxLuma": 53
+  },
+  {
+   "t": 82,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 85,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 88,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 93,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 100,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 104,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 108,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  },
+  {
+   "t": 111.3,
+   "topBandMeanLuma": 21.9,
+   "topBandMaxLuma": 41
+  }
+ ],
+ "clip": {
+  "stillsBaked": true,
+  "still": [
+   [
+    560,
+    442
+   ],
+   [
+    560,
+    442
+   ]
+  ],
+  "swapAt": 91.62,
+  "scr": {
+   "x": -300,
+   "y": 20,
+   "w": 190,
+   "h": 150
+  },
+  "base64KB": 76.4
+ },
+ "frames": [
+  "ep10/build/frames/s4_082.00.png",
+  "ep10/build/frames/s4_085.00.png",
+  "ep10/build/frames/s4_088.00.png",
+  "ep10/build/frames/s4_093.00.png",
+  "ep10/build/frames/s4_100.00.png",
+  "ep10/build/frames/s4_104.00.png",
+  "ep10/build/frames/s4_108.00.png",
+  "ep10/build/frames/s4_111.30.png"
+ ],
+ "dissolves": {
+  "in": {
+   "cut": 81.03,
+   "half": 0.15,
+   "from": 80.88,
+   "to": 81.18,
+   "L3end": 79.39,
+   "gapAfterL3S": 1.49,
+   "firstCueOfScene4": "R5 start 82.11",
+   "gapBeforeR5S": 0.93
+  },
+  "out": {
+   "cut": 111.61,
+   "half": 0.15,
+   "from": 111.46,
+   "to": 111.76,
+   "D4end": 109.42,
+   "gapAfterD4S": 2.04,
+   "firstCueOfScene5": "J7 start 120.7",
+   "gapBeforeItS": 8.94,
+   "sceneStarts": [
+    51.48,
+    81.03,
+    111.61,
+    135.25
+   ]
+  }
+ },
+ "playback": {
+  "clockEvery2s": [
+   80.07,
+   82.07,
+   84.08,
+   86.11,
+   88.12,
+   90.12,
+   92.14,
+   94.15,
+   96.17,
+   98.19,
+   100.21,
+   102.23,
+   104.26,
+   106.26,
+   108.29,
+   110.35,
+   112.35,
+   114.36
+  ],
+  "clockAtEnd": 114.36
+ },
+ "seeks": [
+  {
+   "seekTo": 83,
+   "clockAfter3s": 86.01
+  },
+  {
+   "seekTo": 88,
+   "clockAfter3s": 91.02
+  },
+  {
+   "seekTo": 94,
+   "clockAfter3s": 97.02
+  },
+  {
+   "seekTo": 100,
+   "clockAfter3s": 103.01
+  },
+  {
+   "seekTo": 107,
+   "clockAfter3s": 110.06
+  }
+ ],
+ "consoleErrorsDuringPlayback": [],
+ "consoleErrorsAll": [
+  "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ]
+}
