@@ -192,15 +192,67 @@ function sleeperHead(c, pose, att) {
   return { P0, P1, a1, a2 };
 }
 
+/* ---------- sleeperLegs: 4 short thick weight-bearing legs, lateral-sequence walk, feet locked while planted ----------
+   Foot position is a pure function of pose.gait (cycles), pose.D (stride length, px), pose.duty -> while a foot is planted it moves back exactly as the body moves forward.
+   Order (near hind, near fore, far hind, far fore) = phase 0, .25, .5, .75: one leg in the air at a time in a slow walk. At gait = k/4 all four feet are planted. */
+const LEG = [{ hx: -540, near: 1, off: 0 }, { hx: 580, near: 1, off: .25 }, { hx: -540, near: 0, off: .5 }, { hx: 580, near: 0, off: .75 }];
+function legFoot(pose, i) {
+  const L = LEG[i], duty = pose.duty === undefined ? .75 : pose.duty, D = pose.D || 600, ph = frac((pose.gait || 0) + L.off + .001), amp = duty * D / 2;
+  let fx, lift = 0, planted = ph < duty;
+  if (planted) fx = amp * (1 - 2 * ph / duty);
+  else { const u = (ph - duty) / (1 - duty); fx = -amp + 2 * amp * sm5(0, 1, u); lift = Math.sin(Math.PI * u) * (pose.lift || 130); }
+  return { fx, lift, planted, ph, stanceU: planted ? ph / duty : 0 };
+}
+function sleeperLegs(c, pose, T, far) {
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const L = LEG[i]; if (!!L.near === !!far) continue;
+    const f = legFoot(pose, i), H = T(L.hx, -840), fx0 = L.hx + f.fx + (L.near ? 0 : 60);
+    const comp = f.planted ? 14 * Math.sin(Math.PI * f.stanceU) : 0;                              // loaded leg compresses a little mid-stance
+    const hip = [H[0] + (L.near ? 0 : 60), H[1] + comp - (L.near ? 0 : 20)], A = [fx0, -62 - f.lift];
+    let dx = A[0] - hip[0], dy = A[1] - hip[1], d = Math.hypot(dx, dy); const a = 380, dd = Math.min(d, 2 * a - 2), hgt = Math.sqrt(a * a - dd * dd / 4);
+    const K = [(hip[0] + A[0]) / 2 + dy / d * hgt, (hip[1] + A[1]) / 2 - dx / d * hgt];
+    const dn = dense([hip, K, A], [470, 390, 310], 8), rot = Math.atan2(A[1] - hip[1], A[0] - hip[0]) - Math.PI / 2;
+    c.save(); limbPath(c, dn);
+    fillTextured(c, sprite('leg', -320, -150, 640, 1100, .5, x => sleeperScales(x, -320, -150, 640, 1100, 4404, { rx: 60, ry: 34, mul: .9 })), hip[0], hip[1], rot);
+    shade(c, hip[1] - 100, 0, .05, .7);
+    if (!L.near) { c.fillStyle = 'rgba(3,4,6,.5)'; c.fill(); }
+    c.strokeStyle = 'rgba(2,3,4,.6)'; c.lineWidth = 9; c.stroke();                                // overlap edge so the leg separates from the torso
+    c.save(); c.clip(); sleeperRim(c, hip[1], hip[1] + 380, L.near ? .4 : .18, 4); c.restore(); c.restore();
+    /* foot: broad blunt pad + three rounded toe mounds (no claws) */
+    c.save(); c.translate(A[0] + 20, A[1] + 30); c.rotate(-.18 * Math.min(1, f.lift / 100) * (f.ph > .9 ? 1 : -.4));
+    c.fillStyle = L.near ? '#1e1b18' : '#141210'; c.beginPath(); c.ellipse(0, 0, 215, 66, 0, 0, TAU); c.fill();
+    for (let k = 0; k < 3; k++) { c.fillStyle = k % 2 ? '#292521' : '#35302b'; c.beginPath(); c.ellipse(112 + k * 38, 4 - k * 6 + 8, 72 - k * 4, 54, 0, 0, TAU); c.fill(); }
+    c.strokeStyle = PAL.rim + (L.near ? .28 : .12) + ')'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(0, -2, 210, 62, 0, Math.PI * 1.1, TAU - .1); c.stroke();
+    c.restore();
+    out.push({ i, x: fx0 + 20, planted: f.planted, lift: f.lift });
+  }
+  return out;
+}
+
+/* near-side shoulder / haunch masses over the torso (same torso texture, so no seam) — the legs emerge from under them */
+function sleeperHaunches(c, pose, T) {
+  const sp = SPR['torso@' + RS];
+  for (const hx of [-540, 580]) {
+    const p = T(hx, -700), f = legFoot(pose, hx < 0 ? 0 : 1), r = hx < 0 ? 330 : 310;
+    c.save(); c.beginPath(); c.ellipse(p[0] + 10, p[1] + 10 + (f.planted ? 6 * Math.sin(Math.PI * f.stanceU) : 0), r, r * .9, hx < 0 ? .12 : -.1, 0, TAU);
+    c.save(); c.clip(); blit(c, sp); const g = c.createRadialGradient(p[0] - 40, p[1] - 120, 40, p[0], p[1], r * 1.1); g.addColorStop(0, 'rgba(255,255,255,.03)'); g.addColorStop(.7, 'rgba(0,0,0,.06)'); g.addColorStop(1, 'rgba(2,3,4,.5)');
+    c.fillStyle = g; c.fillRect(p[0] - r - 20, p[1] - r - 20, r * 2 + 40, r * 2 + 40); c.restore();
+    c.strokeStyle = 'rgba(2,3,4,.5)'; c.lineWidth = 12; c.beginPath(); c.ellipse(p[0] + 10, p[1] + 10, r, r * .9, hx < 0 ? .12 : -.1, Math.PI * .1, Math.PI * .95); c.stroke();
+    c.strokeStyle = PAL.rim + '.3)'; c.lineWidth = 4; c.beginPath(); c.ellipse(p[0] + 10, p[1] + 10, r - 4, r * .9 - 4, hx < 0 ? .12 : -.1, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    c.restore();
+  }
+}
+
 /*@@NEXT@@*/
 
 /* ---------- entry (temporary stub until all modules exist) ---------- */
-function drawSleeperFull(c, pose, t) { const b = sleeperBody(c, pose); sleeperHead(c, pose, b.bp); }
+function drawSleeperFull(c, pose, t) { const T = (x, y) => [x, y]; sleeperLegs(c, pose, T, true); sleeperLegs(c, pose, T, false); const b = sleeperBody(c, pose); sleeperHaunches(c, pose, T); sleeperHead(c, pose, b.bp); }
 
 window.TOTAL = TOTAL;
 function renderAt(t) {
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, W, H);
-  ctx.save(); const Z = +(QS.get('z') || .2); ctx.translate(+(QS.get('x') || 360), +(QS.get('y') || 900)); ctx.scale(Z, Z); drawSleeperFull(ctx, { breath: Math.sin(t), headLower: +(QS.get('hl') || 0), headTurn: QS.has('ht') ? +QS.get('ht') : .35 }, t); ctx.restore();
+  ctx.save(); const Z = +(QS.get('z') || .2); ctx.translate(+(QS.get('x') || 360), +(QS.get('y') || 900)); ctx.scale(Z, Z); drawSleeperFull(ctx, { breath: Math.sin(t), headLower: +(QS.get('hl') || 0), headTurn: QS.has('ht') ? +QS.get('ht') : .35, gait: +(QS.get('g') || 0) }, t); ctx.restore();
 }
 window.renderAt = renderAt; window.__ready = true; renderAt(0);
 </script></body></html>
