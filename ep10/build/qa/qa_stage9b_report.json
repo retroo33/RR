@@ -1,0 +1,987 @@
+{
+ "frames": {
+  "mins": {
+   "headL": 194,
+   "headR": 187,
+   "headT": 550,
+   "feetB": 362,
+   "popL": 228,
+   "popR": 230,
+   "popT": 521
+  },
+  "violations": 0,
+  "first": [],
+  "mouthOutsideCues": 0,
+  "mouthOutFirst": [],
+  "renderMs": {
+   "n": 922,
+   "avg": 52.5,
+   "p95": 70.4,
+   "max": 450.8
+  },
+  "xRange": {
+   "J": [
+    6748.812902074826,
+    6778
+   ],
+   "D": [
+    6880,
+    7342
+   ],
+   "N": [
+    7010,
+    7248
+   ]
+  },
+  "zoomSample": [
+   [
+    212.9,
+    0.4324,
+    "A"
+   ],
+   [
+    213.9,
+    0.4324,
+    "A"
+   ],
+   [
+    214.9,
+    0.4376,
+    "A"
+   ],
+   [
+    215.9,
+    0.4679,
+    "A"
+   ],
+   [
+    216.9,
+    0.464,
+    "A"
+   ],
+   [
+    217.9,
+    0.44,
+    "A"
+   ],
+   [
+    218.9,
+    0.4712,
+    "A"
+   ],
+   [
+    219.9,
+    0.4324,
+    "A"
+   ],
+   [
+    220.9,
+    0.4355,
+    "A"
+   ],
+   [
+    221.9,
+    0.4521,
+    "A"
+   ],
+   [
+    222.9,
+    0.4684,
+    "A"
+   ],
+   [
+    223.9,
+    0.4713,
+    "A"
+   ],
+   [
+    224.9,
+    0.4337,
+    "A"
+   ],
+   [
+    225.9,
+    0.4384,
+    "A"
+   ],
+   [
+    226.9,
+    0.4636,
+    "A"
+   ],
+   [
+    227.9,
+    0.4713,
+    "A"
+   ],
+   [
+    228.9,
+    0.4449,
+    "A"
+   ],
+   [
+    229.9,
+    0.4361,
+    "A"
+   ],
+   [
+    230.9,
+    0.4659,
+    "A"
+   ],
+   [
+    231.9,
+    0.47,
+    "A"
+   ],
+   [
+    232.9,
+    0.78,
+    "B"
+   ],
+   [
+    233.9,
+    0.8006,
+    "B"
+   ],
+   [
+    234.9,
+    0.8485,
+    "B"
+   ],
+   [
+    235.9,
+    0.8104,
+    "B"
+   ],
+   [
+    236.9,
+    0.8082,
+    "B"
+   ],
+   [
+    237.9,
+    0.8497,
+    "B"
+   ],
+   [
+    238.9,
+    0.7923,
+    "B"
+   ],
+   [
+    239.9,
+    0.78,
+    "B"
+   ],
+   [
+    240.9,
+    0.7848,
+    "B"
+   ],
+   [
+    241.9,
+    0.8267,
+    "B"
+   ],
+   [
+    242.9,
+    0.8495,
+    "B"
+   ]
+  ]
+ },
+ "camera": {
+  "cuts": [
+   {
+    "n": "9a ONE wide shot continuing 8e: Jack dazed at the stump, Dan walks in ",
+    "t0": 212.89,
+    "t1": 232.3,
+    "dur": 19.41
+   },
+   {
+    "n": "9b closer on the three (cut in the silence 231.75–232.85): Dan breath ",
+    "t0": 232.3,
+    "t1": 244.54,
+    "dur": 12.24
+   },
+   {
+    "n": "end card: black (drawEndCard10 draws END TEXT 244.7–248.6, then the di",
+    "t0": 244.54,
+    "t1": 252.14,
+    "dur": 7.6
+   }
+  ],
+  "pushIn": [
+   {
+    "cue": "D12",
+    "start": 217.37,
+    "end": 218.82,
+    "zoomPct": 7.78,
+    "sameShot": true
+   },
+   {
+    "cue": "J11",
+    "start": 219.73,
+    "end": 224.05,
+    "zoomPct": 8.88,
+    "sameShot": true
+   },
+   {
+    "cue": "R12",
+    "start": 229.15,
+    "end": 231.75,
+    "zoomPct": 8.6,
+    "sameShot": true
+   },
+   {
+    "cue": "D13",
+    "start": 235.78,
+    "end": 238.19,
+    "zoomPct": 2.85,
+    "sameShot": true
+   },
+   {
+    "cue": "J12",
+    "start": 240.05,
+    "end": 243.34,
+    "zoomPct": 9,
+    "sameShot": true
+   },
+   {
+    "cue": "react0 แจ็ค",
+    "start": 214.09,
+    "end": 216.6,
+    "zoomPct": 9,
+    "sameShot": true
+   },
+   {
+    "cue": "react1 แจ็ค",
+    "start": 224.75,
+    "end": 228.15,
+    "zoomPct": 6.92,
+    "sameShot": true
+   },
+   {
+    "cue": "react2 นิรัญ",
+    "start": 225.05,
+    "end": 228.29,
+    "zoomPct": 8.98,
+    "sameShot": true
+   },
+   {
+    "cue": "react3 แดน",
+    "start": 232.85,
+    "end": 235.36,
+    "zoomPct": 9,
+    "sameShot": true
+   }
+  ],
+  "dissolves": [
+   {
+    "cut": 243.64,
+    "half": 0.15,
+    "nearestCueEdges": [
+     [
+      "J12",
+      240.05,
+      243.34
+     ]
+    ]
+   },
+   {
+    "cut": 232.3,
+    "half": 0.15,
+    "nearestCueEdges": [
+     [
+      "R12",
+      229.15,
+      231.75
+     ]
+    ]
+   },
+   {
+    "cut": 212.89,
+    "half": 0.15,
+    "nearestCueEdges": []
+   }
+  ]
+ },
+ "captions": [
+  {
+   "id": "D12",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "expect": "#C9A7F0",
+   "start": 217.37,
+   "firstFrame": 6522,
+   "diffFrames": 0.9
+  },
+  {
+   "id": "J11",
+   "speaker": "แจ็ค",
+   "color": "#7FD1FF",
+   "expect": "#7FD1FF",
+   "start": 219.73,
+   "firstFrame": 6592,
+   "diffFrames": 0.1
+  },
+  {
+   "id": "R12",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "expect": "#F2D16B",
+   "start": 229.15,
+   "firstFrame": 6875,
+   "diffFrames": 0.5
+  },
+  {
+   "id": "D13",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "expect": "#C9A7F0",
+   "start": 235.78,
+   "firstFrame": 7074,
+   "diffFrames": 0.6
+  },
+  {
+   "id": "J12",
+   "speaker": "แจ็ค",
+   "color": "#7FD1FF",
+   "expect": "#7FD1FF",
+   "start": 240.05,
+   "firstFrame": 7202,
+   "diffFrames": 0.5
+  }
+ ],
+ "table": {
+  "rows": [
+   {
+    "id": "react1",
+    "speaker": "แจ็ค",
+    "text": "(reaction, no caption)",
+    "start": 214.09,
+    "end": 216.6,
+    "jack": "shm4",
+    "dan": "alr4",
+    "niran": "tak4",
+    "popups": [
+     "J:sweat 214.25-215.78",
+     "D:dots 214.40-215.73",
+     "N:ques 215.60-216.93"
+    ]
+   },
+   {
+    "id": "D12",
+    "speaker": "แดน",
+    "text": "แจ็ค! ขยับได้ไหม?",
+    "start": 217.37,
+    "end": 218.82,
+    "jack": "shk4",
+    "dan": "alr4",
+    "niran": "tak4",
+    "popups": [
+     "D:bang 217.45-218.68"
+    ]
+   },
+   {
+    "id": "J11",
+    "speaker": "แจ็ค",
+    "text": "ผม... โอเค... ไม่โอเคครับ",
+    "start": 219.73,
+    "end": 224.05,
+    "jack": "bfl4",
+    "dan": "alr4",
+    "niran": "cur4",
+    "popups": [
+     "J:dots 220.10-221.63",
+     "N:dots 221.00-222.33"
+    ]
+   },
+   {
+    "id": "react2",
+    "speaker": "แจ็ค",
+    "text": "(reaction, no caption)",
+    "start": 224.75,
+    "end": 228.15,
+    "jack": "shk4",
+    "dan": "alr4",
+    "niran": "cur4",
+    "popups": [
+     "J:sweat 225.00-226.53",
+     "N:ques 225.40-226.83",
+     "D:dots 225.90-227.23"
+    ]
+   },
+   {
+    "id": "react3",
+    "speaker": "นิรัญ",
+    "text": "(reaction, no caption)",
+    "start": 225.05,
+    "end": 228.29,
+    "jack": "shk4",
+    "dan": "alr4",
+    "niran": "cur4",
+    "popups": [
+     "J:sweat 225.00-226.53",
+     "N:ques 225.40-226.83",
+     "D:dots 225.90-227.23"
+    ]
+   },
+   {
+    "id": "R12",
+    "speaker": "นิรัญ",
+    "text": "มันไม่ได้ไล่เรา... มันแค่หนี",
+    "start": 229.15,
+    "end": 231.75,
+    "jack": "wor4",
+    "dan": "grm4",
+    "niran": "acc4",
+    "popups": [
+     "N:bang 229.35-230.68",
+     "D:ques 230.05-231.38",
+     "J:dots 230.45-231.88"
+    ]
+   },
+   {
+    "id": "react4",
+    "speaker": "แดน",
+    "text": "(reaction, no caption)",
+    "start": 232.85,
+    "end": 235.36,
+    "jack": "wor4",
+    "dan": "alr4",
+    "niran": "cur4",
+    "popups": [
+     "D:sweat 233.05-234.58"
+    ]
+   },
+   {
+    "id": "D13",
+    "speaker": "แดน",
+    "text": "ไหวไหม... ผมพยุงคุณเอง",
+    "start": 235.78,
+    "end": 238.19,
+    "jack": "wor4",
+    "dan": "grm4",
+    "niran": "tak4",
+    "popups": [
+     "D:bang 235.95-237.18",
+     "J:sweat 236.70-238.13"
+    ]
+   },
+   {
+    "id": "J12",
+    "speaker": "แจ็ค",
+    "text": "ถ้าตัวนั้นไม่ใช่ตัวที่น่ากลัวที่สุด...",
+    "start": 240.05,
+    "end": 243.34,
+    "jack": "wor4",
+    "dan": "grm4",
+    "niran": "cur4",
+    "popups": [
+     "J:dots 240.45-242.08",
+     "N:ques 241.00-242.53",
+     "D:dots 241.70-243.13"
+    ]
+   }
+  ],
+  "moreThanOnePerPersonPerCue": {},
+  "popupHolds": [
+   [
+    "J",
+    "sweat",
+    214.25,
+    1,
+    215.78
+   ],
+   [
+    "D",
+    "dots",
+    214.4,
+    0.8,
+    215.73
+   ],
+   [
+    "N",
+    "ques",
+    215.6,
+    0.8,
+    216.93
+   ],
+   [
+    "D",
+    "bang",
+    217.45,
+    0.7,
+    218.68
+   ],
+   [
+    "J",
+    "dots",
+    220.1,
+    1,
+    221.63
+   ],
+   [
+    "N",
+    "dots",
+    221,
+    0.8,
+    222.33
+   ],
+   [
+    "J",
+    "sweat",
+    225,
+    1,
+    226.53
+   ],
+   [
+    "N",
+    "ques",
+    225.4,
+    0.9,
+    226.83
+   ],
+   [
+    "D",
+    "dots",
+    225.9,
+    0.8,
+    227.23
+   ],
+   [
+    "N",
+    "bang",
+    229.35,
+    0.8,
+    230.68
+   ],
+   [
+    "D",
+    "ques",
+    230.05,
+    0.8,
+    231.38
+   ],
+   [
+    "J",
+    "dots",
+    230.45,
+    0.9,
+    231.88
+   ],
+   [
+    "D",
+    "sweat",
+    233.05,
+    1,
+    234.58
+   ],
+   [
+    "D",
+    "bang",
+    235.95,
+    0.7,
+    237.18
+   ],
+   [
+    "J",
+    "sweat",
+    236.7,
+    0.9,
+    238.13
+   ],
+   [
+    "J",
+    "dots",
+    240.45,
+    1.1,
+    242.08
+   ],
+   [
+    "N",
+    "ques",
+    241,
+    1,
+    242.53
+   ],
+   [
+    "D",
+    "dots",
+    241.7,
+    0.9,
+    243.13
+   ]
+  ]
+ },
+ "sfx": {
+  "eventsAfter21289": [],
+  "stepsAfter": 0,
+  "planAfter": []
+ },
+ "endCard": {
+  "states": [
+   [
+    243.3,
+    null
+   ],
+   [
+    243.64,
+    "dim"
+   ],
+   [
+    243.9,
+    "dim"
+   ],
+   [
+    244.3,
+    "dim"
+   ],
+   [
+    244.4,
+    "dim"
+   ],
+   [
+    244.9,
+    "text"
+   ],
+   [
+    248.4,
+    "text"
+   ],
+   [
+    248.7,
+    "card"
+   ],
+   [
+    249.2,
+    "card"
+   ],
+   [
+    251.9,
+    "card"
+   ],
+   [
+    252.1,
+    "card"
+   ]
+  ],
+  "END10": {
+   "dim": [
+    243.64,
+    244.54
+   ],
+   "text": 244.7,
+   "card": 248.6,
+   "end": 252.14,
+   "en": [
+    "IT WAS NEVER RUNNING FROM THEM.",
+    "SOMETHING BELOW THE GATE HAS STARTED MOVING.",
+    "STRANDED — TO BE CONTINUED."
+   ],
+   "th": [
+    "มันไม่ได้หนีพวกเขา... มันหนีบางอย่างที่อยู่ลึกกว่านั้น",
+    "คุณคิดว่าอะไรอยู่ใต้ประตูล่าง? พิมพ์ทฤษฎีไว้ในคอมเมนต์"
+   ],
+   "cardLines": [
+    "เรื่องสมมติ",
+    "สร้างด้วย AI",
+    "ติดตามเพื่อดู EP.11"
+   ]
+  }
+ },
+ "endCardSafe": {
+  "text": {
+   "top": 382,
+   "bottomMargin": 308,
+   "left": 81,
+   "rightMargin": 82
+  },
+  "card": {
+   "top": 405,
+   "bottomMargin": 463,
+   "left": 81,
+   "rightMargin": 81
+  }
+ },
+ "fade": {
+  "voiceEnd": 243.64,
+  "END10": {
+   "dim": [
+    243.64,
+    244.54
+   ],
+   "text": 244.7,
+   "card": 248.6
+  },
+  "cutHalf": {
+   "232.30": 0.15,
+   "243.64": 0.15,
+   "244.54": 0
+  },
+  "firstFrameLuminanceDrop": 243.7,
+  "firstFullBlack": 244.467,
+  "lumAt": [
+   [
+    243.5,
+    48.5,
+    null,
+    "9b"
+   ],
+   [
+    243.6,
+    48.95,
+    null,
+    "9b"
+   ],
+   [
+    243.633,
+    49.12,
+    null,
+    "9b"
+   ],
+   [
+    243.667,
+    48.19,
+    "dim",
+    "9b"
+   ],
+   [
+    243.7,
+    47.99,
+    "dim",
+    "9b"
+   ],
+   [
+    243.9,
+    38.3,
+    "dim",
+    "9b"
+   ],
+   [
+    244.2,
+    15.37,
+    "dim",
+    "9b"
+   ],
+   [
+    244.5,
+    0.01,
+    "dim",
+    "9b"
+   ],
+   [
+    244.567,
+    0,
+    "black",
+    "en"
+   ],
+   [
+    244.7,
+    0,
+    "text",
+    "en"
+   ]
+  ],
+  "lastVoiceFrameLum": [
+   243.633,
+   49.12,
+   null,
+   "9b"
+  ]
+ },
+ "support": [
+  {
+   "t": 236.5,
+   "jackHand": [
+    6715,
+    597
+   ],
+   "danShoulder": [
+    6921,
+    408
+   ],
+   "handToShoulder": 280,
+   "handAboveDanHeadBottom": -189,
+   "danHead": [
+    6896,
+    368
+   ],
+   "jackHead": [
+    6764,
+    476
+   ],
+   "headGapPx": 170
+  },
+  {
+   "t": 237.5,
+   "jackHand": [
+    6808,
+    470
+   ],
+   "danShoulder": [
+    6915,
+    407
+   ],
+   "handToShoulder": 123,
+   "handAboveDanHeadBottom": -61,
+   "danHead": [
+    6887,
+    368
+   ],
+   "jackHead": [
+    6768,
+    396
+   ],
+   "headGapPx": 122
+  },
+  {
+   "t": 238.5,
+   "jackHand": [
+    6909,
+    417
+   ],
+   "danShoulder": [
+    6914,
+    409
+   ],
+   "handToShoulder": 10,
+   "handAboveDanHeadBottom": -7,
+   "danHead": [
+    6886,
+    370
+   ],
+   "jackHead": [
+    6773,
+    350
+   ],
+   "headGapPx": 114
+  },
+  {
+   "t": 240,
+   "jackHand": [
+    6910,
+    415
+   ],
+   "danShoulder": [
+    6916,
+    408
+   ],
+   "handToShoulder": 9,
+   "handAboveDanHeadBottom": -7,
+   "danHead": [
+    6887,
+    368
+   ],
+   "jackHead": [
+    6771,
+    349
+   ],
+   "headGapPx": 117
+  },
+  {
+   "t": 241,
+   "jackHand": [
+    6908,
+    417
+   ],
+   "danShoulder": [
+    6915,
+    410
+   ],
+   "handToShoulder": 10,
+   "handAboveDanHeadBottom": -8,
+   "danHead": [
+    6887,
+    369
+   ],
+   "jackHead": [
+    6769,
+    350
+   ],
+   "headGapPx": 120
+  },
+  {
+   "t": 241.8,
+   "jackHand": [
+    6909,
+    417
+   ],
+   "danShoulder": [
+    6916,
+    410
+   ],
+   "handToShoulder": 10,
+   "handAboveDanHeadBottom": -8,
+   "danHead": [
+    6889,
+    369
+   ],
+   "jackHead": [
+    6772,
+    349
+   ],
+   "headGapPx": 119
+  },
+  {
+   "t": 243,
+   "jackHand": [
+    6908,
+    416
+   ],
+   "danShoulder": [
+    6913,
+    408
+   ],
+   "handToShoulder": 9,
+   "handAboveDanHeadBottom": -7,
+   "danHead": [
+    6887,
+    368
+   ],
+   "jackHead": [
+    6771,
+    349
+   ],
+   "headGapPx": 117
+  }
+ ],
+ "splinters": {
+  "old": {
+   "count": 13,
+   "heightPx": [
+    14,
+    44
+   ],
+   "baseWidthPx": [
+    10,
+    24
+   ],
+   "bandPx": 9,
+   "regular": "one every 1/13 of the width"
+  },
+  "new": {
+   "count": 8,
+   "heightPx": [
+    4,
+    13
+   ],
+   "baseWidthPx": [
+    2.6,
+    4.7
+   ],
+   "bandPx": 4,
+   "regular": "uneven positions, leaning along the break slope"
+  },
+  "faceSlivers": {
+   "old": "9 spikes 10-32 px, equal spacing",
+   "new": "4 slivers 4-8 px, uneven, leaning"
+  }
+ },
+ "consoleErrors": [
+  "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "consoleErrorCount": 1
+}
