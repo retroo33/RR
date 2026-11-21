@@ -1,0 +1,2236 @@
+{
+ "cues": [
+  {
+   "id": "R10",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "text": "บอกผมทีว่านี่ไม่ใช่แผนของคุณ",
+   "start": 192.54,
+   "end": 194.67,
+   "firstFrameT": 192.5667,
+   "offsetFrames": 0.8,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 153
+  },
+  {
+   "id": "D11",
+   "speaker": "แดน",
+   "color": "#C9A7F0",
+   "text": "วิ่ง!",
+   "start": 197.04,
+   "end": 197.66,
+   "firstFrameT": 197.0667,
+   "offsetFrames": 0.8,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 120
+  },
+  {
+   "id": "J10",
+   "speaker": "แจ็ค",
+   "color": "#7FD1FF",
+   "text": "ขาผม... ผมวิ่งไม่ทันครับ!",
+   "start": 202.83,
+   "end": 206.18,
+   "firstFrameT": 202.8333,
+   "offsetFrames": 0.1,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 111
+  },
+  {
+   "id": "R11",
+   "speaker": "นิรัญ",
+   "color": "#F2D16B",
+   "text": "แจ็ค!",
+   "start": 206.86,
+   "end": 207.53,
+   "firstFrameT": 206.8667,
+   "offsetFrames": 0.2,
+   "activeBefore": false,
+   "activeAtFirstFrame": true,
+   "colourPxBefore": 0,
+   "colourPxAtStart": 154
+  }
+ ],
+ "mouth": {
+  "frames": 705,
+  "violations": 0,
+  "first": [],
+  "framesOpen": {
+   "แจ็ค": 287,
+   "แดน": 110,
+   "นิรัญ": 194
+  },
+  "framesOpenPerWindow": {
+   "แดน 190.38-191.87": 24,
+   "นิรัญ 192.54-194.67": 59,
+   "แดน 197.04-197.66": 16,
+   "แดน 198.38-200.89": 70,
+   "นิรัญ 198.58-201.35": 80,
+   "แจ็ค 198.68-202.65": 96,
+   "แจ็ค 202.83-206.18": 88,
+   "นิรัญ 203.55-204.96": 36,
+   "นิรัญ 206.86-207.53": 19,
+   "แจ็ค 207.01-208.58": 36,
+   "แจ็ค 209.08-210.78": 50,
+   "แจ็ค 210.68-212.09": 17
+  },
+  "windows": [
+   "นิรัญ 192.54-194.67",
+   "แดน 197.04-197.66",
+   "แจ็ค 202.83-206.18",
+   "นิรัญ 206.86-207.53",
+   "แดน 190.38-191.87",
+   "แดน 198.38-200.89",
+   "นิรัญ 198.58-201.35",
+   "แจ็ค 198.68-202.65",
+   "นิรัญ 203.55-204.96",
+   "แจ็ค 207.01-208.58",
+   "แจ็ค 209.08-210.78",
+   "แจ็ค 210.68-212.09"
+  ]
+ },
+ "safe": {
+  "frames": 705,
+  "violations": 0,
+  "first": [],
+  "minMargins": {
+   "headL": 86,
+   "headR": 68,
+   "headT": 531,
+   "feetBottomMargin": 247,
+   "capL": 147,
+   "capR": 148,
+   "capBottom": 343,
+   "popL": 78,
+   "popR": 85,
+   "popT": 399
+  },
+  "rule": "head x>=60 from both sides (only while the head is in frame; Jack's shadow in the dust excluded), head y>=150, feet >=220 above bottom, caption box >=60 sides / >=220 bottom, popup box x>=60 / y>=150"
+ },
+ "cuts": [
+  {
+   "angle": "8a",
+   "t0": 189.38,
+   "t1": 195.3,
+   "length": 5.92,
+   "cutAt": 195.3,
+   "dissolve": [
+    195.15,
+    195.45
+   ],
+   "speechInDissolve": [],
+   "zoomStart": 1.3514,
+   "zoomEnd": 1.4362,
+   "zoomPct": 6.28,
+   "camStartXY": [
+    1163,
+    400
+   ],
+   "camEndXY": [
+    1214,
+    400
+   ]
+  },
+  {
+   "angle": "8b",
+   "t0": 195.3,
+   "t1": 206.52,
+   "length": 11.22,
+   "cutAt": 206.52,
+   "dissolve": [
+    206.37,
+    206.67
+   ],
+   "speechInDissolve": [],
+   "zoomStart": 0.27,
+   "zoomEnd": 0.2889,
+   "zoomPct": 7,
+   "camStartXY": [
+    2100,
+    20
+   ],
+   "camEndXY": [
+    5502,
+    20
+   ]
+  },
+  {
+   "angle": "8c",
+   "t0": 206.52,
+   "t1": 212.89,
+   "length": 6.37,
+   "cutAt": 212.89,
+   "dissolve": [
+    212.74,
+    213.04
+   ],
+   "speechInDissolve": [],
+   "zoomStart": 0.35,
+   "zoomEnd": 0.376,
+   "zoomPct": 7.43,
+   "camStartXY": [
+    5700,
+    180
+   ],
+   "camEndXY": [
+    6976,
+    180
+   ]
+  }
+ ],
+ "zoomPerCue": [
+  {
+   "cue": "R10",
+   "speaker": "นิรัญ",
+   "start": 192.54,
+   "end": 194.67,
+   "kickAtStartPct": -0.6,
+   "pushInAtEndPct": 7.64,
+   "peakPct": 7.68
+  },
+  {
+   "cue": "D11",
+   "speaker": "แดน",
+   "start": 197.04,
+   "end": 197.66,
+   "kickAtStartPct": 0.82,
+   "pushInAtEndPct": 0.28,
+   "peakPct": 0.9
+  },
+  {
+   "cue": "J10",
+   "speaker": "แจ็ค",
+   "start": 202.83,
+   "end": 206.18,
+   "kickAtStartPct": 0.85,
+   "pushInAtEndPct": 0.95,
+   "peakPct": 0.95
+  },
+  {
+   "cue": "R11",
+   "speaker": "นิรัญ",
+   "start": 206.86,
+   "end": 207.53,
+   "kickAtStartPct": 0.82,
+   "pushInAtEndPct": 0.28,
+   "peakPct": 0.9
+  },
+  {
+   "cue": "react แดน 190.38",
+   "speaker": "แดน",
+   "start": 190.38,
+   "end": 191.87,
+   "kickAtStartPct": 0.03,
+   "pushInAtEndPct": 9.81,
+   "peakPct": 9.85
+  },
+  {
+   "cue": "react แดน 198.38",
+   "speaker": "แดน",
+   "start": 198.38,
+   "end": 200.89,
+   "kickAtStartPct": 0.03,
+   "pushInAtEndPct": 2.81,
+   "peakPct": 3.03
+  },
+  {
+   "cue": "react นิรัญ 198.58",
+   "speaker": "นิรัญ",
+   "start": 198.58,
+   "end": 201.35,
+   "kickAtStartPct": 0.03,
+   "pushInAtEndPct": 3.49,
+   "peakPct": 3.69
+  },
+  {
+   "cue": "react แจ็ค 198.68",
+   "speaker": "แจ็ค",
+   "start": 198.68,
+   "end": 202.65,
+   "kickAtStartPct": 0.03,
+   "pushInAtEndPct": 5.03,
+   "peakPct": 5.14
+  },
+  {
+   "cue": "react นิรัญ 203.55",
+   "speaker": "นิรัญ",
+   "start": 203.55,
+   "end": 204.96,
+   "kickAtStartPct": 0.01,
+   "pushInAtEndPct": 0.34,
+   "peakPct": 0.35
+  },
+  {
+   "cue": "react แจ็ค 207.01",
+   "speaker": "แจ็ค",
+   "start": 207.01,
+   "end": 208.58,
+   "kickAtStartPct": 0.23,
+   "pushInAtEndPct": 0.36,
+   "peakPct": 0.56
+  },
+  {
+   "cue": "react แจ็ค 209.08",
+   "speaker": "แจ็ค",
+   "start": 209.08,
+   "end": 210.78,
+   "kickAtStartPct": 0.93,
+   "pushInAtEndPct": 4.33,
+   "peakPct": 4.53
+  },
+  {
+   "cue": "react แจ็ค 210.68",
+   "speaker": "แจ็ค",
+   "start": 210.68,
+   "end": 212.09,
+   "kickAtStartPct": 0.08,
+   "pushInAtEndPct": 1.13,
+   "peakPct": 1.16
+  }
+ ],
+ "silences": {
+  "gaps": [
+   {
+    "from": 189.38,
+    "to": 190.38,
+    "len": 1,
+    "between": "scene start → react แดน 190.38"
+   },
+   {
+    "from": 191.87,
+    "to": 192.54,
+    "len": 0.67,
+    "between": "react แดน 190.38 → R10"
+   },
+   {
+    "from": 194.67,
+    "to": 197.04,
+    "len": 2.37,
+    "between": "R10 → D11"
+   },
+   {
+    "from": 197.66,
+    "to": 198.38,
+    "len": 0.72,
+    "between": "D11 → react แดน 198.38"
+   },
+   {
+    "from": 202.65,
+    "to": 202.83,
+    "len": 0.18,
+    "between": "react แจ็ค 198.68 → J10"
+   },
+   {
+    "from": 206.18,
+    "to": 206.86,
+    "len": 0.68,
+    "between": "J10 → R11"
+   },
+   {
+    "from": 208.58,
+    "to": 209.08,
+    "len": 0.5,
+    "between": "react แจ็ค 207.01 → react แจ็ค 209.08"
+   },
+   {
+    "from": 212.09,
+    "to": 212.89,
+    "len": 0.8,
+    "between": "react แจ็ค 210.68 → scene end"
+   }
+  ],
+  "cuts": [
+   195.3,
+   206.52
+  ],
+  "note": "speech here = the 4 caption cues + all 8 reaction voices of the cue_table"
+ },
+ "proportions": {
+  "rows": [
+   {
+    "t": 190,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 358,
+     "dan": 336,
+     "niran": 350,
+     "mean": 348
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1431,
+    "sleeperLengthPx": 3605,
+    "shoulderOverStandingHuman": 4.12,
+    "lengthOverStandingHuman": 10.39,
+    "shoulderOverMeanNow": 4.11,
+    "lengthOverMeanNow": 10.36,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": 0.079,
+    "headTurn": -0.06,
+    "gait": -0.004,
+    "originX": 1830,
+    "cameraZoom": 1.354
+   },
+   {
+    "t": 194,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 357,
+     "dan": 336,
+     "niran": 349,
+     "mean": 347.3
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1443,
+    "sleeperLengthPx": 3625,
+    "shoulderOverStandingHuman": 4.16,
+    "lengthOverStandingHuman": 10.45,
+    "shoulderOverMeanNow": 4.15,
+    "lengthOverMeanNow": 10.44,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": 0.02,
+    "headTurn": -0.06,
+    "gait": -0.004,
+    "originX": 1830,
+    "cameraZoom": 1.49
+   },
+   {
+    "t": 198,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 340,
+     "dan": 316,
+     "niran": 331,
+     "mean": 329
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1540,
+    "sleeperLengthPx": 3528,
+    "shoulderOverStandingHuman": 4.44,
+    "lengthOverStandingHuman": 10.17,
+    "shoulderOverMeanNow": 4.68,
+    "lengthOverMeanNow": 10.72,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": -0.111,
+    "headTurn": -0.28,
+    "gait": -0.004,
+    "originX": 1830,
+    "cameraZoom": 0.271
+   },
+   {
+    "t": 203,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 325,
+     "dan": 306,
+     "niran": 328,
+     "mean": 319.7
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1431,
+    "sleeperLengthPx": 3512,
+    "shoulderOverStandingHuman": 4.12,
+    "lengthOverStandingHuman": 10.12,
+    "shoulderOverMeanNow": 4.48,
+    "lengthOverMeanNow": 10.99,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": 0.129,
+    "headTurn": -0.28,
+    "gait": 3.133,
+    "originX": 3859,
+    "cameraZoom": 0.288
+   },
+   {
+    "t": 208,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 335,
+     "dan": 317,
+     "niran": 324,
+     "mean": 325.3
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1439,
+    "sleeperLengthPx": 3565,
+    "shoulderOverStandingHuman": 4.15,
+    "lengthOverStandingHuman": 10.27,
+    "shoulderOverMeanNow": 4.42,
+    "lengthOverMeanNow": 10.96,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": 0.129,
+    "headTurn": -0.28,
+    "gait": 7.716,
+    "originX": 6822,
+    "cameraZoom": 0.351
+   },
+   {
+    "t": 212,
+    "scale": 1.0104,
+    "personHeightPx_now": {
+     "jack": 355,
+     "dan": 336,
+     "niran": 350,
+     "mean": 347
+    },
+    "calibratedStandingHumanPx": 347,
+    "sleeperShoulderPx": 1447,
+    "sleeperLengthPx": 3581,
+    "shoulderOverStandingHuman": 4.17,
+    "lengthOverStandingHuman": 10.32,
+    "shoulderOverMeanNow": 4.17,
+    "lengthOverMeanNow": 10.32,
+    "inRange_shoulder_4p1_pm10": true,
+    "inRange_length_10p4_pm10": true,
+    "headLower": 0.129,
+    "headTurn": -0.28,
+    "gait": 11.662,
+    "originX": 9374,
+    "cameraZoom": 0.376
+   }
+  ],
+  "note": "the scale is one constant (SLP60.scale) at every t; shoulder = highest point of the drawn silhouette (head included while it is raised: 195.8-198.4 only), length = silhouette width; \"StandingHuman\" = scene 6 calibration (mean of the 3 standing people), \"MeanNow\" = their drawn height in the current pose (running = lower)"
+ },
+ "sfx": {
+  "rows": [
+   {
+    "key": "SFX_alarm_far_1",
+    "tableS": 189.38,
+    "actualS": 189.38,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 328,
+    "audibleOnsetS": 189.708,
+    "durS": 4.752,
+    "endS": 194.132,
+    "relPeakDbUnderSpeechPeak": -18,
+    "gainDbApplied": -4.16,
+    "peakInMixDb": -21.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -18,
+    "overlaps": [
+     {
+      "with": "R10",
+      "overlapMs": 1592
+     },
+     {
+      "with": "react แดน 190.38",
+      "overlapMs": 1490
+     }
+    ]
+   },
+   {
+    "key": "SFX_deep_pulse_1_s8",
+    "tableS": 189.88,
+    "actualS": 189.88,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 113.7,
+    "audibleOnsetS": 189.994,
+    "durS": 6.046,
+    "endS": 195.926,
+    "relPeakDbUnderSpeechPeak": -16,
+    "gainDbApplied": -7.07,
+    "peakInMixDb": -19.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -16,
+    "overlaps": [
+     {
+      "with": "R10",
+      "overlapMs": 2130
+     },
+     {
+      "with": "react แดน 190.38",
+      "overlapMs": 1490
+     }
+    ]
+   },
+   {
+    "key": "SFX_sleeper_panic_1",
+    "tableS": 195.77,
+    "actualS": 195.77,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 86,
+    "audibleOnsetS": 195.856,
+    "durS": 2.794,
+    "endS": 198.564,
+    "relPeakDbUnderSpeechPeak": -14,
+    "gainDbApplied": 2.07,
+    "peakInMixDb": -17.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -14,
+    "overlaps": [
+     {
+      "with": "D11",
+      "overlapMs": 620
+     },
+     {
+      "with": "react แดน 198.38",
+      "overlapMs": 184
+     }
+    ]
+   },
+   {
+    "key": "SFX_sleeper_run_1",
+    "tableS": 198.38,
+    "actualS": 198.38,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 0,
+    "audibleOnsetS": 198.38,
+    "durS": 5,
+    "endS": 203.38,
+    "relPeakDbUnderSpeechPeak": -14,
+    "gainDbApplied": -16.63,
+    "peakInMixDb": -17.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -14,
+    "overlaps": [
+     {
+      "with": "J10",
+      "overlapMs": 550
+     },
+     {
+      "with": "react แดน 198.38",
+      "overlapMs": 2510
+     },
+     {
+      "with": "react นิรัญ 198.58",
+      "overlapMs": 2770
+     },
+     {
+      "with": "react แจ็ค 198.68",
+      "overlapMs": 3970
+     }
+    ]
+   },
+   {
+    "key": "SFX_run_panic_1",
+    "tableS": 198.38,
+    "actualS": 198.38,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 323.1,
+    "audibleOnsetS": 198.703,
+    "durS": 3.677,
+    "endS": 202.057,
+    "relPeakDbUnderSpeechPeak": -16,
+    "gainDbApplied": -17.86,
+    "peakInMixDb": -19.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -16,
+    "overlaps": [
+     {
+      "with": "react แดน 198.38",
+      "overlapMs": 2510
+     },
+     {
+      "with": "react นิรัญ 198.58",
+      "overlapMs": 2770
+     },
+     {
+      "with": "react แจ็ค 198.68",
+      "overlapMs": 3377
+     }
+    ]
+   },
+   {
+    "key": "SFX_tree_hit_1",
+    "tableS": 210.68,
+    "actualS": 210.68,
+    "diffMs": 0,
+    "fileLeadSilenceMs": 500.3,
+    "audibleOnsetS": 211.18,
+    "durS": 1.78,
+    "endS": 212.46,
+    "relPeakDbUnderSpeechPeak": -12,
+    "gainDbApplied": -14.34,
+    "peakInMixDb": -15.4,
+    "speechPeakDb": -3.4,
+    "peakUnderSpeechPeakDb": -12,
+    "overlaps": [
+     {
+      "with": "react แจ็ค 209.08",
+      "overlapMs": 100
+     },
+     {
+      "with": "react แจ็ค 210.68",
+      "overlapMs": 1410
+     }
+    ]
+   }
+  ],
+  "allSfxEventsIn186_216": [
+   [
+    189.38,
+    "SFX_alarm_far_1"
+   ],
+   [
+    189.88,
+    "SFX_deep_pulse_1_s8"
+   ],
+   [
+    195.77,
+    "SFX_sleeper_panic_1"
+   ],
+   [
+    198.38,
+    "SFX_sleeper_run_1"
+   ],
+   [
+    198.38,
+    "SFX_run_panic_1"
+   ],
+   [
+    210.68,
+    "SFX_tree_hit_1"
+   ]
+  ],
+  "footfallEvents": 58,
+  "sleeperFootfalls_first_last": [
+   198.63416666666643,
+   213.84874999998593
+  ]
+ },
+ "sfxFiles": [
+  {
+   "file": "SFX_alarm_far_1.opus",
+   "exists": true,
+   "bytes": 112102
+  },
+  {
+   "file": "SFX_deep_pulse_1.opus",
+   "exists": true,
+   "bytes": 137023
+  },
+  {
+   "file": "SFX_sleeper_panic_1.opus",
+   "exists": true,
+   "bytes": 65218
+  },
+  {
+   "file": "SFX_sleeper_run_1.opus",
+   "exists": true,
+   "bytes": 104305
+  },
+  {
+   "file": "SFX_run_panic_1.opus",
+   "exists": true,
+   "bytes": 96842
+  },
+  {
+   "file": "_SFX_tree_hit_1.opus",
+   "exists": true,
+   "bytes": 51398
+  }
+ ],
+ "impact": {
+  "rows": [
+   {
+    "t": 210,
+    "jackPx": 3894,
+    "jackPxOverlappingSleeperSilhouette": 1330,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6118,
+    "jackY": 660,
+    "sleeperTailTipX": 6048,
+    "tailTipMinusJackX": -70,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 688
+   },
+   {
+    "t": 210.033,
+    "jackPx": 3891,
+    "jackPxOverlappingSleeperSilhouette": 512,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6125,
+    "jackY": 660,
+    "sleeperTailTipX": 6068,
+    "tailTipMinusJackX": -58,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 681
+   },
+   {
+    "t": 210.067,
+    "jackPx": 3866,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6134,
+    "jackY": 660,
+    "sleeperTailTipX": 6087,
+    "tailTipMinusJackX": -47,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 671
+   },
+   {
+    "t": 210.1,
+    "jackPx": 4131,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6146,
+    "jackY": 660,
+    "sleeperTailTipX": 6107,
+    "tailTipMinusJackX": -39,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 660
+   },
+   {
+    "t": 210.133,
+    "jackPx": 3904,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6160,
+    "jackY": 660,
+    "sleeperTailTipX": 6127,
+    "tailTipMinusJackX": -33,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 646
+   },
+   {
+    "t": 210.167,
+    "jackPx": 4285,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6176,
+    "jackY": 660,
+    "sleeperTailTipX": 6147,
+    "tailTipMinusJackX": -29,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 630
+   },
+   {
+    "t": 210.2,
+    "jackPx": 4370,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6192,
+    "jackY": 660,
+    "sleeperTailTipX": 6166,
+    "tailTipMinusJackX": -26,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 613
+   },
+   {
+    "t": 210.233,
+    "jackPx": 4013,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 0,
+    "jackFracInDust": 0,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6209,
+    "jackY": 660,
+    "sleeperTailTipX": 6186,
+    "tailTipMinusJackX": -23,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 596
+   },
+   {
+    "t": 210.267,
+    "jackPx": 3882,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 2559,
+    "jackFracInDust": 0.66,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6226,
+    "jackY": 660,
+    "sleeperTailTipX": 6206,
+    "tailTipMinusJackX": -20,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 580
+   },
+   {
+    "t": 210.3,
+    "jackPx": 4041,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3170,
+    "jackFracInDust": 0.78,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6241,
+    "jackY": 660,
+    "sleeperTailTipX": 6226,
+    "tailTipMinusJackX": -15,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 565
+   },
+   {
+    "t": 210.333,
+    "jackPx": 3978,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3353,
+    "jackFracInDust": 0.84,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6254,
+    "jackY": 660,
+    "sleeperTailTipX": 6245,
+    "tailTipMinusJackX": -8,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 552
+   },
+   {
+    "t": 210.367,
+    "jackPx": 4208,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3803,
+    "jackFracInDust": 0.9,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6264,
+    "jackY": 660,
+    "sleeperTailTipX": 6265,
+    "tailTipMinusJackX": 1,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 541
+   },
+   {
+    "t": 210.4,
+    "jackPx": 3950,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3413,
+    "jackFracInDust": 0.86,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6268,
+    "jackY": 625,
+    "sleeperTailTipX": 6285,
+    "tailTipMinusJackX": 16,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 537
+   },
+   {
+    "t": 210.433,
+    "jackPx": 3904,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3273,
+    "jackFracInDust": 0.84,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6278,
+    "jackY": 576,
+    "sleeperTailTipX": 6305,
+    "tailTipMinusJackX": 27,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 528
+   },
+   {
+    "t": 210.467,
+    "jackPx": 3998,
+    "jackPxOverlappingSleeperSilhouette": 0,
+    "jackPxUnderDustCore": 3469,
+    "jackFracInDust": 0.87,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6312,
+    "jackY": 540,
+    "sleeperTailTipX": 6324,
+    "tailTipMinusJackX": 13,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 494
+   },
+   {
+    "t": 210.5,
+    "jackPx": 3911,
+    "jackPxOverlappingSleeperSilhouette": 67,
+    "jackPxUnderDustCore": 3834,
+    "jackFracInDust": 0.98,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6385,
+    "jackY": 521,
+    "sleeperTailTipX": 6344,
+    "tailTipMinusJackX": -40,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 421
+   },
+   {
+    "t": 210.533,
+    "jackPx": 3833,
+    "jackPxOverlappingSleeperSilhouette": 2202,
+    "jackPxUnderDustCore": 3833,
+    "jackFracInDust": 1,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6511,
+    "jackY": 520,
+    "sleeperTailTipX": 6364,
+    "tailTipMinusJackX": -147,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 295
+   },
+   {
+    "t": 210.567,
+    "jackPx": 3955,
+    "jackPxOverlappingSleeperSilhouette": 3771,
+    "jackPxUnderDustCore": 3955,
+    "jackFracInDust": 1,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6625,
+    "jackY": 537,
+    "sleeperTailTipX": 6384,
+    "tailTipMinusJackX": -242,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 180
+   },
+   {
+    "t": 210.6,
+    "jackPx": 3940,
+    "jackPxOverlappingSleeperSilhouette": 2980,
+    "jackPxUnderDustCore": 3884,
+    "jackFracInDust": 0.99,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6689,
+    "jackY": 566,
+    "sleeperTailTipX": 6403,
+    "tailTipMinusJackX": -286,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 117
+   },
+   {
+    "t": 210.633,
+    "jackPx": 3881,
+    "jackPxOverlappingSleeperSilhouette": 2437,
+    "jackPxUnderDustCore": 3742,
+    "jackFracInDust": 0.96,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6717,
+    "jackY": 604,
+    "sleeperTailTipX": 6423,
+    "tailTipMinusJackX": -294,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 89
+   },
+   {
+    "t": 210.667,
+    "jackPx": 3873,
+    "jackPxOverlappingSleeperSilhouette": 1879,
+    "jackPxUnderDustCore": 3794,
+    "jackFracInDust": 0.98,
+    "flying": true,
+    "jackAlpha": 0.5,
+    "jackX": 6724,
+    "jackY": 644,
+    "sleeperTailTipX": 6443,
+    "tailTipMinusJackX": -281,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   },
+   {
+    "t": 210.7,
+    "jackPx": 3783,
+    "jackPxOverlappingSleeperSilhouette": 1848,
+    "jackPxUnderDustCore": 3783,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6708,
+    "jackY": 660,
+    "sleeperTailTipX": 6463,
+    "tailTipMinusJackX": -246,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 97
+   },
+   {
+    "t": 210.733,
+    "jackPx": 3786,
+    "jackPxOverlappingSleeperSilhouette": 1823,
+    "jackPxUnderDustCore": 3786,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6709,
+    "jackY": 660,
+    "sleeperTailTipX": 6482,
+    "tailTipMinusJackX": -226,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 97
+   },
+   {
+    "t": 210.767,
+    "jackPx": 3866,
+    "jackPxOverlappingSleeperSilhouette": 1756,
+    "jackPxUnderDustCore": 3866,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6712,
+    "jackY": 660,
+    "sleeperTailTipX": 6502,
+    "tailTipMinusJackX": -210,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 94
+   },
+   {
+    "t": 210.8,
+    "jackPx": 3945,
+    "jackPxOverlappingSleeperSilhouette": 1643,
+    "jackPxUnderDustCore": 3945,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6717,
+    "jackY": 660,
+    "sleeperTailTipX": 6522,
+    "tailTipMinusJackX": -194,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 89
+   },
+   {
+    "t": 210.833,
+    "jackPx": 4019,
+    "jackPxOverlappingSleeperSilhouette": 1565,
+    "jackPxUnderDustCore": 4019,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6721,
+    "jackY": 660,
+    "sleeperTailTipX": 6542,
+    "tailTipMinusJackX": -179,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 85
+   },
+   {
+    "t": 210.867,
+    "jackPx": 3971,
+    "jackPxOverlappingSleeperSilhouette": 1390,
+    "jackPxUnderDustCore": 3971,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6723,
+    "jackY": 660,
+    "sleeperTailTipX": 6562,
+    "tailTipMinusJackX": -161,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 83
+   },
+   {
+    "t": 210.9,
+    "jackPx": 3902,
+    "jackPxOverlappingSleeperSilhouette": 1366,
+    "jackPxUnderDustCore": 3902,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6724,
+    "jackY": 660,
+    "sleeperTailTipX": 6582,
+    "tailTipMinusJackX": -141,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   },
+   {
+    "t": 210.933,
+    "jackPx": 3858,
+    "jackPxOverlappingSleeperSilhouette": 1264,
+    "jackPxUnderDustCore": 3858,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6723,
+    "jackY": 660,
+    "sleeperTailTipX": 6603,
+    "tailTipMinusJackX": -120,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   },
+   {
+    "t": 210.967,
+    "jackPx": 3920,
+    "jackPxOverlappingSleeperSilhouette": 1121,
+    "jackPxUnderDustCore": 3920,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6722,
+    "jackY": 660,
+    "sleeperTailTipX": 6623,
+    "tailTipMinusJackX": -99,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 83
+   },
+   {
+    "t": 211,
+    "jackPx": 4084,
+    "jackPxOverlappingSleeperSilhouette": 1018,
+    "jackPxUnderDustCore": 4084,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6722,
+    "jackY": 660,
+    "sleeperTailTipX": 6644,
+    "tailTipMinusJackX": -78,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 84
+   },
+   {
+    "t": 211.033,
+    "jackPx": 4133,
+    "jackPxOverlappingSleeperSilhouette": 1009,
+    "jackPxUnderDustCore": 4133,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6722,
+    "jackY": 660,
+    "sleeperTailTipX": 6665,
+    "tailTipMinusJackX": -57,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 84
+   },
+   {
+    "t": 211.067,
+    "jackPx": 4126,
+    "jackPxOverlappingSleeperSilhouette": 1007,
+    "jackPxUnderDustCore": 4126,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6723,
+    "jackY": 660,
+    "sleeperTailTipX": 6686,
+    "tailTipMinusJackX": -36,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 83
+   },
+   {
+    "t": 211.1,
+    "jackPx": 4122,
+    "jackPxOverlappingSleeperSilhouette": 1054,
+    "jackPxUnderDustCore": 4105,
+    "jackFracInDust": 1,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6723,
+    "jackY": 660,
+    "sleeperTailTipX": 6708,
+    "tailTipMinusJackX": -15,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 83
+   },
+   {
+    "t": 211.133,
+    "jackPx": 4081,
+    "jackPxOverlappingSleeperSilhouette": 1136,
+    "jackPxUnderDustCore": 3567,
+    "jackFracInDust": 0.87,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6724,
+    "jackY": 660,
+    "sleeperTailTipX": 6730,
+    "tailTipMinusJackX": 6,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   },
+   {
+    "t": 211.167,
+    "jackPx": 4011,
+    "jackPxOverlappingSleeperSilhouette": 1175,
+    "jackPxUnderDustCore": 2922,
+    "jackFracInDust": 0.73,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6724,
+    "jackY": 660,
+    "sleeperTailTipX": 6752,
+    "tailTipMinusJackX": 28,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   },
+   {
+    "t": 211.2,
+    "jackPx": 3994,
+    "jackPxOverlappingSleeperSilhouette": 1124,
+    "jackPxUnderDustCore": 1349,
+    "jackFracInDust": 0.34,
+    "flying": false,
+    "jackAlpha": 1,
+    "jackX": 6724,
+    "jackY": 660,
+    "sleeperTailTipX": 6774,
+    "tailTipMinusJackX": 50,
+    "sleeperLaneY": 300,
+    "jackLaneY": 660,
+    "jackXtoTrunkEdge": 82
+   }
+  ],
+  "firstFrameJackAtTrunk": 210.667,
+  "tree_hit_sfx": 210.68,
+  "tree_hit_nearestFrame": 210.667,
+  "diffFrames_contactVsSfx": -0.39,
+  "framesJackFlyingAsShadow": 9,
+  "secondsJackFlying": 0.3,
+  "framesJackMostlyInDust_ge50pct": 28,
+  "framesJackHiddenOrShadowOrDust": 28,
+  "framesWithJackSilhouetteTouchingSleeperSilhouette_210_0to211_2": 24,
+  "maxOverlapPx": 3771,
+  "note": "silhouette overlap = raw screen-space alpha masks of the two layers (Sleeper drawn alone / Jack drawn alone), before the trunk, the cloud and the draw order are applied; the Sleeper lane is 360 px behind Jack (y 300 vs 660) and is drawn BEFORE him and before the trunk, so any overlap is Jack in front of it, never a contact"
+ },
+ "noMouth": {
+  "moduleSourceContainsMouthWord": false,
+  "sleeperPoseKeysUsedByScene8": [
+   "D",
+   "bob",
+   "breath",
+   "dip",
+   "duty",
+   "eyeLook",
+   "eyeOpen",
+   "gait",
+   "headLower",
+   "headTurn",
+   "lift",
+   "panic",
+   "pitch",
+   "swayAmt",
+   "tailSweep"
+  ],
+  "note": "pose parameters of the module only (gait D duty lift breath headTurn headLower dip bob pitch eyeOpen eyeLook panic tailSweep swayAmt); the module draws no mouth path at all"
+ },
+ "continuity": {
+  "camera7eEnd": {
+   "x": 1160,
+   "y": 400,
+   "z": 1.35,
+   "rot": -0.009758137354480632
+  },
+  "camera8aStart": {
+   "x": 1162.5676839024604,
+   "y": 400,
+   "z": 1.35,
+   "rot": -0.009558137354480632
+  },
+  "camera8aAt189_6": {
+   "x": 1163.1474732668257,
+   "y": 400,
+   "z": 1.3515050675675677
+  },
+  "creatureOriginX_7": 1830.243,
+  "creatureOriginX_8": 1830.243,
+  "originDiffPx": 0,
+  "scaleDiff": 0,
+  "poseDiff": [
+   [
+    "gait",
+    0
+   ],
+   [
+    "breath",
+    0
+   ],
+   [
+    "headTurn",
+    0
+   ],
+   [
+    "headLower",
+    0
+   ],
+   [
+    "bob",
+    0
+   ],
+   [
+    "eyeOpen",
+    -0.0286
+   ]
+  ],
+  "castFootPosDiffPx": [
+   [
+    "J",
+    0
+   ],
+   [
+    "D",
+    0
+   ],
+   [
+    "N",
+    0
+   ]
+  ],
+  "castHeadPosDiffPx": [
+   [
+    "J",
+    0
+   ],
+   [
+    "D",
+    0.08
+   ],
+   [
+    "N",
+    0.13
+   ]
+  ],
+  "at189_38_pixel_7e_vs_8a": {
+   "meanAbs0to255": 2.687,
+   "max": 207
+  },
+  "at189_6_pixel_8a_vs_7eLastFrame": {
+   "meanAbs0to255": 4.439,
+   "max": 206.7
+  },
+  "note": "same t, last frame of 7e vs 8a (1/4 of the pixels sampled); 189.6 = 8a after 0.22 s of its own motion vs the frozen last frame of 7e"
+ },
+ "dissolves": {
+  "in189_38": {
+   "cut": 189.38,
+   "dissolveFrom": 189.23,
+   "dissolveTo": 189.53,
+   "halfS": 0.15,
+   "speechInside": []
+  },
+  "cut195_30": {
+   "cut": 195.3,
+   "dissolveFrom": 195.15,
+   "dissolveTo": 195.45,
+   "halfS": 0.15,
+   "speechInside": []
+  },
+  "cut206_52": {
+   "cut": 206.52,
+   "dissolveFrom": 206.37,
+   "dissolveTo": 206.67,
+   "halfS": 0.15,
+   "speechInside": []
+  },
+  "out212_89": {
+   "cut": 212.89,
+   "dissolveFrom": 212.74,
+   "dissolveTo": 213.04,
+   "halfS": 0.15,
+   "speechInside": []
+  },
+  "sfxEventsInsideDissolvesOf189_38_and_212_89": [
+   [
+    189.38,
+    "SFX_alarm_far_1"
+   ]
+  ],
+  "note": "a dissolve is picture only (the audio mix is unchanged by it); \"speechInside\" lists caption cues / reaction voices overlapping the dissolve window"
+ },
+ "reactions": {
+  "rows": [
+   {
+    "sfx": "SFX_alarm_far_1 189.38",
+    "แจ็ค": {
+     "firstMoveAfterSfxS": 0.087,
+     "first": "lean"
+    },
+    "นิรัญ": {
+     "firstMoveAfterSfxS": 0.146,
+     "first": "hx"
+    },
+    "แดน": {
+     "firstMoveAfterSfxS": 0.221,
+     "first": "bl"
+    }
+   },
+   {
+    "sfx": "SFX_deep_pulse_1 189.88",
+    "แจ็ค": {
+     "firstMoveAfterSfxS": 0,
+     "first": "hx"
+    },
+    "นิรัญ": {
+     "firstMoveAfterSfxS": 0.05,
+     "first": "hx"
+    },
+    "แดน": {
+     "firstMoveAfterSfxS": 0,
+     "first": "hx"
+    }
+   },
+   {
+    "sfx": "SFX_sleeper_panic_1 195.77",
+    "แจ็ค": {
+     "firstMoveAfterSfxS": 0,
+     "first": "hx"
+    },
+    "นิรัญ": {
+     "firstMoveAfterSfxS": 0.146,
+     "first": "lean"
+    },
+    "แดน": {
+     "firstMoveAfterSfxS": 0.025,
+     "first": "hx"
+    }
+   },
+   {
+    "sfx": "SFX_sleeper_run_1 / run_panic 198.38",
+    "แจ็ค": {
+     "firstMoveAfterSfxS": 0.004,
+     "first": "look"
+    },
+    "นิรัญ": {
+     "firstMoveAfterSfxS": 0.008,
+     "first": "look"
+    },
+    "แดน": {
+     "firstMoveAfterSfxS": 0.242,
+     "first": "look"
+    }
+   },
+   {
+    "sfx": "SFX_tree_hit_1 210.68",
+    "แจ็ค": {
+     "firstMoveAfterSfxS": 0,
+     "first": "lean"
+    },
+    "นิรัญ": {
+     "firstMoveAfterSfxS": 0.037,
+     "first": "hx"
+    },
+    "แดน": {
+     "firstMoveAfterSfxS": 0,
+     "first": "hx"
+    }
+   }
+  ],
+  "summary": [
+   {
+    "sfx": "SFX_alarm_far_1 189.38",
+    "maxLagS": 0.221,
+    "orderJNDGaps": [
+     0.059,
+     0.075
+    ]
+   },
+   {
+    "sfx": "SFX_deep_pulse_1 189.88",
+    "maxLagS": 0.05,
+    "orderJNDGaps": [
+     0.05,
+     -0.05
+    ]
+   },
+   {
+    "sfx": "SFX_sleeper_panic_1 195.77",
+    "maxLagS": 0.146,
+    "orderJNDGaps": [
+     0.146,
+     -0.121
+    ]
+   },
+   {
+    "sfx": "SFX_sleeper_run_1 / run_panic 198.38",
+    "maxLagS": 0.242,
+    "orderJNDGaps": [
+     0.004,
+     0.234
+    ]
+   },
+   {
+    "sfx": "SFX_tree_hit_1 210.68",
+    "maxLagS": 0.037,
+    "orderJNDGaps": [
+     0.037,
+     -0.037
+    ]
+   }
+  ],
+  "designedLagsJND": {
+   "alarm": [
+    0.08,
+    0.14,
+    0.2
+   ],
+   "pulse": [
+    0.08,
+    0.14,
+    0.2
+   ],
+   "panic": [
+    0.08,
+    0.14,
+    0.2
+   ],
+   "run": [
+    0.08,
+    0.14,
+    0.2
+   ],
+   "hit": [
+    0.08,
+    0.14,
+    0.2
+   ]
+  },
+  "rule": "react within ~0.2 s (<= 0.25), staggered by 0.05-0.1 s; flinch envelopes start at the lag (no anticipation)"
+ },
+ "popups": {
+  "list": [
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 190.55,
+    "fullAt": 190.83,
+    "holdS": 0.9,
+    "outStart": 191.73,
+    "end": 191.98,
+    "window": "dan_gasp 190.38",
+    "centreScreen": [
+     266,
+     431
+    ],
+    "clearOfHeadPx": 103
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "ques",
+    "inS": 190.8,
+    "fullAt": 191.08,
+    "holdS": 0.8,
+    "outStart": 191.88,
+    "end": 192.13,
+    "window": "dan_gasp 190.38",
+    "centreScreen": [
+     420,
+     429
+    ],
+    "clearOfHeadPx": 109
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "sweat",
+    "inS": 191,
+    "fullAt": 191.28,
+    "holdS": 0.8,
+    "outStart": 192.08,
+    "end": 192.33,
+    "window": "dan_gasp 190.38",
+    "centreScreen": [
+     583,
+     455
+    ],
+    "clearOfHeadPx": 110
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 192.7,
+    "fullAt": 192.98,
+    "holdS": 0.9,
+    "outStart": 193.88,
+    "end": 194.13,
+    "window": "R10 192.54",
+    "centreScreen": [
+     338,
+     439
+    ],
+    "clearOfHeadPx": 105
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 193,
+    "fullAt": 193.28,
+    "holdS": 0.8,
+    "outStart": 194.08,
+    "end": 194.33,
+    "window": "R10 192.54",
+    "centreScreen": [
+     192,
+     431
+    ],
+    "clearOfHeadPx": 103
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "ques",
+    "inS": 193.3,
+    "fullAt": 193.58,
+    "holdS": 0.8,
+    "outStart": 194.38,
+    "end": 194.63,
+    "window": "R10 192.54",
+    "centreScreen": [
+     500,
+     454
+    ],
+    "clearOfHeadPx": 110
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "bang",
+    "inS": 195.95,
+    "fullAt": 196.23,
+    "holdS": 0.8,
+    "outStart": 197.03,
+    "end": 197.28,
+    "window": "panic 195.77",
+    "centreScreen": [
+     147,
+     702
+    ],
+    "clearOfHeadPx": 27
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 196.05,
+    "fullAt": 196.33,
+    "holdS": 0.7,
+    "outStart": 197.03,
+    "end": 197.28,
+    "window": "panic 195.77",
+    "centreScreen": [
+     120,
+     698
+    ],
+    "clearOfHeadPx": 27
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 196.25,
+    "fullAt": 196.53,
+    "holdS": 0.5,
+    "outStart": 197.03,
+    "end": 197.28,
+    "window": "panic 195.77",
+    "centreScreen": [
+     90,
+     698
+    ],
+    "clearOfHeadPx": 26
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 197.12,
+    "fullAt": 197.4,
+    "holdS": 0.7,
+    "outStart": 198.1,
+    "end": 198.35,
+    "window": "D11 197.04",
+    "centreScreen": [
+     121,
+     703
+    ],
+    "clearOfHeadPx": 26
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "sweat",
+    "inS": 197.35,
+    "fullAt": 197.63,
+    "holdS": 0.7,
+    "outStart": 198.33,
+    "end": 198.58,
+    "window": "D11 197.04",
+    "centreScreen": [
+     175,
+     705
+    ],
+    "clearOfHeadPx": 27
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "sweat",
+    "inS": 197.45,
+    "fullAt": 197.73,
+    "holdS": 0.6,
+    "outStart": 198.33,
+    "end": 198.58,
+    "window": "D11 197.04",
+    "centreScreen": [
+     174,
+     702
+    ],
+    "clearOfHeadPx": 27
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "sweat",
+    "inS": 203.2,
+    "fullAt": 203.48,
+    "holdS": 1.2,
+    "outStart": 204.68,
+    "end": 204.93,
+    "window": "J10 202.83",
+    "centreScreen": [
+     200,
+     711
+    ],
+    "clearOfHeadPx": 29
+   },
+   {
+    "who": "แดน",
+    "kind": "dots",
+    "inS": 203.8,
+    "fullAt": 204.08,
+    "holdS": 0.9,
+    "outStart": 204.98,
+    "end": 205.23,
+    "window": "J10 202.83",
+    "centreScreen": [
+     389,
+     706
+    ],
+    "clearOfHeadPx": 28
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "ques",
+    "inS": 204.3,
+    "fullAt": 204.58,
+    "holdS": 0.9,
+    "outStart": 205.48,
+    "end": 205.73,
+    "window": "J10 202.83",
+    "centreScreen": [
+     423,
+     707
+    ],
+    "clearOfHeadPx": 29
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 206.95,
+    "fullAt": 207.23,
+    "holdS": 0.7,
+    "outStart": 207.93,
+    "end": 208.18,
+    "window": "R11 206.86",
+    "centreScreen": [
+     571,
+     666
+    ],
+    "clearOfHeadPx": 35
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 207.2,
+    "fullAt": 207.48,
+    "holdS": 0.7,
+    "outStart": 208.18,
+    "end": 208.43,
+    "window": "R11 206.86",
+    "centreScreen": [
+     580,
+     662
+    ],
+    "clearOfHeadPx": 34
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "dots",
+    "inS": 207.7,
+    "fullAt": 207.98,
+    "holdS": 1,
+    "outStart": 208.98,
+    "end": 209.23,
+    "window": "R11 206.86/jack_gasp 207.01",
+    "centreScreen": [
+     124,
+     671
+    ],
+    "clearOfHeadPx": 35
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "bang",
+    "inS": 209.2,
+    "fullAt": 209.48,
+    "holdS": 0.75,
+    "outStart": 210.23,
+    "end": 210.48,
+    "window": "jack_shout 209.08",
+    "centreScreen": [
+     119,
+     672
+    ],
+    "clearOfHeadPx": 36
+   },
+   {
+    "who": "แดน",
+    "kind": "bang",
+    "inS": 210.8,
+    "fullAt": 211.08,
+    "holdS": 0.8,
+    "outStart": 211.88,
+    "end": 212.13,
+    "window": "hit 210.68",
+    "centreScreen": [
+     476,
+     660
+    ],
+    "clearOfHeadPx": 35
+   },
+   {
+    "who": "นิรัญ",
+    "kind": "bang",
+    "inS": 210.9,
+    "fullAt": 211.18,
+    "holdS": 0.8,
+    "outStart": 211.98,
+    "end": 212.23,
+    "window": "hit 210.68",
+    "centreScreen": [
+     443,
+     660
+    ],
+    "clearOfHeadPx": 37
+   },
+   {
+    "who": "แจ็ค",
+    "kind": "dots",
+    "inS": 211.2,
+    "fullAt": 211.48,
+    "holdS": 1,
+    "outStart": 212.48,
+    "end": 212.73,
+    "window": "hit 210.68",
+    "centreScreen": [
+     271,
+     669
+    ],
+    "clearOfHeadPx": 37
+   }
+  ],
+  "maxPerPersonPerWindow": 1,
+  "perPersonPerWindow": {
+   "แดน|dan_gasp 190.38": 1,
+   "นิรัญ|dan_gasp 190.38": 1,
+   "แจ็ค|dan_gasp 190.38": 1,
+   "นิรัญ|R10 192.54": 1,
+   "แดน|R10 192.54": 1,
+   "แจ็ค|R10 192.54": 1,
+   "แจ็ค|panic 195.77": 1,
+   "นิรัญ|panic 195.77": 1,
+   "แดน|panic 195.77": 1,
+   "แดน|D11 197.04": 1,
+   "แจ็ค|D11 197.04": 1,
+   "นิรัญ|D11 197.04": 1,
+   "แจ็ค|J10 202.83": 1,
+   "แดน|J10 202.83": 1,
+   "นิรัญ|J10 202.83": 1,
+   "นิรัญ|R11 206.86": 1,
+   "แดน|R11 206.86": 1,
+   "แจ็ค|R11 206.86/jack_gasp 207.01": 1,
+   "แจ็ค|jack_shout 209.08": 1,
+   "แดน|hit 210.68": 1,
+   "นิรัญ|hit 210.68": 1,
+   "แจ็ค|hit 210.68": 1
+  },
+  "holdRange": [
+   0.5,
+   1.2
+  ],
+  "inS": 0.28
+ },
+ "faces": [
+  {
+   "cue": "dan gasp",
+   "who": "D",
+   "t": 190.9,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": 0.87
+  },
+  {
+   "cue": "R10",
+   "who": "N",
+   "t": 193.2,
+   "face": {
+    "eye": 0.72,
+    "bl": 2.5,
+    "br": 2.3,
+    "inner": -0.45
+   },
+   "look": 0.88
+  },
+  {
+   "cue": "panic",
+   "who": "J",
+   "t": 196.3,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": 0.82
+  },
+  {
+   "cue": "D11",
+   "who": "D",
+   "t": 197.4,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": 0.84
+  },
+  {
+   "cue": "run J",
+   "who": "J",
+   "t": 200,
+   "face": {
+    "eye": 1.08,
+    "bl": -2.2,
+    "br": -2.2,
+    "inner": 0.6
+   },
+   "look": -0.32
+  },
+  {
+   "cue": "J10",
+   "who": "J",
+   "t": 204.5,
+   "face": {
+    "eye": 0.5,
+    "bl": 0.9,
+    "br": 0.2,
+    "inner": 0.6
+   },
+   "look": 0.89
+  },
+  {
+   "cue": "R11",
+   "who": "N",
+   "t": 207.1,
+   "face": {
+    "eye": 0.98,
+    "bl": -1.17,
+    "br": -0.63,
+    "inner": 0.18
+   },
+   "look": 0.86
+  },
+  {
+   "cue": "jack gasp",
+   "who": "J",
+   "t": 207.8,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": -0.4
+  },
+  {
+   "cue": "jack shout",
+   "who": "J",
+   "t": 209.6,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": 0.05
+  },
+  {
+   "cue": "hit",
+   "who": "J",
+   "t": 211.3,
+   "face": {
+    "eye": 0.6,
+    "bl": 1.1,
+    "br": 0.3,
+    "inner": 0.6
+   },
+   "look": 0.24
+  },
+  {
+   "cue": "hit",
+   "who": "D",
+   "t": 211.3,
+   "face": {
+    "eye": 1.42,
+    "bl": -5.2,
+    "br": -5.2,
+    "inner": 0
+   },
+   "look": -0.42
+  },
+  {
+   "cue": "hit",
+   "who": "N",
+   "t": 211.3,
+   "face": {
+    "eye": 0.98,
+    "bl": -1.2,
+    "br": -0.6,
+    "inner": 0.15
+   },
+   "look": -0.42
+  }
+ ],
+ "renderMs": {
+  "8a 189.38-195.30 (medium, Sleeper = dark mass)": {
+   "frames": 178,
+   "meanMs": 98.96,
+   "maxMs": 154,
+   "p95Ms": 141.2
+  },
+  "8b-wide 195.30-198.4 (whole Sleeper biggest, panic)": {
+   "frames": 94,
+   "meanMs": 92.61,
+   "maxMs": 176.6,
+   "p95Ms": 142.2
+  },
+  "8b-run 198.4-206.5 (whole Sleeper running + footfall dust)": {
+   "frames": 244,
+   "meanMs": 91.21,
+   "maxMs": 223.4,
+   "p95Ms": 113.2
+  },
+  "8c 206.52-210.2 (forest + tail)": {
+   "frames": 111,
+   "meanMs": 125.79,
+   "maxMs": 216.4,
+   "p95Ms": 171.7
+  },
+  "8c-impact 210.2-212.89 (swat + hit)": {
+   "frames": 81,
+   "meanMs": 123.11,
+   "maxMs": 193.6,
+   "p95Ms": 144.4
+  }
+ },
+ "frames": [
+  "ep10/build/frames/s8_189.60.png",
+  "ep10/build/frames/s8_192.00.png",
+  "ep10/build/frames/s8_195.80.png",
+  "ep10/build/frames/s8_197.00.png",
+  "ep10/build/frames/s8_198.50.png",
+  "ep10/build/frames/s8_201.00.png",
+  "ep10/build/frames/s8_205.00.png",
+  "ep10/build/frames/s8_209.00.png",
+  "ep10/build/frames/s8_210.50.png",
+  "ep10/build/frames/s8_210.80.png",
+  "ep10/build/frames/s8_211.50.png",
+  "ep10/build/frames/s8_212.70.png",
+  "ep10/build/frames/s8_head_closeup_196.40.png"
+ ],
+ "playback": {
+  "clockEvery2s": [
+   188.06,
+   190.17,
+   192.17,
+   194.17,
+   196.22,
+   198.23,
+   200.31,
+   202.42,
+   204.44,
+   206.58,
+   208.65,
+   210.68,
+   212.77,
+   214.78,
+   216.81
+  ],
+  "clockAtEnd": 216.81,
+  "wallS": 30.4
+ },
+ "seeks": [
+  {
+   "seekTo": 191,
+   "clockAfter3s": 194.16
+  },
+  {
+   "seekTo": 196,
+   "clockAfter3s": 199.05
+  },
+  {
+   "seekTo": 199,
+   "clockAfter3s": 202.02
+  },
+  {
+   "seekTo": 205,
+   "clockAfter3s": 208.07
+  },
+  {
+   "seekTo": 210,
+   "clockAfter3s": 213.16
+  }
+ ],
+ "consoleErrorsDuringPlayback": [],
+ "consoleErrorsAll": [
+  "warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ]
+}
