@@ -1,0 +1,2460 @@
+{
+ "steps": {
+  "n": 52,
+  "speechPeakDb": -3.395994231034128,
+  "constChecks": {
+   "scale": [
+    1.0104403409090907,
+    1.0104403409090907
+   ],
+   "x0": [
+    1830.2433431818179,
+    1830.2433431818179
+   ]
+  },
+  "filesLoaded": [
+   "SFX_step8_a",
+   "SFX_step8_b"
+  ],
+  "rows": [
+   {
+    "id": 300,
+    "t": 198.6342,
+    "frame": 5959.02,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.22,
+    "underSpeechPeakDb": 17.22,
+    "absPeakDbInMix": -20.62,
+    "rate": 0.964,
+    "shakePx": 7.38,
+    "screenX": 177,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 198.6342,
+    "indepCrossT": 198.6331,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "react แดน": 1917,
+     "react นิรัญ": 1917,
+     "react แจ็ค": 1871
+    },
+    "inEV7": true
+   },
+   {
+    "id": 301,
+    "t": 199.6737,
+    "frame": 5990.21,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -5.58,
+    "underSpeechPeakDb": 17.58,
+    "absPeakDbInMix": -20.98,
+    "rate": 0.9621,
+    "shakePx": 9.28,
+    "screenX": 408,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 199.6737,
+    "indepCrossT": 199.6738,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "react แดน": 1216,
+     "react นิรัญ": 1676,
+     "react แจ็ค": 2070
+    },
+    "inEV7": true
+   },
+   {
+    "id": 302,
+    "t": 200.0758,
+    "frame": 6002.27,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.14,
+    "underSpeechPeakDb": 17.14,
+    "absPeakDbInMix": -20.54,
+    "rate": 0.962,
+    "shakePx": 6.86,
+    "screenX": 92,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 200.0758,
+    "indepCrossT": 200.0748,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "react แดน": 814,
+     "react นิรัญ": 1274,
+     "react แจ็ค": 1917
+    },
+    "inEV7": true
+   },
+   {
+    "id": 303,
+    "t": 200.3904,
+    "frame": 6011.71,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -5.49,
+    "underSpeechPeakDb": 17.49,
+    "absPeakDbInMix": -20.89,
+    "rate": 1.024,
+    "shakePx": 9.47,
+    "screenX": 395,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 200.3904,
+    "indepCrossT": 200.3904,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "react แดน": 500,
+     "react นิรัญ": 960,
+     "react แจ็ค": 2070
+    },
+    "inEV7": true
+   },
+   {
+    "id": 304,
+    "t": 200.6717,
+    "frame": 6020.15,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.25,
+    "underSpeechPeakDb": 17.25,
+    "absPeakDbInMix": -20.65,
+    "rate": 0.9765,
+    "shakePx": 6.91,
+    "screenX": 92,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 200.6717,
+    "indepCrossT": 200.6717,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "react แดน": 218,
+     "react นิรัญ": 678,
+     "react แจ็ค": 1917
+    },
+    "inEV7": true
+   },
+   {
+    "id": 305,
+    "t": 200.9446,
+    "frame": 6028.34,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -5.91,
+    "underSpeechPeakDb": 17.91,
+    "absPeakDbInMix": -21.31,
+    "rate": 1.0111,
+    "shakePx": 9.22,
+    "screenX": 436,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 200.9446,
+    "indepCrossT": 200.9446,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1890,
+    "overlapBy": {
+     "cue J10 แจ็ค": 184,
+     "react นิรัญ": 405,
+     "react แจ็ค": 1705
+    },
+    "inEV7": true
+   },
+   {
+    "id": 306,
+    "t": 201.2175,
+    "frame": 6036.52,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.14,
+    "underSpeechPeakDb": 17.14,
+    "absPeakDbInMix": -20.54,
+    "rate": 1.028,
+    "shakePx": 7.27,
+    "screenX": 131,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 201.2175,
+    "indepCrossT": 201.2175,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1737,
+    "overlapBy": {
+     "cue J10 แจ็ค": 305,
+     "react นิรัญ": 133,
+     "react แจ็ค": 1433
+    },
+    "inEV7": true
+   },
+   {
+    "id": 307,
+    "t": 201.4904,
+    "frame": 6044.71,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -6.19,
+    "underSpeechPeakDb": 18.19,
+    "absPeakDbInMix": -21.59,
+    "rate": 0.9613,
+    "shakePx": 9.23,
+    "screenX": 445,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 201.4904,
+    "indepCrossT": 201.4904,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1890,
+    "overlapBy": {
+     "cue J10 แจ็ค": 730,
+     "react แจ็ค": 1160,
+     "react นิรัญ": 10
+    },
+    "inEV7": true
+   },
+   {
+    "id": 308,
+    "t": 201.7633,
+    "frame": 6052.9,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.32,
+    "underSpeechPeakDb": 17.32,
+    "absPeakDbInMix": -20.72,
+    "rate": 1.0019,
+    "shakePx": 7.38,
+    "screenX": 137,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 201.7633,
+    "indepCrossT": 201.7633,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1737,
+    "overlapBy": {
+     "cue J10 แจ็ค": 851,
+     "react แจ็ค": 887,
+     "react นิรัญ": 131
+    },
+    "inEV7": true
+   },
+   {
+    "id": 309,
+    "t": 202.0362,
+    "frame": 6061.09,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -5.7,
+    "underSpeechPeakDb": 17.7,
+    "absPeakDbInMix": -21.1,
+    "rate": 1.0273,
+    "shakePx": 8.94,
+    "screenX": 487,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 202.0362,
+    "indepCrossT": 202.0363,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1890,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1276,
+     "react แจ็ค": 614,
+     "react นิรัญ": 556
+    },
+    "inEV7": true
+   },
+   {
+    "id": 310,
+    "t": 202.3092,
+    "frame": 6069.27,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.65,
+    "underSpeechPeakDb": 17.65,
+    "absPeakDbInMix": -21.05,
+    "rate": 1.0211,
+    "shakePx": 7.73,
+    "screenX": 178,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 202.3092,
+    "indepCrossT": 202.3092,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1737,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1396,
+     "react แจ็ค": 341,
+     "react นิรัญ": 676
+    },
+    "inEV7": true
+   },
+   {
+    "id": 311,
+    "t": 202.5821,
+    "frame": 6077.46,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -5.97,
+    "underSpeechPeakDb": 17.97,
+    "absPeakDbInMix": -21.37,
+    "rate": 1.017,
+    "shakePx": 8.92,
+    "screenX": 496,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 202.5821,
+    "indepCrossT": 202.581,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1890,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1822,
+     "react แจ็ค": 68,
+     "react นิรัญ": 1102
+    },
+    "inEV7": true
+   },
+   {
+    "id": 312,
+    "t": 202.855,
+    "frame": 6085.65,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -9.12,
+    "underSpeechPeakDb": 21.12,
+    "absPeakDbInMix": -24.52,
+    "rate": 0.97,
+    "shakePx": 7.87,
+    "screenX": 183,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 202.855,
+    "indepCrossT": 202.854,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1917,
+     "react นิรัญ": 1222
+    },
+    "inEV7": true
+   },
+   {
+    "id": 313,
+    "t": 203.1279,
+    "frame": 6093.84,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.13,
+    "underSpeechPeakDb": 20.13,
+    "absPeakDbInMix": -23.53,
+    "rate": 0.9812,
+    "shakePx": 8.62,
+    "screenX": 539,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 203.1279,
+    "indepCrossT": 203.1269,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "cue J10 แจ็ค": 2070,
+     "react นิรัญ": 1410
+    },
+    "inEV7": true
+   },
+   {
+    "id": 314,
+    "t": 203.4008,
+    "frame": 6102.02,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.8,
+    "underSpeechPeakDb": 20.8,
+    "absPeakDbInMix": -24.2,
+    "rate": 1.0224,
+    "shakePx": 8.17,
+    "screenX": 225,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 203.4008,
+    "indepCrossT": 203.3998,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1917,
+     "react นิรัญ": 1410
+    },
+    "inEV7": true
+   },
+   {
+    "id": 315,
+    "t": 203.6737,
+    "frame": 6110.21,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.67,
+    "underSpeechPeakDb": 20.67,
+    "absPeakDbInMix": -24.07,
+    "rate": 1.0131,
+    "shakePx": 8.56,
+    "screenX": 546,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 203.6737,
+    "indepCrossT": 203.6727,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "cue J10 แจ็ค": 2070,
+     "react นิรัญ": 1286
+    },
+    "inEV7": true
+   },
+   {
+    "id": 316,
+    "t": 203.9467,
+    "frame": 6118.4,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.09,
+    "underSpeechPeakDb": 20.09,
+    "absPeakDbInMix": -23.49,
+    "rate": 1.0087,
+    "shakePx": 8.25,
+    "screenX": 234,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 203.9467,
+    "indepCrossT": 203.9456,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1917,
+     "react นิรัญ": 1013
+    },
+    "inEV7": true
+   },
+   {
+    "id": 317,
+    "t": 204.2175,
+    "frame": 6126.52,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.58,
+    "underSpeechPeakDb": 20.58,
+    "absPeakDbInMix": -23.98,
+    "rate": 1.027,
+    "shakePx": 8.19,
+    "screenX": 591,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 204.2175,
+    "indepCrossT": 204.2175,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1963,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1963,
+     "react นิรัญ": 743
+    },
+    "inEV7": true
+   },
+   {
+    "id": 318,
+    "t": 204.4904,
+    "frame": 6134.71,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.56,
+    "underSpeechPeakDb": 20.56,
+    "absPeakDbInMix": -23.96,
+    "rate": 0.977,
+    "shakePx": 8.61,
+    "screenX": 280,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 204.4904,
+    "indepCrossT": 204.4904,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1690,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1690,
+     "react นิรัญ": 470
+    },
+    "inEV7": true
+   },
+   {
+    "id": 319,
+    "t": 204.7633,
+    "frame": 6142.9,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.68,
+    "underSpeechPeakDb": 20.68,
+    "absPeakDbInMix": -24.08,
+    "rate": 1.0015,
+    "shakePx": 8.09,
+    "screenX": 604,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 204.7633,
+    "indepCrossT": 204.7633,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1417,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1417,
+     "react นิรัญ": 197
+    },
+    "inEV7": true
+   },
+   {
+    "id": 320,
+    "t": 205.0362,
+    "frame": 6151.09,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.73,
+    "underSpeechPeakDb": 20.73,
+    "absPeakDbInMix": -24.13,
+    "rate": 1.0447,
+    "shakePx": 8.73,
+    "screenX": 294,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 205.0362,
+    "indepCrossT": 205.0363,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1237,
+    "overlapBy": {
+     "cue J10 แจ็ค": 1144,
+     "cue R11 นิรัญ": 93
+    },
+    "inEV7": true
+   },
+   {
+    "id": 321,
+    "t": 205.3092,
+    "frame": 6159.27,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.01,
+    "underSpeechPeakDb": 20.01,
+    "absPeakDbInMix": -23.41,
+    "rate": 1.0065,
+    "shakePx": 7.66,
+    "screenX": 656,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 205.3092,
+    "indepCrossT": 205.3092,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1390,
+    "overlapBy": {
+     "cue J10 แจ็ค": 871,
+     "cue R11 นิรัญ": 519,
+     "react แจ็ค": 369
+    },
+    "inEV7": true
+   },
+   {
+    "id": 322,
+    "t": 205.5821,
+    "frame": 6167.46,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.68,
+    "underSpeechPeakDb": 20.68,
+    "absPeakDbInMix": -24.08,
+    "rate": 0.9839,
+    "shakePx": 9.14,
+    "screenX": 347,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 205.5821,
+    "indepCrossT": 205.5821,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1237,
+    "overlapBy": {
+     "cue J10 แจ็ค": 598,
+     "cue R11 นิรัญ": 639,
+     "react แจ็ค": 489
+    },
+    "inEV7": true
+   },
+   {
+    "id": 323,
+    "t": 205.855,
+    "frame": 6175.65,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.97,
+    "underSpeechPeakDb": 20.97,
+    "absPeakDbInMix": -24.37,
+    "rate": 1.0096,
+    "shakePx": 7.5,
+    "screenX": 675,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 205.855,
+    "indepCrossT": 205.854,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1390,
+    "overlapBy": {
+     "cue J10 แจ็ค": 325,
+     "cue R11 นิรัญ": 670,
+     "react แจ็ค": 915
+    },
+    "inEV7": true
+   },
+   {
+    "id": 324,
+    "t": 206.1279,
+    "frame": 6183.84,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.2,
+    "underSpeechPeakDb": 20.2,
+    "absPeakDbInMix": -23.6,
+    "rate": 0.9664,
+    "shakePx": 9.19,
+    "screenX": 367,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 206.1279,
+    "indepCrossT": 206.1269,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1237,
+    "overlapBy": {
+     "cue J10 แจ็ค": 52,
+     "cue R11 นิรัญ": 670,
+     "react แจ็ค": 1035
+    },
+    "inEV7": true
+   },
+   {
+    "id": 325,
+    "t": 206.4008,
+    "frame": 6192.02,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -1.14,
+    "underSpeechPeakDb": 13.14,
+    "absPeakDbInMix": -16.54,
+    "rate": 0.9891,
+    "shakePx": 4.5,
+    "screenX": 731,
+    "inFrame": false,
+    "speech": null,
+    "evTime": 206.4008,
+    "indepCrossT": 206.3998,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1611,
+    "overlapBy": {
+     "cue R11 นิรัญ": 670,
+     "react แจ็ค": 1461
+    },
+    "inEV7": true
+   },
+   {
+    "id": 326,
+    "t": 206.6737,
+    "frame": 6200.21,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -0.31,
+    "underSpeechPeakDb": 12.31,
+    "absPeakDbInMix": -15.71,
+    "rate": 0.9991,
+    "shakePx": 10.84,
+    "screenX": 398,
+    "inFrame": true,
+    "speech": null,
+    "evTime": 206.6737,
+    "indepCrossT": 206.6727,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1720,
+    "overlapBy": {
+     "cue R11 นิรัญ": 670,
+     "react แจ็ค": 1570
+    },
+    "inEV7": true
+   },
+   {
+    "id": 327,
+    "t": 206.9467,
+    "frame": 6208.4,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -9.88,
+    "underSpeechPeakDb": 21.88,
+    "absPeakDbInMix": -25.28,
+    "rate": 1.0109,
+    "shakePx": 4.98,
+    "screenX": 800,
+    "inFrame": false,
+    "speech": "cue",
+    "evTime": 206.9467,
+    "indepCrossT": 206.9456,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1633,
+    "overlapBy": {
+     "cue R11 นิรัญ": 583,
+     "react แจ็ค": 1570
+    },
+    "inEV7": true
+   },
+   {
+    "id": 328,
+    "t": 207.2196,
+    "frame": 6216.59,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -8.41,
+    "underSpeechPeakDb": 20.41,
+    "absPeakDbInMix": -23.81,
+    "rate": 1.0482,
+    "shakePx": 10.64,
+    "screenX": 425,
+    "inFrame": true,
+    "speech": "cue",
+    "evTime": 207.2196,
+    "indepCrossT": 207.2185,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1417,
+    "overlapBy": {
+     "cue R11 นิรัญ": 310,
+     "react แจ็ค": 57
+    },
+    "inEV7": true
+   },
+   {
+    "id": 329,
+    "t": 207.4925,
+    "frame": 6224.77,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -10.67,
+    "underSpeechPeakDb": 22.67,
+    "absPeakDbInMix": -26.07,
+    "rate": 0.9607,
+    "shakePx": 4.5,
+    "screenX": 868,
+    "inFrame": false,
+    "speech": "cue",
+    "evTime": 207.4925,
+    "indepCrossT": 207.4915,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1570,
+    "overlapBy": {
+     "cue R11 นิรัญ": 38,
+     "react แจ็ค": 482
+    },
+    "inEV7": true
+   },
+   {
+    "id": 330,
+    "t": 207.7633,
+    "frame": 6232.9,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -6.03,
+    "underSpeechPeakDb": 18.03,
+    "absPeakDbInMix": -21.43,
+    "rate": 0.9809,
+    "shakePx": 9.98,
+    "screenX": 494,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 207.7633,
+    "indepCrossT": 207.7633,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1417,
+    "overlapBy": {
+     "react แจ็ค": 601
+    },
+    "inEV7": true
+   },
+   {
+    "id": 331,
+    "t": 208.0362,
+    "frame": 6241.09,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -8.43,
+    "underSpeechPeakDb": 20.43,
+    "absPeakDbInMix": -23.83,
+    "rate": 1.0375,
+    "shakePx": 4.34,
+    "screenX": 895,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 208.0362,
+    "indepCrossT": 208.0363,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1570,
+    "overlapBy": {
+     "react แจ็ค": 1026
+    },
+    "inEV7": true
+   },
+   {
+    "id": 332,
+    "t": 208.3092,
+    "frame": 6249.27,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.82,
+    "underSpeechPeakDb": 17.82,
+    "absPeakDbInMix": -21.22,
+    "rate": 0.9727,
+    "shakePx": 9.76,
+    "screenX": 521,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 208.3092,
+    "indepCrossT": 208.3092,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1417,
+    "overlapBy": {
+     "react แจ็ค": 1146
+    },
+    "inEV7": true
+   },
+   {
+    "id": 333,
+    "t": 208.5821,
+    "frame": 6257.46,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -9.59,
+    "underSpeechPeakDb": 21.59,
+    "absPeakDbInMix": -24.99,
+    "rate": 1.0027,
+    "shakePx": 3.93,
+    "screenX": 967,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 208.5821,
+    "indepCrossT": 208.5821,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1572,
+    "overlapBy": {
+     "react แจ็ค": 1572
+    },
+    "inEV7": true
+   },
+   {
+    "id": 334,
+    "t": 208.855,
+    "frame": 6265.65,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -0.23,
+    "underSpeechPeakDb": 12.23,
+    "absPeakDbInMix": -15.63,
+    "rate": 0.9596,
+    "shakePx": 9.16,
+    "screenX": 592,
+    "inFrame": true,
+    "speech": null,
+    "evTime": 208.855,
+    "indepCrossT": 208.855,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1692,
+    "overlapBy": {
+     "react แจ็ค": 92
+    },
+    "inEV7": true
+   },
+   {
+    "id": 335,
+    "t": 209.1279,
+    "frame": 6273.84,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -9.75,
+    "underSpeechPeakDb": 21.75,
+    "absPeakDbInMix": -25.15,
+    "rate": 0.9778,
+    "shakePx": 3.79,
+    "screenX": 1005,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 209.1279,
+    "indepCrossT": 209.1279,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "react แจ็ค": 518
+    },
+    "inEV7": true
+   },
+   {
+    "id": 336,
+    "t": 209.4008,
+    "frame": 6282.02,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.32,
+    "underSpeechPeakDb": 17.32,
+    "absPeakDbInMix": -20.72,
+    "rate": 1.0415,
+    "shakePx": 9.01,
+    "screenX": 623,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 209.4008,
+    "indepCrossT": 209.3998,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "react แจ็ค": 638
+    },
+    "inEV7": true
+   },
+   {
+    "id": 337,
+    "t": 209.6737,
+    "frame": 6290.21,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -10.85,
+    "underSpeechPeakDb": 22.85,
+    "absPeakDbInMix": -26.25,
+    "rate": 0.9731,
+    "shakePx": 3.43,
+    "screenX": 1083,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 209.6737,
+    "indepCrossT": 209.6727,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 2070,
+    "overlapBy": {
+     "react แจ็ค": 1064
+    },
+    "inEV7": true
+   },
+   {
+    "id": 338,
+    "t": 209.9467,
+    "frame": 6298.4,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -5.17,
+    "underSpeechPeakDb": 17.17,
+    "absPeakDbInMix": -20.57,
+    "rate": 1.0351,
+    "shakePx": 8.4,
+    "screenX": 699,
+    "inFrame": true,
+    "speech": "react",
+    "evTime": 209.9467,
+    "indepCrossT": 209.9456,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1917,
+    "overlapBy": {
+     "react แจ็ค": 1184
+    },
+    "inEV7": true
+   },
+   {
+    "id": 339,
+    "t": 210.2196,
+    "frame": 6306.59,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -11.18,
+    "underSpeechPeakDb": 23.18,
+    "absPeakDbInMix": -26.58,
+    "rate": 0.9776,
+    "shakePx": 3.29,
+    "screenX": 1124,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 210.2196,
+    "indepCrossT": 210.2185,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1870,
+    "overlapBy": {
+     "react แจ็ค": 1410
+    },
+    "inEV7": true
+   },
+   {
+    "id": 340,
+    "t": 210.4925,
+    "frame": 6314.77,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -6.4,
+    "underSpeechPeakDb": 18.4,
+    "absPeakDbInMix": -21.8,
+    "rate": 1.005,
+    "shakePx": 5.19,
+    "screenX": 748,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 210.4925,
+    "indepCrossT": 210.4915,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1598,
+    "overlapBy": {
+     "react แจ็ค": 1410
+    },
+    "inEV7": true
+   },
+   {
+    "id": 341,
+    "t": 210.7654,
+    "frame": 6322.96,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -13.92,
+    "underSpeechPeakDb": 25.92,
+    "absPeakDbInMix": -29.32,
+    "rate": 1.0256,
+    "shakePx": 2.78,
+    "screenX": 1264,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 210.7654,
+    "indepCrossT": 210.7644,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 1325,
+    "overlapBy": {
+     "react แจ็ค": 1325
+    },
+    "inEV7": true
+   },
+   {
+    "id": 342,
+    "t": 211.03,
+    "frame": 6330.9,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -7.64,
+    "underSpeechPeakDb": 19.64,
+    "absPeakDbInMix": -23.04,
+    "rate": 1.0467,
+    "shakePx": 4.37,
+    "screenX": 895,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 211.03,
+    "indepCrossT": 211.029,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 1060,
+    "overlapBy": {
+     "react แจ็ค": 1060
+    },
+    "inEV7": true
+   },
+   {
+    "id": 343,
+    "t": 211.2737,
+    "frame": 6338.21,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -14.66,
+    "underSpeechPeakDb": 26.66,
+    "absPeakDbInMix": -30.06,
+    "rate": 1.0488,
+    "shakePx": 2.41,
+    "screenX": 1393,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 211.2737,
+    "indepCrossT": 211.2727,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 816,
+    "overlapBy": {
+     "react แจ็ค": 816
+    },
+    "inEV7": true
+   },
+   {
+    "id": 344,
+    "t": 211.4925,
+    "frame": 6344.77,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -9.28,
+    "underSpeechPeakDb": 21.28,
+    "absPeakDbInMix": -24.68,
+    "rate": 0.9835,
+    "shakePx": 3.8,
+    "screenX": 1019,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 211.4925,
+    "indepCrossT": 211.4925,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 598,
+    "overlapBy": {
+     "react แจ็ค": 598
+    },
+    "inEV7": true
+   },
+   {
+    "id": 345,
+    "t": 211.6946,
+    "frame": 6350.84,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -18.41,
+    "underSpeechPeakDb": 30.41,
+    "absPeakDbInMix": -33.81,
+    "rate": 0.9987,
+    "shakePx": 1.86,
+    "screenX": 1588,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 211.6946,
+    "indepCrossT": 211.6935,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 395,
+    "overlapBy": {
+     "react แจ็ค": 395
+    },
+    "inEV7": true
+   },
+   {
+    "id": 346,
+    "t": 211.8821,
+    "frame": 6356.46,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -12.95,
+    "underSpeechPeakDb": 24.95,
+    "absPeakDbInMix": -28.35,
+    "rate": 1.0345,
+    "shakePx": 2.94,
+    "screenX": 1203,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 211.8821,
+    "indepCrossT": 211.8821,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 208,
+    "overlapBy": {
+     "react แจ็ค": 208
+    },
+    "inEV7": true
+   },
+   {
+    "id": 347,
+    "t": 212.0633,
+    "frame": 6361.9,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -19.48,
+    "underSpeechPeakDb": 31.48,
+    "absPeakDbInMix": -34.88,
+    "rate": 0.9742,
+    "shakePx": 1.51,
+    "screenX": 1734,
+    "inFrame": false,
+    "speech": "react",
+    "evTime": 212.0633,
+    "indepCrossT": 212.0623,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 27,
+    "overlapBy": {
+     "react แจ็ค": 27
+    },
+    "inEV7": true
+   },
+   {
+    "id": 348,
+    "t": 212.2383,
+    "frame": 6367.15,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -9.38,
+    "underSpeechPeakDb": 21.38,
+    "absPeakDbInMix": -24.78,
+    "rate": 0.9928,
+    "shakePx": 2.42,
+    "screenX": 1337,
+    "inFrame": false,
+    "speech": null,
+    "evTime": 212.2383,
+    "indepCrossT": 212.2383,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 0,
+    "overlapBy": {},
+    "inEV7": true
+   },
+   {
+    "id": 349,
+    "t": 212.4154,
+    "frame": 6372.46,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -14.72,
+    "underSpeechPeakDb": 26.72,
+    "absPeakDbInMix": -30.12,
+    "rate": 0.9856,
+    "shakePx": 1.15,
+    "screenX": 1928,
+    "inFrame": false,
+    "speech": null,
+    "evTime": 212.4154,
+    "indepCrossT": 212.4144,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 0,
+    "overlapBy": {},
+    "inEV7": true
+   },
+   {
+    "id": 350,
+    "t": 212.5904,
+    "frame": 6377.71,
+    "file": "SFX_step_heavy_1",
+    "key": "SFX_step8_a",
+    "gainDbRelCap": -11.57,
+    "underSpeechPeakDb": 23.57,
+    "absPeakDbInMix": -26.97,
+    "rate": 1.0125,
+    "shakePx": 1.86,
+    "screenX": 1520,
+    "inFrame": false,
+    "speech": null,
+    "evTime": 212.5904,
+    "indepCrossT": 212.5904,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0,
+    "sfxDurMs": 1917,
+    "overlapSpeechMs": 0,
+    "overlapBy": {},
+    "inEV7": true
+   },
+   {
+    "id": 351,
+    "t": 212.7675,
+    "frame": 6383.02,
+    "file": "SFX_step_heavy_2",
+    "key": "SFX_step8_b",
+    "gainDbRelCap": -15.2,
+    "underSpeechPeakDb": 27.2,
+    "absPeakDbInMix": -30.6,
+    "rate": 1.0488,
+    "shakePx": 0.95,
+    "screenX": 2058,
+    "inFrame": false,
+    "speech": null,
+    "evTime": 212.7675,
+    "indepCrossT": 212.7665,
+    "diffFramesVsEV": 0,
+    "diffFramesVsIndep": 0.031,
+    "sfxDurMs": 2070,
+    "overlapSpeechMs": 0,
+    "overlapBy": {},
+    "inEV7": true
+   }
+  ]
+ },
+ "stepSummary": {
+  "n": 52,
+  "first": 198.6342,
+  "last": 212.7675,
+  "maxAbsDiffEV": 0,
+  "maxAbsDiffIndep": 0.031,
+  "alternates": true,
+  "maxGainRelCap": -0.23,
+  "minUnderSpeechPeak": 12.23,
+  "allInEV7": true,
+  "byGroup": {
+   "react": {
+    "n": 29,
+    "minG": -19.48,
+    "maxG": -5.14,
+    "overlapMsSum": 44509
+   },
+   "cue": {
+    "n": 16,
+    "minG": -10.67,
+    "maxG": -8.01,
+    "overlapMsSum": 26072
+   },
+   "free": {
+    "n": 7,
+    "minG": -15.2,
+    "maxG": -0.23,
+    "overlapMsSum": 5023
+   }
+  },
+  "scaleOk": true
+ },
+ "shake": {
+  "8a": {
+   "maxPx": 0.733876875255072,
+   "maxAt": 189.9,
+   "maxRotDeg": 0.6652998360776698,
+   "maxImpulsePx": 0,
+   "frames": 177,
+   "baseMaxPx": 0.733876875255072
+  },
+  "8b": {
+   "maxPx": 8.408740846106086,
+   "maxAt": 201.5,
+   "maxRotDeg": 0.3488513493093635,
+   "maxImpulsePx": 7.753705170411518,
+   "frames": 337,
+   "baseMaxPx": 2.534227146833624
+  },
+  "8c": {
+   "maxPx": 13.278209550867063,
+   "maxAt": 210.7,
+   "maxRotDeg": 0.41552919209856554,
+   "maxImpulsePx": 13.380615666520056,
+   "frames": 191,
+   "baseMaxPx": 2.1395223343981917
+  }
+ },
+ "safe": {
+  "minMargins": {
+   "headL": 86,
+   "headR": 68,
+   "headT": 531,
+   "feetB": 247,
+   "popL": 78,
+   "popR": 85,
+   "popT": 399
+  },
+  "violations": 0,
+  "first": []
+ },
+ "subtitle": {
+  "maxPositionShiftPxBetweenFramesOfSameCue": 11,
+  "framesCompared": 197
+ },
+ "renderMsRun": {
+  "frames": 435,
+  "mean": 52,
+  "p50": 47.9,
+  "p95": 74.2,
+  "max": 297.4
+ },
+ "capIoU": [
+  {
+   "t": 203.3,
+   "activeCue": true,
+   "whitePx": 3714,
+   "iou": 1,
+   "cameraShakePx": 0.41
+  },
+  {
+   "t": 204,
+   "activeCue": true,
+   "whitePx": 3714,
+   "iou": 1,
+   "cameraShakePx": 5.5
+  },
+  {
+   "t": 204.9,
+   "activeCue": true,
+   "whitePx": 3714,
+   "iou": 1,
+   "cameraShakePx": 2.86
+  },
+  {
+   "t": 205.5,
+   "activeCue": true,
+   "whitePx": 3714,
+   "iou": 1,
+   "cameraShakePx": 2.18
+  },
+  {
+   "t": 206,
+   "activeCue": true,
+   "whitePx": 3714,
+   "iou": 1,
+   "cameraShakePx": 1.74
+  },
+  {
+   "t": 207.2,
+   "activeCue": true,
+   "whitePx": 848,
+   "iou": 1,
+   "cameraShakePx": 0.46
+  },
+  {
+   "t": 207.4,
+   "activeCue": true,
+   "whitePx": 848,
+   "iou": 1,
+   "cameraShakePx": 2.52
+  }
+ ],
+ "swat": {
+  "frames": [
+   {
+    "f": 6306,
+    "t": 210.2,
+    "impulsePx": 0.98,
+    "peakAmp": 1.02,
+    "cameraTotalPx": 1.2
+   },
+   {
+    "f": 6307,
+    "t": 210.2333,
+    "impulsePx": 3.11,
+    "peakAmp": 2.93,
+    "cameraTotalPx": 3.3
+   },
+   {
+    "f": 6308,
+    "t": 210.2667,
+    "impulsePx": 11.14,
+    "peakAmp": 12.28,
+    "cameraTotalPx": 11.74
+   },
+   {
+    "f": 6309,
+    "t": 210.3,
+    "impulsePx": 1.56,
+    "peakAmp": 8.64,
+    "cameraTotalPx": 1.3
+   },
+   {
+    "f": 6310,
+    "t": 210.3333,
+    "impulsePx": 6.59,
+    "peakAmp": 6.09,
+    "cameraTotalPx": 6.25
+   }
+  ],
+  "swatAmpPx": 14.63,
+  "maxStepAmpPx": 10.84,
+  "hitAmpPx": 18,
+  "decay": [
+   [
+    0,
+    14.63
+   ],
+   [
+    0.1,
+    5.11
+   ],
+   [
+    0.2,
+    1.78
+   ],
+   [
+    0.3,
+    3.21
+   ],
+   [
+    0.4,
+    1.4
+   ],
+   [
+    0.5,
+    11.92
+   ]
+  ],
+  "redPixels": 0,
+  "dustBrightness": {
+   "before210_20": 35.6,
+   "at210_30": 37.5,
+   "at210_40": 39.3,
+   "at210_60": 42,
+   "at211_2": 37.5
+  }
+ },
+ "tail80": {
+  "tipScreenAt210_25": [
+   125,
+   733
+  ],
+  "jackHeadScreen": [
+   116,
+   727
+  ],
+  "jackFeetScreen": [
+   106,
+   835
+  ],
+  "tipInsideSafe": true,
+  "jackBoxWorld": "x +-70 around Jack, y head-40 .. feet",
+  "firstInsideBoxS": 210.1792,
+  "lastInsideBoxS": 210.3208,
+  "closestToBoxCentreS": 210.2333,
+  "closestDistWorldPx": 118,
+  "at210_25": {
+   "tipWorld": [
+    6269,
+    386
+   ],
+   "jack": [
+    6218,
+    368,
+    660
+   ],
+   "sleeperDyWorld": 640,
+   "tailSweep": 0.3
+  }
+ },
+ "turn": {
+  "dan": {
+   "trigger": 210.25,
+   "firstMoveS": 210.3167,
+   "firstMoveAfterSwatMs": 67,
+   "flipS": 210.3708,
+   "turnDoneS": 210.425,
+   "turnDoneAfterSwatMs": 175,
+   "within200ms": true,
+   "xTravelPx": 26,
+   "fwBefore": 1,
+   "fwAfter": -1,
+   "lookAfter": 0.43
+  },
+  "niran": {
+   "trigger": 210.25,
+   "firstMoveS": 210.2958,
+   "firstMoveAfterSwatMs": 46,
+   "flipS": 210.3542,
+   "turnDoneS": 210.4042,
+   "turnDoneAfterSwatMs": 154,
+   "within200ms": true,
+   "xTravelPx": 22,
+   "fwBefore": 1,
+   "fwAfter": -1,
+   "lookAfter": 0.42
+  },
+  "footstepSfxFor210_25to213": 0,
+  "humanStepSfx": 0,
+  "rule": "turn done = body flipped to face left and yaw back to the 3/4 view; trigger 210.25 = the whack (first thing they hear / see; the tree hit at 210.68 comes .43 s later)"
+ },
+ "fall": {
+  "rows": [
+   {
+    "t": 210.25,
+    "fw": 1,
+    "hipH": 142.9,
+    "X": 6218,
+    "Y": 660,
+    "headY": 368,
+    "headX": 6243,
+    "lean": 0.147,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 210.5,
+    "fw": 1,
+    "hipH": 142,
+    "X": 6385,
+    "Y": 521,
+    "headY": 236,
+    "headX": 6430,
+    "lean": 0.3,
+    "rotDeg": 0,
+    "flying": true
+   },
+   {
+    "t": 210.68,
+    "fw": 1,
+    "hipH": 160,
+    "X": 6710,
+    "Y": 660,
+    "headY": 351,
+    "headX": 6729,
+    "lean": 0.1,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 210.75,
+    "fw": 1,
+    "hipH": 160,
+    "X": 6710,
+    "Y": 660,
+    "headY": 352,
+    "headX": 6731,
+    "lean": 0.105,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 210.82,
+    "fw": -1,
+    "hipH": 160,
+    "X": 6719,
+    "Y": 660,
+    "headY": 352,
+    "headX": 6694,
+    "lean": 0.1,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 210.9,
+    "fw": -1,
+    "hipH": 120.3,
+    "X": 6732,
+    "Y": 660,
+    "headY": 391,
+    "headX": 6710,
+    "lean": 0.084,
+    "rotDeg": -6.2,
+    "flying": false
+   },
+   {
+    "t": 211,
+    "fw": -1,
+    "hipH": 80.8,
+    "X": 6739,
+    "Y": 660,
+    "headY": 430,
+    "headX": 6725,
+    "lean": 0.032,
+    "rotDeg": -11.6,
+    "flying": false
+   },
+   {
+    "t": 211.1,
+    "fw": -1,
+    "hipH": 52,
+    "X": 6746,
+    "Y": 660,
+    "headY": 458,
+    "headX": 6742,
+    "lean": -0.032,
+    "rotDeg": -12.3,
+    "flying": false
+   },
+   {
+    "t": 211.2,
+    "fw": -1,
+    "hipH": 33.4,
+    "X": 6749,
+    "Y": 660,
+    "headY": 477,
+    "headX": 6754,
+    "lean": -0.084,
+    "rotDeg": -8,
+    "flying": false
+   },
+   {
+    "t": 211.3,
+    "fw": -1,
+    "hipH": 23.9,
+    "X": 6751,
+    "Y": 660,
+    "headY": 487,
+    "headX": 6759,
+    "lean": -0.1,
+    "rotDeg": -0.6,
+    "flying": false
+   },
+   {
+    "t": 211.5,
+    "fw": -1,
+    "hipH": 28,
+    "X": 6751,
+    "Y": 660,
+    "headY": 482,
+    "headX": 6758,
+    "lean": -0.099,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 212,
+    "fw": -1,
+    "hipH": 22,
+    "X": 6752,
+    "Y": 660,
+    "headY": 488,
+    "headX": 6759,
+    "lean": -0.096,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 212.5,
+    "fw": -1,
+    "hipH": 22,
+    "X": 6752,
+    "Y": 660,
+    "headY": 488,
+    "headX": 6763,
+    "lean": -0.115,
+    "rotDeg": 0,
+    "flying": false
+   },
+   {
+    "t": 212.85,
+    "fw": -1,
+    "hipH": 22,
+    "X": 6752,
+    "Y": 660,
+    "headY": 488,
+    "headX": 6764,
+    "lean": -0.12,
+    "rotDeg": 0,
+    "flying": false
+   }
+  ],
+  "standingHipH": 142.9,
+  "slumpStartS": 210.859,
+  "slumpDoneS": 211.197,
+  "slumpDurationS": 0.337,
+  "seatedS": 211.372,
+  "firstMoveToSeatedS": 0.512,
+  "minHipH": 22,
+  "overshootBelowSeat": 0,
+  "note": "hipH 90 % down = slumpDone; the bounce lifts the hips ~7 px (never below the seat) and settles by hit + .88 s",
+  "stillFrom211_3_maxMovePx": 1.39,
+  "finalPose": {
+   "sits": true,
+   "facing": "left (fw -1), back against the trunk",
+   "hips": 22,
+   "feetForward": 74,
+   "lean": -0.1,
+   "hand": "near hand on the knee, far hand on the thigh (grip), head down",
+   "seatX": 6751.730998938487,
+   "trunkEdgeX": 6805.730998938487
+  }
+ },
+ "push": {
+  "zoomAt": [
+   [
+    210,
+    0.3664
+   ],
+   [
+    211,
+    0.3888
+   ],
+   [
+    212,
+    0.4193
+   ],
+   [
+    212.89,
+    0.4324
+   ]
+  ],
+  "pushInPctFrom210_0To212_89": 18,
+  "designedPushPct": 15,
+  "maxZoomRatePctPerS": 8.07,
+  "maxZoomAccelPctPerS2": 9.1,
+  "shotIndexesIn210_0_212_89": [
+   30
+  ],
+  "cutsInside": 0
+ },
+ "pngs": [
+  "ep10/build/frames/s8e_210.20.png",
+  "ep10/build/frames/s8e_210.30.png",
+  "ep10/build/frames/s8e_210.50.png",
+  "ep10/build/frames/s8e_211.00.png",
+  "ep10/build/frames/s8e_211.50.png",
+  "ep10/build/frames/s8e_212.80.png",
+  "ep10/build/frames/s8e_212.89.png",
+  "ep10/build/frames/s8e_209.00.png"
+ ],
+ "renderShot8c": {
+  "budgetMs": 33,
+  "cached": {
+   "frames": 87,
+   "mean": 55.8,
+   "p50": 50.4,
+   "p95": 79.1,
+   "max": 100.5
+  },
+  "live": {
+   "frames": 87,
+   "mean": 59.1,
+   "p50": 58.2,
+   "p95": 66.3,
+   "max": 67.2
+  },
+  "cacheImageDiff": [
+   {
+    "t": 207,
+    "meanAbs": 0.067,
+    "max": 8,
+    "pxOver6": 38
+   },
+   {
+    "t": 209,
+    "meanAbs": 0.175,
+    "max": 15,
+    "pxOver6": 173
+   },
+   {
+    "t": 210.5,
+    "meanAbs": 0.197,
+    "max": 13,
+    "pxOver6": 259
+   },
+   {
+    "t": 211.5,
+    "meanAbs": 0.283,
+    "max": 25,
+    "pxOver6": 678
+   },
+   {
+    "t": 212.5,
+    "meanAbs": 0.328,
+    "max": 17,
+    "pxOver6": 999
+   }
+  ]
+ },
+ "walk": {
+  "down_206_52_to_210_25": {
+   "from": [
+    5953,
+    300
+   ],
+   "to": [
+    8146,
+    940
+   ],
+   "screenFrom": [
+    470,
+    680
+   ],
+   "screenTo": [
+    820,
+    924
+   ],
+   "dyWorld": 640,
+   "downSpeedWorldPxPerFrame": {
+    "mean": 5.77,
+    "max": 14.64
+   },
+   "screenSpeedPxPerFrame": {
+    "mean": 4.65,
+    "max": 10.53
+   },
+   "maxFrameJumpScreenPx": 10.53
+  },
+  "up_210_5_to_212_89": {
+   "from": [
+    8304,
+    940
+   ],
+   "to": [
+    10169,
+    540
+   ],
+   "screenFrom": [
+    865,
+    927
+   ],
+   "screenTo": [
+    1741,
+    744
+   ],
+   "dyWorld": -400,
+   "downSpeedWorldPxPerFrame": {
+    "mean": 5.63,
+    "max": 13.98
+   },
+   "screenSpeedPxPerFrame": {
+    "mean": 13.07,
+    "max": 16.38
+   },
+   "maxFrameJumpScreenPx": 16.38
+  },
+  "scaleConstant": 1.0104403409090907,
+  "footfallTie": {
+   "speedMinima": 12,
+   "footfallsInWindow": 12,
+   "maxAbsDiffFrames": 0.64,
+   "meanAbsDiffFrames": 0.18
+  },
+  "tailBeforeFlick": {
+   "minDistToJackHeadTopWorld": 288,
+   "at": 209.487,
+   "tipMinusJack_dx_dyHead": [
+    59,
+    -322
+   ]
+  },
+  "headTurn_eyeLook": [
+   [
+    206.52,
+    -0.28,
+    -0.9
+   ],
+   [
+    208,
+    -0.28,
+    -0.9
+   ],
+   [
+    209.5,
+    -0.28,
+    -0.9
+   ],
+   [
+    210.25,
+    -0.28,
+    -0.9
+   ],
+   [
+    211.5,
+    -0.28,
+    -0.9
+   ]
+  ],
+  "note": "headTurn / eyeLook are the stage-8 values (unchanged); the head leads the run to +x, Jack is behind it at -x"
+ },
+ "tree": {
+  "tailAtTrunk": [
+   [
+    210.15,
+    13
+   ],
+   [
+    210.2,
+    27
+   ],
+   [
+    210.25,
+    33
+   ],
+   [
+    210.28,
+    33
+   ],
+   [
+    210.3,
+    33
+   ]
+  ],
+  "breakY": 36,
+  "trunkBaseY": 702,
+  "trunkX": 6956,
+  "stump": {
+   "x": 6956,
+   "baseY": 702,
+   "breakTopY": 22,
+   "breakLowY": 44,
+   "heightPx": 669,
+   "widthPx": 300,
+   "splinterMaxPx": 44,
+   "note": "rough jagged top with pale splinters (beige / grey wood, no red); static after 210.30"
+  },
+  "thetaDeg": [
+   [
+    210.29,
+    0
+   ],
+   [
+    210.3,
+    0
+   ],
+   [
+    210.34,
+    0
+   ],
+   [
+    210.5,
+    0.21
+   ],
+   [
+    210.68,
+    1.52
+   ],
+   [
+    211,
+    8.52
+   ],
+   [
+    211.34,
+    25.09
+   ],
+   [
+    211.5,
+    36.91
+   ],
+   [
+    211.84,
+    72
+   ],
+   [
+    211.95,
+    73.25
+   ],
+   [
+    212.1,
+    71.51
+   ],
+   [
+    212.3,
+    72.15
+   ],
+   [
+    212.8,
+    72
+   ],
+   [
+    212.866,
+    72
+   ]
+  ],
+  "lean": {
+   "crack": 210.24,
+   "snap": 210.3,
+   "leanStart": 210.34,
+   "reachesEnd": 211.84,
+   "durationS": 1.5,
+   "ease": "ease-in (angle ~ u^2.6), then lodges in the canopy behind: one small rebound (2.6 deg, decays tau .16 s)",
+   "settledWithin0_2DegAtS": 212.173,
+   "endAngleDeg": 72,
+   "direction": "backward = away from the camera (into the depth, behind the trunk line); lateral lean 0 deg; pivot = the break, back edge",
+   "pivotWorld": [
+    6956,
+    36
+   ]
+  },
+  "upperVsCast": {
+   "overlapsWithAnyoneScreenFrames": 0,
+   "minWorldGapUpperBottomToHeadTopPx": 137,
+   "at": [
+    210.53333333333333,
+    "J"
+   ],
+   "minScreenGapPx": 51,
+   "samples": [
+    {
+     "t": 210.5,
+     "thDeg": 0.2,
+     "lowestWorldY": 54,
+     "xRangeWorld": [
+      6776,
+      7136
+     ],
+     "screen": [
+      292,
+      -302,
+      427,
+      594
+     ]
+    },
+    {
+     "t": 211,
+     "thDeg": 8.5,
+     "lowestWorldY": 36,
+     "xRangeWorld": [
+      6776,
+      7136
+     ],
+     "screen": [
+      271,
+      -344,
+      410,
+      574
+     ]
+    },
+    {
+     "t": 211.5,
+     "thDeg": 36.9,
+     "lowestWorldY": -22,
+     "xRangeWorld": [
+      6776,
+      7135
+     ],
+     "screen": [
+      264,
+      -300,
+      410,
+      530
+     ]
+    },
+    {
+     "t": 212,
+     "thDeg": 72.4,
+     "lowestWorldY": -71,
+     "xRangeWorld": [
+      6777,
+      7135
+     ],
+     "screen": [
+      267,
+      52,
+      417,
+      489
+     ]
+    },
+    {
+     "t": 212.5,
+     "thDeg": 72,
+     "lowestWorldY": -71,
+     "xRangeWorld": [
+      6777,
+      7135
+     ],
+     "screen": [
+      272,
+      28,
+      426,
+      481
+     ]
+    }
+   ],
+   "rule": "upper part box: x = trunk column (XT +- .6 TW x f), y = from its lowest point (the lifted break) up; head top = head - 45"
+  },
+  "chipsLowestVisibleWorldY": 169,
+  "jackHit": {
+   "choice": "Jack is thrown into the STUMP (the trunk below the break) at 210.68; the break (y 36) is 270 px above his head top, the upper part has tipped only 1.5 deg by then",
+   "jackX": 6710,
+   "stumpLeftFlank": 6806,
+   "jackHeadTopY": 306
+  },
+  "at212_89": {
+   "thetaDeg": 72,
+   "state": "the upper part lodged in the canopy behind, tipped back 72.0 deg, still (no motion after ~212.3); a gap of ~125 px over the stump",
+   "stumpWorld": {
+    "x": 6956,
+    "base": 702,
+    "top": 36
+   },
+   "stumpScreenAt212_8": {
+    "breakCentre": [
+     351,
+     527
+    ],
+    "base": [
+     351,
+     814
+    ]
+   },
+   "jackSeatedAtStumpFoot": [
+    6752,
+    660
+   ],
+   "dan": [
+    7342,
+    626
+   ],
+   "niran": [
+    7248,
+    642
+   ],
+   "lowestUpperWorldY": -71
+  }
+ },
+ "tail": {
+  "tree": {
+   "snap": {
+    "peakLin": 0.15142595767974854,
+    "peakDbUnderSpeech": -13,
+    "onsetT": 210.3,
+    "endT": 210.544,
+    "tableT": 210.3,
+    "diffMs": 0,
+    "within50ms": true,
+    "peakT": 210.3123,
+    "gainRelPeakDb": -13,
+    "directBus": true
+   },
+   "creak": {
+    "peakLin": 0.06763948500156403,
+    "peakDbUnderSpeech": -20,
+    "onsetT": 210.5297,
+    "endT": 211.9596,
+    "tableT": 210.5,
+    "diffMs": 29.7,
+    "endDiffMs": -40.4,
+    "within50ms": true,
+    "gainRelPeakDb": -20,
+    "peakAtMostMinus18": true
+   },
+   "whackVsSnap": {
+    "whackPeakT": 210.2575,
+    "whackRmsFirst50msDb": -15.19,
+    "snapRmsSameWindowDb": -140,
+    "whackRms210_30_210_45Db": -19.33,
+    "snapRms210_30_210_45Db": -28.53
+   },
+   "hitVsSnap": {
+    "hitOnsetT": 210.7159,
+    "hitDiffMs": 35.9,
+    "hitPeakDbUnderSpeech": -13.19,
+    "snapResidualAt210_66_210_76Db": -140,
+    "hitRmsSameWindowDb": -53.84,
+    "snapEndT": 210.544
+   },
+   "duckC": [
+    {
+     "win": [
+      210.32,
+      210.4
+     ],
+     "duckAppliedDb": -3.5
+    },
+    {
+     "win": [
+      210.4,
+      210.58
+     ],
+     "duckAppliedDb": -3.5
+    }
+   ],
+   "duckCOutside": [
+    {
+     "win": [
+      210,
+      210.28
+     ],
+     "diffDb": 0
+    },
+    {
+     "win": [
+      210.66,
+      210.9
+     ],
+     "diffDb": 0
+    }
+   ]
+  },
+  "whack": {
+   "peakLin": 0.23999395966529846,
+   "peakDbUnderSpeech": -9,
+   "onsetT": 210.25,
+   "endT": 210.5877,
+   "tableT": 210.25,
+   "diffMs": 0,
+   "audibleMs": 338,
+   "overlapMs": [
+    [
+     "react แจ็ค 209.08-210.78",
+     338
+    ]
+   ]
+  },
+  "whoosh": {
+   "peakLin": 0.13479608297348022,
+   "peakDbUnderSpeech": -14.01,
+   "onsetT": 210.0814,
+   "endT": 210.2478,
+   "tableT": 210.08,
+   "diffMs": 1.4,
+   "audibleMs": 166,
+   "overlapMs": [
+    [
+     "react แจ็ค 209.08-210.78",
+     166
+    ]
+   ]
+  },
+  "duck": [
+   {
+    "win": [
+     210.2,
+     210.3
+    ],
+    "othersDuckedDb": -38.12,
+    "othersNoDuckDb": -33.12,
+    "duckAppliedDb": -5
+   },
+   {
+    "win": [
+     210.3,
+     210.5
+    ],
+    "othersDuckedDb": -29.6,
+    "othersNoDuckDb": -29.38,
+    "duckAppliedDb": -0.22
+   },
+   {
+    "win": [
+     210.5,
+     210.65
+    ],
+    "othersDuckedDb": -48.97,
+    "othersNoDuckDb": -44.62,
+    "duckAppliedDb": -4.35
+   }
+  ],
+  "duckOutsideWindow": [
+   {
+    "win": [
+     209.6,
+     209.9
+    ],
+    "diffDb": 0
+   },
+   {
+    "win": [
+     210.8,
+     211.1
+    ],
+    "diffDb": -0.2
+   }
+  ],
+  "segs": [
+   {
+    "key": "SFX_tail_whoosh_1",
+    "tableT": 210.08,
+    "dur": 0.16780045351473924,
+    "gainRelPeakDb": -14,
+    "directBus": true,
+    "overlapMs": [
+     [
+      "react แจ็ค 209.08-210.78",
+      168
+     ]
+    ]
+   },
+   {
+    "key": "SFX_tail_whack_1",
+    "tableT": 210.25,
+    "dur": 0.34997732426303857,
+    "gainRelPeakDb": -9,
+    "directBus": true,
+    "overlapMs": [
+     [
+      "react แจ็ค 209.08-210.78",
+      350
+     ]
+    ]
+   }
+  ],
+  "speechPeakDb": -3.4
+ },
+ "seeks": [
+  {
+   "seekTo": 209.6,
+   "clockAfter1_8s": 211.4
+  },
+  {
+   "seekTo": 210,
+   "clockAfter1_8s": 211.8
+  },
+  {
+   "seekTo": 210.2,
+   "clockAfter1_8s": 212
+  },
+  {
+   "seekTo": 210.3,
+   "clockAfter1_8s": 212.1
+  },
+  {
+   "seekTo": 210.7,
+   "clockAfter1_8s": 212.5
+  },
+  {
+   "seekTo": 211.5,
+   "clockAfter1_8s": 213.3
+  },
+  {
+   "seekTo": 212.5,
+   "clockAfter1_8s": 214.3
+  }
+ ],
+ "errorsDuringSeeks": [],
+ "errors": []
+}
