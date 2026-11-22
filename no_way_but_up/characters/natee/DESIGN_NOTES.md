@@ -116,3 +116,24 @@ v3 is about 45% cheaper. Two characters ≈ 7 ms of the 33 ms budget in this env
 - Small step at the waist/pelvis on the near side in the half-body shot; stand legs still read slightly bent at the knee.
 - Labels in PNGs are English (no Thai font in the render machine).
 - Subtitle colour `#9FD3F5` is still provisional.
+
+# Natee - LOCKED = v6b (final, approved)
+
+Module: `natee_v6b.js` (global `NATEE6B`) + `props_v6b.js`. Earlier versions (v1 ... v6) are kept untouched for history. v6b is v5h's design plus the v6 poses/expressions and the v6b patch.
+
+## Locked decisions
+- Design = v5h (hair A 3-tone, no belt, no collar, shallow V neck), carried through v6 and v6b.
+- Walk cycle arms = v6 style: default `armSwing` 15, `armLift` 7 (module defaults changed in v6b; pixel diff 0 vs the approved stand-still and 8 walk frames). The v5h arm swing (32 / 24) was REJECTED; it can still be requested explicitly via `armSwing`/`armLift`.
+- Shirt hem is untucked, hanging over the trousers. Locked.
+- Sit pose: far hand target `[14, 92]`, pocket slit clipped to the trousers (no black tick under the near hand). Neck: soft under-chin gradient shade, no hard strip.
+
+## Known limits (accepted, deferred)
+- Side turn reaches about 3/4 only (`dir` 1.0). A full profile turn is postponed.
+- Look up / look down are done by shifting eyes, brows, nose and mouth, not by rotating the head.
+- Breathing is subtle (shoulders ~5 units peak-to-peak, ~17 px at scale 3.2). An optional pose `standBreath60` (breath 3.84, about +60%) exists but is NOT used until approved.
+- Walk knee swing (lifted leg, perpendicular distance from the hip-ankle line): 51.5 / 42.4 / 51.0 units at frames 3/8, 4/8, 7/8 with `lift` 28. Optional `lift` 14 gives 42.5 / 33.7 / 41.9. Not applied by default.
+
+## Usage
+- Poses: `POSE.standStill`, `standBreath`, `standBreath60` (option), `sitChair`, `coffee`, `sipCup`, `sideTurn`, `lookUp`, `lookDown`, `handsEmpty`; walk via `{walk:1, ph:k/8, ...}`.
+- Expressions: neutral, tiredPolite, painHold, resolute, shock, betrayed, heldAnger, teary, forcedSmile; speech mouths mm/ah/ee/oh/ou (`mouth`), `blink` 0..1.
+- Verify: `node render_natee_v6b.js png_v6b`; bench `node bench.js` (16.7-22.9 ms per full-frame draw incl. getImageData, under the 33 ms budget).

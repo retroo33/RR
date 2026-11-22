@@ -77,10 +77,10 @@
     const kneePick = (c1, c2) => ((fw * c1[0] - c1[1] * .3) >= (fw * c2[0] - c2[1] * .3) ? c1 : c2);
     const kN = ik2(s.hpN, [fw * fN[0], fN[1]], LEN.th, LEN.sh, kneePick), kF = ik2(s.hpF, [fw * fF[0], fF[1]], LEN.th, LEN.sh, kneePick);
     s.knN = kN.j; s.anN = kN.e; s.knF = kF.j; s.anF = kF.e; s.faN = thN; s.faF = thF;
-    let hNr = p.hNr, hFr = p.hFr; const hN = p.hN, hF = p.hF, AA = p.armSwing === undefined ? 32 : p.armSwing;
+    let hNr = p.hNr, hFr = p.hFr; const hN = p.hN, hF = p.hF, AA = p.armSwing === undefined ? 15 : p.armSwing;
     if (walk && !hN && !hNr) {
       const ap = p.armPh === undefined ? .1 : p.armPh, sw = footCycle(ph + .5 + ap, S)[0] / S, sw2 = footCycle(ph + ap, S)[0] / S;
-      const AL = p.armLift === undefined ? 24 : p.armLift; hNr = [-2 + AA * sw, 96 - Math.max(0, sw) * AL]; hFr = [4 + AA * sw2, 96 - Math.max(0, sw2) * AL];
+      const AL = p.armLift === undefined ? 7 : p.armLift; hNr = [-2 + AA * sw, 96 - Math.max(0, sw) * AL]; hFr = [4 + AA * sw2, 96 - Math.max(0, sw2) * AL];
     }
     const tgt = (abs, rel, sh, def) => abs ? [fw * abs[0], abs[1]] : (rel ? [sh[0] + fw * rel[0], sh[1] + rel[1]] : [sh[0] + fw * def[0], sh[1] + def[1]]);
     const elbowPick = (c1, c2) => (p.elbowUp ? (c1[1] <= c2[1] ? c1 : c2) : (c1[1] - fw * c1[0] * .2 >= c2[1] - fw * c2[0] * .2 ? c1 : c2));
