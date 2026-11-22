@@ -68,3 +68,35 @@ All under 33 ms. The two-character case is close to the budget (Pakin + Natee wa
 - Only the 4 requested expressions are tuned (neutral, softSmile, gentleConcern, smallSmile). Speech mouths are Natee's shapes scaled down, not reviewed. No sit pose (not needed).
 - The apron panel follows the thighs with a simple shape (no cloth simulation); in big strides it skews a little toward the front leg.
 - Props are test props, not scene art.
+
+---
+
+# v2 — S07 mini set (design = v1, LOCKED; no design change)
+
+Files (new; v1 untouched): `meena_v2.js` (global `MEENA2`), `props_v2.js` (test table + wallet), `meena_v2_test.html`, `render_meena_v2.js`, `png_v2/`.
+Render everything: `node render_meena_v2.js png_v2` (also pixel diff vs v1, 3 s mp4 via ffmpeg, bench).
+`meena_v2.js` is `meena_v1.js` plus data only: new poses/hands, one new expression (`partingSmile`), `TABLE_WALLET`. Geometry, colours, outlines, hair, apron, face are the v1 code.
+
+## Contents
+- Poses: `standStill`, `standBreath` + `standBreathEx/Mid/In` (exhale / mid / inhale), `walk8(k)` / `walk8Left(k)` (8-frame cycle, Natee v6 values armSwing 15, armLift 7, stride 27, lift 16), `holdWallet` (near hand at waist), `placeStart` / `placeMid` / `placeDone` (far arm reaches forward-down; the wallet is carried, then lies on the table), `turnAway` (3/4 facing left, ready to leave), `handsEmpty`. Old v1 poses kept.
+- Expressions: neutral, softSmile, gentleConcern, smallSmile (all four v1 values untouched) + `partingSmile` (my reading of "smile before leaving": a little wider, lower lids raised, eyes toward the customer). Speech mouths mm/ah/ee/oh/ou, blink 0 / .4 / .75 / 1 / .5.
+- Breathing option +60% (NOT default): `standBreath60` (+ `standBreath60Ex/In`), breath 3.52 vs 2.2. Shoulder joint travel 4.58 -> 7.33 units (x1.60; 14.7 -> 23.5 px at scale 3.2). Sheet `meena_v2_F_breathing_option_60pct.png`.
+
+## Checks done on the rendered frames
+- Pixel diff v1 vs v2 (stand still, stand left, standBreath, lookDown, 4 expressions, mouth ah, blink, 8 walk frames; at scale 3.2 and 5.5 = 34 cases): **0 changed pixels in all 34**.
+- Joints zoom 3x (C1 near, C2 far; walk 2/8, walk 6/8, place mid, place done): near side shows no seam at shoulder / elbow / wrist / hip / knee / ankle. Far side: see problems below.
+- Apron: stays attached under the waist tie in all 8 walk frames (right and left) and the 3 place frames; it never floats, and sits over the trousers / under the near hand. Shirt hem is hidden under the apron on the front; at the side the hem line over the trousers is one clean edge.
+- Hair tuck: ear outline and tucked lock stay intact at head tilt -.12 / 0 / +.12 / +.2, facing right and left. Neck: soft gradient + under-chin ellipse, no hard band, at all tilts and lookDown.
+
+## Timing (full 1080x1920 frame, 3 runs x 120 frames)
+stand 14.7-16.8, walk 15.4-17.5, walk left 15.8-20.5, holdWallet 15.5-17.1, place + table 16.4-18.8, half body 19.9-23.1, place + Natee 25.7-28.5, walk + Natee walk 25.0-28.5 ms. All under 33 ms.
+
+## Problems found (reported, NOT fixed — v1 is locked)
+1. Far side shoulder/upper arm (C2): the far sleeve overlaps the torso edge with two stacked outline arcs and a small dark wedge at the top. Same limit as Natee ("far-side patch is only done for the near side"). Reads as a normal overlap at real size.
+2. Far hip, place mid: a ~1 unit (about 2-3 px at real size) background-coloured notch between the far forearm sleeve and the far leg top (the leg clip at hip-14). Inherited from v1/Natee clip.
+3. Blink .75 and 1: the far closed lid fades into the nose shading and reads as a small smudge (same as Pakin v2 note).
+4. `ee` mouth draws a white teeth strip (inherited from Natee v6b speech shapes); `ah` / `oh` show a tongue. All five were never tuned for Meena.
+5. `smallSmile` is faint at real size (mouth curve .34); `partingSmile` is only a little stronger. If a clearer read is needed, the fix is expression data only (raise `m.c`), which changes a locked v1 expression, so it needs approval.
+6. `turnAway` is the module's 3/4 limit (`dir -1`): it is not a true turn toward the viewer; shoulders and hips barely change vs walk-left.
+7. Hand switch: she walks in with the wallet in the NEAR hand (`holdWallet`) but the place sequence uses the FAR hand (a near-arm reach would cross the whole torso in 3/4 view). Needs a hand swap in the animation, or the wallet carried in the far hand from the start.
+8. `handsEmpty`: far hand is mostly behind the torso; only the near hand reads clearly.
