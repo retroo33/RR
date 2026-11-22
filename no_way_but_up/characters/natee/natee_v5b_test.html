@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v5b test</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="natee_v2.js"></script><script src="props_v2.js"></script><script src="natee_v4.js"></script><script src="props_v4.js"></script><script src="natee_v5.js"></script><script src="props_v5.js"></script><script src="natee_v5b.js"></script><script src="props_v5b.js"></script>
+<script>
+const cv = document.getElementById('cv'), BG = '#c9d4de', GROUND = '#a9b7c4';
+const V = { v2: { N: NATEE, P: NATEE_PROPS }, v4: { N: NATEE4, P: NATEE_PROPS4 }, v5: { N: NATEE5, P: NATEE_PROPS5 }, v5b: { N: NATEE5B, P: NATEE_PROPS5B } };
+function propsFor(P, name) {
+  switch (name) {
+    case 'sitChair': return { F: [P.chair()] }; case 'sitFloor': return { F: [P.floor()] };
+    case 'typing': return { F: [P.chair(), P.desk(), P.laptop()] }; case 'mouse': return { F: [P.chair(), P.desk(), P.laptop(), P.mouse()] };
+    case 'walkBox': return { mid: [P.box()] }; case 'coffee': return { N: [P.cup('N')] }; case 'doc': return { mid: [P.doc()] };
+    case 'phone': return { N: [P.phone('N')] }; case 'wallet': return { mid: [P.wallet()] };
+  } return {};
+}
+function stateFor(ver, name, E, hair, t) { const { N, P } = V[ver]; const st = N.POSE[name](t === undefined ? .4 : t); st.E = E || 'neutral'; st.hair = hair || 'A'; st.props = propsFor(P, name); st.handN = N.HANDS[name][0]; st.handF = N.HANDS[name][1]; return st; }
+function label(c, txt, x, y, sz) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const POSES = [['stand', 'stand'], ['walkPass', 'walk - passing'], ['walkMid', 'walk - mid-step'], ['walkContact', 'walk - contact'], ['sitChair', 'sit chair'], ['sitFloor', 'sit floor'], ['walkBox', 'walk + box'], ['armRaise', 'arm raise'], ['coffee', 'coffee cup'], ['typing', 'typing'], ['mouse', 'mouse click'], ['doc', 'document'], ['phone', 'phone'], ['wallet', 'wallet']];
+const EXPRS = ['neutral', 'happy', 'doubt', 'shock', 'painHold', 'sadStill', 'exhausted', 'tiredPolite', 'hesitate', 'resolute'];
+function bust(c, ver, E, hair, x, y, cw, ch, sc, name) {   // head-centred crop at scale sc
+  c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cw, ch);
+  const st = stateFor(ver, name || 'stand', E, hair), s0 = V[ver].N.rig(st); V[ver].N.draw(c, x + cw / 2 - s0.head[0] * sc, y + ch * (sc > 4 ? .7 : .44) - s0.head[1] * sc, sc, st); c.restore();
+}
+function zoomCell(c, ver, pn, big, pt, x, y, size, hair, lab) {
+  const st = stateFor(ver, pn, 'neutral', hair), s0 = V[ver].N.rig(st), p = pt(s0);
+  c.save(); c.beginPath(); c.rect(x, y, size, size); c.clip(); c.fillStyle = BG; c.fillRect(x, y, size, size);
+  V[ver].N.draw(c, x + size / 2 - p[0] * big, y + size / 2 - p[1] * big, big, st); c.restore(); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, size, size); label(c, lab, x + 6, y + 18, 14);
+}
+const R = {
+  compareFull() { const c = mk(1620, 1920, '#b9c6d3'); ['v4', 'v5', 'v5b'].forEach((k, i) => { const x0 = i * 540; c.save(); c.beginPath(); c.rect(x0, 0, 540, 1920); c.clip(); c.fillStyle = '#9fadbb'; c.fillRect(x0, 1640, 540, 280); V[k].N.draw(c, x0 + 270, 1640, 3.2, stateFor(k, 'stand', 'neutral', 'A')); c.restore(); label(c, k + ' stand, full body (scale 3.2)', x0 + 14, 40, 22); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x0, 0, 540, 1920); }); },
+  compareHalf() { const c = mk(3240, 1920, '#b9c6d3'); ['v4', 'v5', 'v5b'].forEach((k, i) => { const x0 = i * 1080; c.save(); c.beginPath(); c.rect(x0, 0, 1080, 1920); c.clip(); V[k].N.draw(c, x0 + 540, 2250, 5.5, stateFor(k, 'stand', 'neutral', 'A')); c.restore(); label(c, k + ' half body (scale 5.5, real size 1080x1920)', x0 + 14, 40, 22); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x0, 0, 1080, 1920); }); },
+  moves() { const c = mk(2160, 1920, '#b9c6d3'); [['walkContact', 540, 'walk - heel contact'], ['sitChair', 540, 'sit on chair']].forEach(([n, cx, lab], i) => { const x0 = i * 1080; c.save(); c.beginPath(); c.rect(x0, 0, 1080, 1920); c.clip(); c.fillStyle = '#9fadbb'; c.fillRect(x0, 1640, 1080, 280); V.v5b.N.draw(c, x0 + (n === 'sitChair' ? 440 : 540), 1640, 3.2, stateFor('v5b', n, 'neutral', 'A')); c.restore(); label(c, 'v5b ' + lab + ' (scale 3.2, real size)', x0 + 14, 40, 22); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x0, 0, 1080, 1920); }); },
+  joints() { const cs = 300, poses = ['stand', 'coffee'], js = [['shN', 'shoulder N'], ['elN', 'elbow N'], ['wrN', 'wrist N'], ['shF', 'shoulder F'], ['elF', 'elbow F'], ['wrF', 'wrist F']];
+    const c = mk(cs * 6, cs * 2 + 36); label(c, 'NATEE v5b - 3x zoom: shoulder / elbow / wrist, near+far, stand and coffee', 12, 24, 18); poses.forEach((pn, r) => js.forEach(([k, lab], i) => zoomCell(c, 'v5b', pn, 3, s => s[k], i * cs, 36 + r * cs, cs, 'A', pn + ' / ' + lab))); },
+  jointsLow() { const cs = 300, poses = ['stand', 'walkPass', 'sitChair'], js = [['hpN', 'hip'], ['knN', 'knee'], ['anN', 'ankle']];
+    const c = mk(cs * 3, cs * 3 + 36); label(c, 'NATEE v5b - 3x zoom: hip / knee / ankle', 12, 24, 18); poses.forEach((pn, r) => js.forEach(([k, lab], i) => zoomCell(c, 'v5b', pn, 3, s => s[k], i * cs, 36 + r * cs, cs, 'A', pn + ' / ' + lab))); },
+  exprA() { const cs = 400, c = mk(cs * 3, cs, BG); ['tiredPolite', 'painHold', 'resolute'].forEach((e, i) => { bust(c, 'v5b', e, 'A', i * cs, 0, cs, cs, 5.5); c.strokeStyle = '#2a3140'; c.strokeRect(i * cs, 0, cs, cs); label(c, e + ' / hair A (1:1 at half-body scale 5.5)', i * cs + 8, 20, 14); }); },
+  poses() { const cw = 290, ch = 420, cols = 5, c = mk(cw * cols, ch * 3 + 36); label(c, 'NATEE v5b - pose sheet (neutral, hair A)', 12, 24, 18);
+    ['stand', 'walkPass', 'walkMid', 'walkContact', 'sitChair', 'sitFloor', 'walkBox', 'armRaise', 'coffee', 'typing', 'mouse', 'doc', 'phone', 'wallet'].forEach((n, i) => { const x = (i % cols) * cw, y = 36 + Math.floor(i / cols) * ch; c.fillStyle = i % 2 ? '#c2cdd8' : '#cdd7e1'; c.fillRect(x, y, cw, ch); c.fillStyle = GROUND; c.fillRect(x, y + ch - 52, cw, 52);
+      V.v5b.N.draw(c, x + cw * (['typing', 'mouse', 'sitChair'].includes(n) ? .34 : .42), y + ch - 52, 1, stateFor('v5b', n)); label(c, n, x + 8, y + 18); }); }
+};
+window.render = w => { R[w](); return cv.toDataURL('image/png'); };
+</script></body></html>
