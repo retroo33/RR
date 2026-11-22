@@ -27,20 +27,34 @@ def E(fn, start, trim=None):          # place a clip; returns its end time
 def X(name, t, note=""): sfx.append(dict(sfx=name, t=round(t, 2), note=note))   # proposed SFX mark (the build script of the stage embeds it)
 
 # ============ TIMELINE — NO WAY BUT UP EP01 (voice only; no SFX marks yet) ============
-# Line ORDER per scene is read from the VOICE_PACK table (cfg['text_table']) -- not typed by hand.
-# Template defaults used: 0.30 s before first line of a scene, GAP 0.45 s between lines, END 1.5 s silence after last line of a scene.
-# Overrides: S04 -> 3.0 s silence after the last line (room for Phakin to leave, door SFX later); S09 -> 3.0 s after the VO ends (room for fade; fade must not overlap voice).
-LEAD, GAP, END = 0.30, 0.45, 1.5
-END_OVERRIDE = {4: 3.0, 9: 3.0}
+# Scenes START AT CUMULATIVE BUDGET: start[k] = start[k-1] + scene_budgets[k-1] (cfg['scene_budgets']); total = sum(budgets) + end_tail.
+# Line ORDER per scene is read from the VOICE_PACK table (cfg['text_table']). Per-scene placement is configurable (no code edits):
+#   cfg['line_start'] = {"<scene>": [ {"pct": 0.4} | {"sec": 5.0} | null, ... ]}  -> start of line i, as fraction of the scene budget or seconds from scene start.
+#   A line with no entry (or null) continues after the previous line with GAP; the first line of an unlisted scene starts at LEAD.
+#   cfg['min_tail'] = {"<scene>": seconds}  -> required silence between the last clip end and the scene end. Violations are REPORTED and the build STOPS (nothing is auto-fixed).
+LEAD, GAP = 0.30, 0.45
+BUD = cfg['scene_budgets']; LS = cfg.get('line_start', {}); MT = cfg.get('min_tail', {})
 _tbl = open(cfg['text_table'], encoding='utf-8').read()
 ORDER = {}
 for _m in re.finditer(r'^\|\s*(S(\d\d)_\w+\.mp3)\s*\|', _tbl, re.M): ORDER.setdefault(int(_m.group(2)), []).append(_m.group(1))
-S = 0.0; e = 0.0
+S = 0.0; violations = []; plan = []
 for sc in sorted(ORDER):
-    scene_starts.append(S); t = S + LEAD
-    for fn in ORDER[sc]: e = E(fn, t); t = e + GAP
-    S = e + END_OVERRIDE.get(sc, END)
-voice_end = S   # end of the last scene's silence tail (S09 fade room); total = voice_end + end_tail
+    scene_starts.append(S); bud = BUD[sc - 1]; spec = LS.get(str(sc), []); prev_end = None
+    for i, fn in enumerate(ORDER[sc]):
+        sp = spec[i] if i < len(spec) else None
+        if sp and 'pct' in sp: t = S + sp['pct'] * bud
+        elif sp and 'sec' in sp: t = S + sp['sec']
+        elif prev_end is None: t = S + LEAD
+        else: t = prev_end + GAP
+        prev_end = E(fn, t); plan.append((sc, fn, round(t, 2), round(prev_end, 2)))
+    tail = S + bud - prev_end
+    if tail < MT.get(str(sc), 0.0) - 0.01: violations.append(f"S{sc:02d}: tail after last clip = {tail:.2f}s < required {MT.get(str(sc), 0.0)}s (last clip ends {prev_end - S:.2f}s into a {bud}s scene)")
+    S += bud
+voice_end = S
+for sc in sorted(ORDER): print(f"scene {sc} start {scene_starts[sc-1]:.2f} budget {BUD[sc-1]}")
+for r in plan: print("  line", r)
+if violations:
+    print("VIOLATIONS (build stopped, nothing written):"); [print("  ", v) for v in violations]; raise SystemExit(1)
 # ============ END TIMELINE ============
 
 total = voice_end + END_TAIL

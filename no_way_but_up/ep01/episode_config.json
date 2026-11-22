@@ -37,7 +37,7 @@
       "M"
     ]
   },
-  "note": "voice-only stage. Subtitle colours are TEMPORARY placeholders (pending user approval). Captions text = VOICE_PACK text with [tag] and trailing '*' marker removed. No SFX/music, no end card (end_tail=0 until end-card text is supplied). S04 budget set to 21.6 s by user decision (total budget 182.6 s); scene_budgets is informational, the mix is still sequential.",
+  "note": "voice-only stage. Subtitle colours are TEMPORARY placeholders (pending user approval). Captions text = VOICE_PACK text with [tag] and trailing '*' marker removed. No SFX/music, no end card (end_tail=0 until end-card text is supplied). S04 budget set to 21.6 s by user decision (total budget 182.6 s); scene_budgets is informational, scene starts follow cumulative budgets.",
   "scene_budgets": [
     22,
     18,
@@ -48,5 +48,36 @@
     22,
     22,
     18
-  ]
+  ],
+  "line_start": {
+    "5": [
+      {
+        "pct": 0.575
+      }
+    ],
+    "6": [
+      {
+        "pct": 0.65
+      }
+    ],
+    "8": [
+      {
+        "pct": 0.4
+      },
+      {
+        "pct": 0.65
+      }
+    ],
+    "9": [
+      {
+        "pct": 0.5
+      }
+    ]
+  },
+  "min_tail": {
+    "4": 3.0,
+    "6": 2.0,
+    "8": 2.0,
+    "9": 2.0
+  }
 }
