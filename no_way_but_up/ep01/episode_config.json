@@ -9,7 +9,44 @@
   "end_tail": 0.0,
   "tape_files": [],
   "reaction_files": [],
-  "scene_names": ["THE GOOD OLD DAYS","A NEW LEVEL","THE MEETING","THE BETRAYAL","WALKING AWAY","NOTHING LEFT","A STRANGER'S KINDNESS","ONE MORE CHANCE","NO WAY BUT UP"],
-  "speakers": { "natee": ["นที","#6EC1FF","N"], "phakin": ["ภาคิน","#FF8A7A","P"], "meena": ["มีนา","#FFD27A","M"] },
-  "note": "voice-only stage. Subtitle colours are TEMPORARY placeholders (pending user approval). Captions text = VOICE_PACK text with [tag] and trailing '*' marker removed. No SFX/music, no end card (end_tail=0 until end-card text is supplied)."
+  "scene_names": [
+    "THE GOOD OLD DAYS",
+    "A NEW LEVEL",
+    "THE MEETING",
+    "THE BETRAYAL",
+    "WALKING AWAY",
+    "NOTHING LEFT",
+    "A STRANGER'S KINDNESS",
+    "ONE MORE CHANCE",
+    "NO WAY BUT UP"
+  ],
+  "speakers": {
+    "natee": [
+      "นที",
+      "#6EC1FF",
+      "N"
+    ],
+    "phakin": [
+      "ภาคิน",
+      "#FF8A7A",
+      "P"
+    ],
+    "meena": [
+      "มีนา",
+      "#FFD27A",
+      "M"
+    ]
+  },
+  "note": "voice-only stage. Subtitle colours are TEMPORARY placeholders (pending user approval). Captions text = VOICE_PACK text with [tag] and trailing '*' marker removed. No SFX/music, no end card (end_tail=0 until end-card text is supplied). S04 budget set to 21.6 s by user decision (total budget 182.6 s); scene_budgets is informational, the mix is still sequential.",
+  "scene_budgets": [
+    22,
+    18,
+    16,
+    21.6,
+    19,
+    24,
+    22,
+    22,
+    18
+  ]
 }
