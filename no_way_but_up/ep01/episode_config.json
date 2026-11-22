@@ -1,0 +1,83 @@
+{
+  "slug": "nwbu_ep01",
+  "title": "NO WAY BUT UP EP01 — THE FALL",
+  "version": 1,
+  "voice_dir": "ep01/audio",
+  "audio_report": "ep01/build/audio_report.json",
+  "text_table": "ep01/docs/NO_WAY_BUT_UP_EP01_VOICE_SFX.txt",
+  "out_dir": "ep01/build",
+  "end_tail": 0.0,
+  "tape_files": [],
+  "reaction_files": [],
+  "scene_names": [
+    "THE GOOD OLD DAYS",
+    "A NEW LEVEL",
+    "THE MEETING",
+    "THE BETRAYAL",
+    "WALKING AWAY",
+    "NOTHING LEFT",
+    "A STRANGER'S KINDNESS",
+    "ONE MORE CHANCE",
+    "NO WAY BUT UP"
+  ],
+  "speakers": {
+    "natee": [
+      "นที",
+      "#6EC1FF",
+      "N"
+    ],
+    "phakin": [
+      "ภาคิน",
+      "#FF8A7A",
+      "P"
+    ],
+    "meena": [
+      "มีนา",
+      "#FFD27A",
+      "M"
+    ]
+  },
+  "note": "voice-only stage. Subtitle colours are TEMPORARY placeholders (pending user approval). Captions text = VOICE_PACK text with [tag] and trailing '*' marker removed. No SFX/music, no end card (end_tail=0 until end-card text is supplied). S04 budget set to 21.6 s by user decision (total budget 182.6 s); scene_budgets is informational, scene starts follow cumulative budgets.",
+  "scene_budgets": [
+    22,
+    18,
+    16,
+    21.6,
+    19,
+    24,
+    22,
+    22,
+    20.6
+  ],
+  "line_start": {
+    "5": [
+      {
+        "pct": 0.575
+      }
+    ],
+    "6": [
+      {
+        "pct": 0.65
+      }
+    ],
+    "8": [
+      {
+        "pct": 0.4
+      },
+      {
+        "pct": 0.65
+      }
+    ],
+    "9": [
+      {
+        "sec": 9.0
+      }
+    ]
+  },
+  "min_tail": {
+    "4": 3.0,
+    "6": 2.0,
+    "8": 2.0,
+    "9": 2.0
+  }
+}
