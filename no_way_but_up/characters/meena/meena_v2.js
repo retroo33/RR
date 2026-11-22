@@ -571,9 +571,6 @@
     standBreathEx:  t => Object.assign({ t: -.683, dir: .55, breath: 2.2 }, ST),
     standBreathMid: t => Object.assign({ t: 0, dir: .55, breath: 2.2 }, ST),
     standBreathIn:  t => Object.assign({ t: .683, dir: .55, breath: 2.2 }, ST),
-    // OPTION (not default, not used unless approved): breathing +60%
-    standBreath60:  t => Object.assign({ t, dir: .55, breath: 3.52 }, ST),
-    standBreath60Ex: t => Object.assign({ t: -.683, dir: .55, breath: 3.52 }, ST), standBreath60In: t => Object.assign({ t: .683, dir: .55, breath: 3.52 }, ST),
     // walk: {walk:1, ph: k/8, ...} with the Natee v6 values (armSwing 15, armLift 7 are the rig defaults; stride 27 for the smaller body; lift 16)
     walk8:       k => ({ t: .4, walk: 1, ph: k / 8, lean: .02, dir: .6, fw: 1, stride: 27, armSwing: 15, armLift: 7 }),
     walk8Left:   k => ({ t: .4, walk: 1, ph: k / 8, lean: .02, dir: -.6, fw: -1, stride: 27, armSwing: 15, armLift: 7 }),
@@ -590,8 +587,10 @@
   };
   const TABLE_WALLET = [80, -174];   // where the wallet lies on the test table (rig units, x multiplied by facing)
   const HANDS = { standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], walkIn: ['pinch', 'relax'], walkBack: ['relax', 'relax'], placeWallet: ['relax', 'pinch'], lookDown: ['relax', 'relax'],
-    standBreathEx: ['relax', 'relax'], standBreathMid: ['relax', 'relax'], standBreathIn: ['relax', 'relax'], standBreath60: ['relax', 'relax'], standBreath60Ex: ['relax', 'relax'], standBreath60In: ['relax', 'relax'],
+    standBreathEx: ['relax', 'relax'], standBreathMid: ['relax', 'relax'], standBreathIn: ['relax', 'relax'], 
     walk8: ['relax', 'relax'], walk8Left: ['relax', 'relax'], holdWallet: ['pinch', 'relax'], placeStart: ['relax', 'pinch'], placeMid: ['relax', 'pinch'], placeDone: ['relax', 'flat'], turnAway: ['relax', 'relax'], handsEmpty: ['open', 'open'] };
 
+  // NOTE: the +60% breathing option is NOT in this file; it lives in meena_v2_breath60_option.js (opt-in, load after this file).
   root.MEENA2 = { TABLE_WALLET,  SZ, SHK, OLK, FW, hairMask, MOUTH, draw, rig, ik2, COL, HC, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, apronGeom, footCycle, VERSION: 'meena-v2' };
+  root.MEENA = root.MEENA2;   // default module name = v2 (same object)
 })(typeof window !== 'undefined' ? window : globalThis);

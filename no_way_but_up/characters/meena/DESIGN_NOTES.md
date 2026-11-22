@@ -1,3 +1,20 @@
+# Meena (มีนา) — summary (read this first)
+
+Status: **v1 design LOCKED; v2 S07 mini set reviewed and approved by the user. Prepared for merge of PR #31 (not merged by Claude).**
+Role: kind coffee-shop staff, appears only in S07 (returns Natee's wallet, slight smile, polite speech, walks back to work). Voice "beam". Scene tone Soft Warm.
+
+- **Default module = `meena_v2.js`** → global `MEENA` (same object as `MEENA2`). `meena_v1.js` (`MEENA1`) is kept untouched for history. Design changes are not allowed; report problems first.
+- Breathing: default `standBreath` / `standBreathEx|Mid|In` (breath 2.2). The **+60% option is a separate opt-in file** `meena_v2_breath60_option.js` (adds `standBreath60`, `...Ex`, `...In`); it is not loaded by default.
+- Size vs Natee v6b: height **x0.931** (336 vs 361 units), shoulder joints **x0.901**, torso width at the shoulders x0.909.
+- Subtitle colour: **#E8B53A** (mustard yellow; Natee #9FD3F5, Pakin #C8643C).
+- The wallet is placed with the **FAR arm** (a near-arm reach crosses the whole torso in 3/4 view); she carries it in the near hand while walking in, so the animation needs a hand swap (or the far hand from the start).
+- Poses: standStill, standBreath (+Ex/Mid/In), walk8 / walk8Left (Natee v6 values armSwing 15, armLift 7, stride 27, lift 16), holdWallet, placeStart/Mid/Done, turnAway, handsEmpty. Expressions: neutral, softSmile, gentleConcern, smallSmile, partingSmile; mouths mm/ah/ee/oh/ou; blink 0/.4/.75/1/.5.
+- Known limits: see "Problems found" in the v2 section below (far-shoulder double outline arc, ~2-3 px notch at the far hip in place mid, blink .75-1 smudge by the nose, `ee` teeth strip, faint smallSmile, `turnAway` = 3/4 limit) plus the v1 limits (3/4 view only, hair does not move).
+- Final numbers (v2, full 1080x1920 frame, 3 runs): Meena alone 13.4-21.3 ms; Meena + Natee 25.9-28.1 ms (place + Natee), 26.4-27.5 ms (walk + Natee walk). Pixel diff v1 vs v2 = 0 in 34/34 cases.
+- Joints zoom 3x (C1 near, C2 far) were looked at frame by frame; see the v2 section for what was and was not clean.
+
+---
+
 # MEENA (มีนา) — design draft v1 (NO WAY BUT UP)
 
 Status: **DRAFT v1, waiting for the user's review. Not locked, not merged into any scene. No full set made.**
@@ -73,14 +90,14 @@ All under 33 ms. The two-character case is close to the budget (Pakin + Natee wa
 
 # v2 — S07 mini set (design = v1, LOCKED; no design change)
 
-Files (new; v1 untouched): `meena_v2.js` (global `MEENA2`), `props_v2.js` (test table + wallet), `meena_v2_test.html`, `render_meena_v2.js`, `png_v2/`.
+Files (new; v1 untouched): `meena_v2.js` (global `MEENA2`, also exported as the default `MEENA`), `meena_v2_breath60_option.js` (opt-in +60% breathing), `props_v2.js` (test table + wallet), `meena_v2_test.html`, `render_meena_v2.js`, `png_v2/`.
 Render everything: `node render_meena_v2.js png_v2` (also pixel diff vs v1, 3 s mp4 via ffmpeg, bench).
 `meena_v2.js` is `meena_v1.js` plus data only: new poses/hands, one new expression (`partingSmile`), `TABLE_WALLET`. Geometry, colours, outlines, hair, apron, face are the v1 code.
 
 ## Contents
 - Poses: `standStill`, `standBreath` + `standBreathEx/Mid/In` (exhale / mid / inhale), `walk8(k)` / `walk8Left(k)` (8-frame cycle, Natee v6 values armSwing 15, armLift 7, stride 27, lift 16), `holdWallet` (near hand at waist), `placeStart` / `placeMid` / `placeDone` (far arm reaches forward-down; the wallet is carried, then lies on the table), `turnAway` (3/4 facing left, ready to leave), `handsEmpty`. Old v1 poses kept.
 - Expressions: neutral, softSmile, gentleConcern, smallSmile (all four v1 values untouched) + `partingSmile` (my reading of "smile before leaving": a little wider, lower lids raised, eyes toward the customer). Speech mouths mm/ah/ee/oh/ou, blink 0 / .4 / .75 / 1 / .5.
-- Breathing option +60% (NOT default): `standBreath60` (+ `standBreath60Ex/In`), breath 3.52 vs 2.2. Shoulder joint travel 4.58 -> 7.33 units (x1.60; 14.7 -> 23.5 px at scale 3.2). Sheet `meena_v2_F_breathing_option_60pct.png`.
+- Breathing option +60% (NOT default, separate file `meena_v2_breath60_option.js`, opt-in): `standBreath60` (+ `standBreath60Ex/In`), breath 3.52 vs 2.2. Shoulder joint travel 4.58 -> 7.33 units (x1.60; 14.7 -> 23.5 px at scale 3.2). Sheet `meena_v2_F_breathing_option_60pct.png`.
 
 ## Checks done on the rendered frames
 - Pixel diff v1 vs v2 (stand still, stand left, standBreath, lookDown, 4 expressions, mouth ah, blink, 8 walk frames; at scale 3.2 and 5.5 = 34 cases): **0 changed pixels in all 34**.
@@ -89,7 +106,7 @@ Render everything: `node render_meena_v2.js png_v2` (also pixel diff vs v1, 3 s 
 - Hair tuck: ear outline and tucked lock stay intact at head tilt -.12 / 0 / +.12 / +.2, facing right and left. Neck: soft gradient + under-chin ellipse, no hard band, at all tilts and lookDown.
 
 ## Timing (full 1080x1920 frame, 3 runs x 120 frames)
-stand 14.7-16.8, walk 15.4-17.5, walk left 15.8-20.5, holdWallet 15.5-17.1, place + table 16.4-18.8, half body 19.9-23.1, place + Natee 25.7-28.5, walk + Natee walk 25.0-28.5 ms. All under 33 ms.
+stand 14.0-14.6, walk 13.4-15.0, walk left 13.6-14.4, holdWallet 14.1-15.8, place + table 14.0-16.5, half body 20.7-21.3, place + Natee 25.9-28.1, walk + Natee walk 26.4-27.5 ms (re-run after the final edit). All under 33 ms.
 
 ## Problems found (reported, NOT fixed — v1 is locked)
 1. Far side shoulder/upper arm (C2): the far sleeve overlaps the torso edge with two stacked outline arcs and a small dark wedge at the top. Same limit as Natee ("far-side patch is only done for the near side"). Reads as a normal overlap at real size.
