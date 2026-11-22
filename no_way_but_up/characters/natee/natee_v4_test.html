@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v4 test</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="natee_v2.js"></script><script src="props_v2.js"></script><script src="natee_v4.js"></script><script src="props_v4.js"></script>
+<script>
+const cv = document.getElementById('cv'), BG = '#c9d4de', GROUND = '#a9b7c4';
+const V = { v2: { N: NATEE, P: NATEE_PROPS }, v4: { N: NATEE4, P: NATEE_PROPS4 } };
+function propsFor(P, name) {
+  switch (name) {
+    case 'sitChair': return { F: [P.chair()] }; case 'sitFloor': return { F: [P.floor()] };
+    case 'typing': return { F: [P.chair(), P.desk(), P.laptop()] }; case 'mouse': return { F: [P.chair(), P.desk(), P.laptop(), P.mouse()] };
+    case 'walkBox': return { mid: [P.box()] }; case 'coffee': return { N: [P.cup('N')] }; case 'doc': return { mid: [P.doc()] };
+    case 'phone': return { N: [P.phone('N')] }; case 'wallet': return { mid: [P.wallet()] };
+  } return {};
+}
+function stateFor(ver, name, E, hair, t) { const { N, P } = V[ver]; const st = N.POSE[name](t === undefined ? .4 : t); st.E = E || 'neutral'; st.hair = hair || 'A'; st.props = propsFor(P, name); st.handN = N.HANDS[name][0]; st.handF = N.HANDS[name][1]; return st; }
+function label(c, txt, x, y, sz) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const POSES = [['stand', 'stand'], ['walkPass', 'walk - passing'], ['walkMid', 'walk - mid-step'], ['walkContact', 'walk - contact'], ['sitChair', 'sit chair'], ['sitFloor', 'sit floor'], ['walkBox', 'walk + box'], ['armRaise', 'arm raise'], ['coffee', 'coffee cup'], ['typing', 'typing'], ['mouse', 'mouse click'], ['doc', 'document'], ['phone', 'phone'], ['wallet', 'wallet']];
+const EXPRS = ['neutral', 'happy', 'doubt', 'shock', 'painHold', 'sadStill', 'exhausted', 'tiredPolite', 'hesitate', 'resolute'];
+function bust(c, ver, E, hair, x, y, cw, ch, sc, name) {   // head-centred crop at scale sc
+  c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cw, ch);
+  const st = stateFor(ver, name || 'stand', E, hair), s0 = V[ver].N.rig(st); V[ver].N.draw(c, x + cw / 2 - s0.head[0] * sc, y + ch * (sc > 4 ? .62 : .44) - s0.head[1] * sc, sc, st); c.restore();
+}
+function zoomCell(c, ver, pn, big, pt, x, y, size, hair, lab) {
+  const st = stateFor(ver, pn, 'neutral', hair), s0 = V[ver].N.rig(st), p = pt(s0);
+  c.save(); c.beginPath(); c.rect(x, y, size, size); c.clip(); c.fillStyle = BG; c.fillRect(x, y, size, size);
+  V[ver].N.draw(c, x + size / 2 - p[0] * big, y + size / 2 - p[1] * big, big, st); c.restore(); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, size, size); label(c, lab, x + 6, y + 18, 14);
+}
+const R = {
+  poses() { const cw = 290, ch = 420, cols = 5, c = mk(cw * cols, ch * 3 + 36); label(c, 'NATEE v4 - pose sheet (neutral, hair A)', 12, 24, 18);
+    POSES.forEach(([n, lab], i) => { const x = (i % cols) * cw, y = 36 + Math.floor(i / cols) * ch; c.fillStyle = i % 2 ? '#c2cdd8' : '#cdd7e1'; c.fillRect(x, y, cw, ch); c.fillStyle = GROUND; c.fillRect(x, y + ch - 52, cw, 52);
+      V.v4.N.draw(c, x + cw * (['typing', 'mouse', 'sitChair'].includes(n) ? .34 : .42), y + ch - 52, 1, stateFor('v4', n)); label(c, lab, x + 8, y + 18); }); },
+  expr() { const cw = 330, ch = 360, c = mk(cw * 5, ch * 2 + 36); label(c, 'NATEE v4 - expressions (hair A, 2.6x)', 12, 24, 18); EXPRS.forEach((n, i) => { const x = (i % 5) * cw, y = 36 + Math.floor(i / 5) * ch; bust(c, 'v4', n, 'A', x, y, cw, ch, 2.6); label(c, n, x + 8, y + 20); }); },
+  joints() { const cs = 300, poses = ['stand', 'coffee'], js = [['shN', 'shoulder N'], ['elN', 'elbow N'], ['wrN', 'wrist N'], ['shF', 'shoulder F'], ['elF', 'elbow F'], ['wrF', 'wrist F']];
+    const c = mk(cs * 6, cs * 2 + 36); label(c, 'NATEE v4 - 3x zoom: shoulder / elbow / wrist, near+far, stand and coffee', 12, 24, 18); poses.forEach((pn, r) => js.forEach(([k, lab], i) => zoomCell(c, 'v4', pn, 3, s => s[k], i * cs, 36 + r * cs, cs, 'A', pn + ' / ' + lab))); },
+  jointsLow() { const cs = 300, poses = ['stand', 'walkPass', 'sitChair'], js = [['hpN', 'hip'], ['knN', 'knee'], ['anN', 'ankle']];
+    const c = mk(cs * 3, cs * 3 + 36); label(c, 'NATEE v4 - 3x zoom: hip / knee / ankle', 12, 24, 18); poses.forEach((pn, r) => js.forEach(([k, lab], i) => zoomCell(c, 'v4', pn, 3, s => s[k], i * cs, 36 + r * cs, cs, 'A', pn + ' / ' + lab))); },
+  compare() { const W = 2160, c = mk(W, 1920); c.fillStyle = '#b9c6d3'; c.fillRect(0, 0, W, 1920);
+    // left half: full body stand real size; right: half body. rows: v2 | v4 each 540 wide -> 4 columns
+    [['v2', 0], ['v4', 1]].forEach(([k, i]) => { const x0 = i * 540, st = stateFor(k, 'stand', 'neutral', 'A'); c.save(); c.beginPath(); c.rect(x0, 0, 540, 1920); c.clip(); c.fillStyle = '#9fadbb'; c.fillRect(x0, 1640, 540, 280); V[k].N.draw(c, x0 + 270, 1640, 3.2, st); c.restore(); label(c, k + ' - stand, full body (scale 3.2)', x0 + 14, 40, 22); });
+    [['v2', 2], ['v4', 3]].forEach(([k, i]) => { const x0 = i * 540, st = stateFor(k, 'stand', 'neutral', 'A'); c.save(); c.beginPath(); c.rect(x0, 0, 540, 1920); c.clip(); V[k].N.draw(c, x0 + 270, 2250, 5.5, st); c.restore(); label(c, k + ' - half body (scale 5.5)', x0 + 14, 40, 22); });
+    c.strokeStyle = '#2a3140'; c.lineWidth = 2; for (const x of [540, 1080, 1620]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 1920); c.stroke(); } },
+  hairs() { const cw = 540, ch = 1100, c = mk(cw * 3, ch + 60); c.fillStyle = BG; c.fillRect(0, 0, cw * 3, ch + 60); label(c, 'NATEE v4 - hair options on the same head (half body, neutral, scale 5.5)', 12, 28, 20);
+    ['A', 'B', 'C'].forEach((h, i) => { const x = i * cw, st = stateFor('v4', 'stand', 'neutral', h), s0 = V.v4.N.rig(st); c.save(); c.beginPath(); c.rect(x, 60, cw, ch); c.clip(); V.v4.N.draw(c, x + cw / 2 - s0.head[0] * 5.5, 60 + 430 - s0.head[1] * 5.5, 5.5, st); c.restore(); label(c, 'Hair ' + h, x + 14, 90, 24); c.strokeStyle = '#2a3140'; c.strokeRect(x, 60, cw, ch); }); },
+  hairsExprs() { const cs = 360, rows = ['tiredPolite', 'painHold', 'resolute'], c = mk(cs * 3, cs * 3 + 30); c.fillStyle = BG; c.fillRect(0, 0, cs * 3, cs * 3 + 30);
+    rows.forEach((e, r) => ['A', 'B', 'C'].forEach((h, i) => { const x = i * cs, y = r * cs; bust(c, 'v4', e, h, x, y, cs, cs, 5.5); c.strokeStyle = '#2a3140'; c.strokeRect(x, y, cs, cs); label(c, e + ' / hair ' + h, x + 8, y + 20, 15); }));
+    label(c, 'real pixels (1:1) at half-body scale 5.5 in a 1080x1920 frame', 8, cs * 3 + 20, 15); },
+  hairExprAll() { const cs = 300, c = mk(cs * 5, cs * 6); ['A', 'B', 'C'].forEach((h, hi) => EXPRS.forEach((e, i) => { const x = (i % 5) * cs, y = (hi * 2 + Math.floor(i / 5)) * cs; bust(c, 'v4', e, h, x, y, cs, cs, 4.6); c.strokeStyle = '#2a3140'; c.strokeRect(x, y, cs, cs); label(c, h + ' / ' + e, x + 6, y + 18, 14); })); },
+  full() { const c = mk(1080, 1920); c.fillStyle = '#9fadbb'; c.fillRect(0, 1640, 1080, 280); V.v4.N.draw(c, 540, 1640, 3.2, stateFor('v4', 'stand', 'tiredPolite', 'A')); label(c, 'v4 full body, scale 3.2, tiredPolite, hair A', 70, 130, 22); },
+  half() { const c = mk(1080, 1920); V.v4.N.draw(c, 540, 2250, 5.5, stateFor('v4', 'stand', 'tiredPolite', 'A')); label(c, 'v4 half body, scale 5.5, tiredPolite, hair A', 70, 130, 22); }
+};
+window.render = w => { R[w](); return cv.toDataURL('image/png'); };
+</script></body></html>
