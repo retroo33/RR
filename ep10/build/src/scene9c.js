@@ -190,7 +190,7 @@ const SHOTS90 = [
 const END10 = { dim: [X90.fadeA, X90.fadeB], text: 244.70, card: 248.60, end: 252.14,
   en: ['IT WAS NEVER RUNNING FROM THEM.', 'SOMETHING BELOW THE GATE HAS STARTED MOVING.', 'STRANDED — TO BE CONTINUED.'],
   th: ['มันไม่ได้หนีพวกเขา... มันหนีบางอย่างที่อยู่ลึกกว่านั้น', 'คุณคิดว่าอะไรอยู่ใต้ประตูล่าง? พิมพ์ทฤษฎีไว้ในคอมเมนต์'],
-  cardLines: ['เรื่องสมมติ', 'สร้างด้วย AI', 'จบ SS1'] };
+  cardLines: ['เรื่องสมมติ', 'สร้างด้วย AI', 'SEASON 1 · จบบริบูรณ์'] };
 function drawEndCard10(t) {
   if (t < END10.dim[0]) { window.END10_STATE = null; return; }
   ctx.save(); ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.globalCompositeOperation = 'source-over';

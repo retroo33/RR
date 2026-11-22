@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ep10/build/stranded_ep10_stage9c.html = stage 9b with ONE change: the 2nd end card's 3rd line 'ติดตามเพื่อดู EP.11' -> 'จบ SS1'.
+"""Build ep10/build/stranded_ep10_stage9c.html = stage 9b with ONE change: the 2nd end card's 3rd line 'ติดตามเพื่อดู EP.11' -> 'SEASON 1 · จบบริบูรณ์'.
 
 stranded_ep10_stage9b.html (and src/scene9b.js) are read only, never overwritten. The 9b page is read as text; the whole scene9b.js block is replaced by src/scene9c.js (identical but line 193). Every patch must match exactly once. Run from the repo root:
     python3 ep10/build/build_stage9c.py
