@@ -1,0 +1,55 @@
+# PAKIN (ภาคิน) — design draft v1 (NO WAY BUT UP)
+
+Status: **DRAFT v1, waiting for the user's review. Not locked, not merged into any scene.**
+Role: Natee's close friend who betrays him. Voice: "pape". Subtitle colour: `PAKIN1.SUB_COLOR = #C8643C` (brick orange, final on approval).
+
+## Files
+- `pakin_v1.js` — module, global `PAKIN1`. Same interface as Natee v6b: `PAKIN1.draw(ctx, x, y, sc, state)`, `PAKIN1.rig(state)`, `POSE`, `HANDS`, `EXPR`, `MOUTH`.
+  Built from a copy of the locked `natee/natee_v6b.js` (Natee files are untouched; only read for the comparison sheet).
+- `props_v1.js` — test props: `glass('N')` (clear tumbler with water), `chair()`.
+- `pakin_v1_test.html` + `render_pakin_v1.js` — review sheets: `node render_pakin_v1.js png_v1` (also prints the outline table and the hair tone split).
+- `bench_pakin_v1.js` — full-frame timing: `node bench_pakin_v1.js`.
+- `png_v1/` — review PNGs (A compare with Natee, B faces, C1-C3 sit/walk/glass, D neck+waist, E sit shins check, F1/F2 joints 3x).
+
+## Design (v1)
+- Size: uniform `SZ = 1.09` on the whole body. Measured standing height 395 vs Natee 361 units (x1.094, hair included).
+  Shoulders broader (joint offset 47 / 35.5 vs Natee 42 / 31.5), chest wider, neck thicker (10.6 vs 9.3). Silhouette width x1.18 at the same scale.
+- Face: square jaw (straight cheeks to a jaw corner, broad flat chin), thicker and flatter brows, slightly narrower eyes. Same eye/mouth system as Natee (mouth = one line, no teeth except the speech shapes already in v6b).
+- Hair: chestnut, set and swept back, lifted front, high clean hairline (forehead open). Three tones lit from the upper left with soft lens-shaped locks:
+  measured share of hair pixels dark / mid / highlight = **50.7 / 34.1 / 15.2 %** (facing right), **52.7 / 31.4 / 15.9 %** (facing left).
+- Outfit: light-grey crew-neck tee under an open brick-orange casual jacket; jacket sleeves to just above the wrist with a plain cuff band;
+  one thin hip welt line on the jacket, no chest pocket, no buttons, **no collar, no belt**. Jacket hem is loose and straight and forms ONE clean edge over the trousers.
+  Dark-grey trousers, dark-grey casual shoes. No logos, no brands.
+
+## Lessons from Natee applied from the start
+- Hair 3 tones, upper-left key light, soft edges (wide faint lens under each lock core; grooves at 55% alpha).
+- No belt, no complex collar; crew neck is one clean curve. Jacket hem over trousers: the leg clip from v6b keeps the thigh top under the hem.
+- Under-chin / neck shade = radial soft ellipse + horizontal gradient on the neck; no hard rectangular strip.
+- Sit pose: far hand rests behind the near thigh (same target as Natee v6b). Checked in `pakin_v1_E_sit_shins_hands_check.png`: no fingertips between the shins.
+- Outline weights: `O = 2.6 / SZ`, so after the 1.09 body scale every outline has the SAME pixel weight as Natee at the same camera scale.
+
+## Face outline thickness vs Natee (visible px, measured on the rendered frame; theory = 2.535 units x scale)
+| camera scale | theory | Natee jaw edge | Pakin jaw edge | Natee chin | Pakin chin |
+|---|---|---|---|---|---|
+| 3.2 (full body) | 8.1 | 8 | 7 | 7 | 8 |
+| 4.0 | 10.1 | 11 | 10 | 10 | 10 |
+| 5.5 (half body) | 13.9 | 15 | 13 | 13 | 13 |
+Differences of 1-2 px come from anti-aliasing and the jaw angle at the sampled row, not from different line weights.
+
+## Timing (full 1080x1920 frame incl. background fill + getImageData, headless software raster, 3 runs)
+| case | ms/frame |
+|---|---|
+| Pakin stand @3.2 | 13.2 / 13.5 / 13.1 |
+| Pakin walk @3.2 | 13.6 / 13.8 / 13.8 |
+| Pakin half body @5.5 | 18.2 / 18.7 / 20.4 |
+| Pakin sit @3.2 | 11.8 / 10.9 / 10.0 |
+| Pakin hold glass @3.2 | 11.7 / 13.6 / 11.0 |
+| Pakin + Natee walking together @3.2 | 23.0 / 22.9 / 23.6 |
+All under the 33 ms budget.
+
+## Known limits (v1)
+- Same 3/4 view limits as Natee v6b (no full profile / back view).
+- `lookDown` brings the mouth close to the jaw line because the square chin is flatter (29.6 vs Natee 31.5): check by eye.
+- Hold-glass: cartoon grip (fist over the glass), the glass is drawn behind the hand; the forearm is fairly horizontal.
+- Full expression set (shock, betrayed, heldAnger, ...) and speech mouths are inherited from Natee v6b values and were NOT reviewed for Pakin yet (only the 4 requested).
+- No full set made, per instruction.
