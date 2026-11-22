@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MEENA v1</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="../natee/natee_v6b.js"></script><script src="../pakin/pakin_v1c.js"></script><script src="meena_v1.js"></script><script src="props_v1.js"></script>
+<script>
+/* MEENA v1 review sheets. Natee v6b and Pakin v1c are loaded READ-ONLY for the comparison sheet and the outline table. */
+const K = MEENA1, NT = NATEE6B, PK = PAKIN1C, PP = MEENA_PROPS1, cv = document.getElementById('cv');
+const BG = '#eadcc8', GROUND = '#d6c1a4', INK = '#3a2a22';   // Soft Warm review background (not scene art)
+function propsFor(name) { switch (name) { case 'placeWallet': return { F: [PP.table(92), PP.wallet(true, 'F')] }; case 'walkIn': return { top: [PP.wallet(false)] }; } return {}; }
+function stateFor(M, name, E, extra) { const st = Object.assign(M.POSE[name](.4), extra || {}); st.E = E || 'neutral'; st.hair = 'A'; st.props = M === K ? propsFor(name) : {}; const h = (M.HANDS[name]) || ['relax', 'relax']; st.handN = h[0]; st.handF = h[1]; return st; }
+const walkSt = (M, k, fw) => ({ t: .4, walk: 1, ph: k / 8, lean: .02, dir: .6 * (fw || 1), fw: fw || 1, armSwing: 15, armLift: 7, stride: M === K ? 27 : 30, E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax' });
+function label(c, txt, x, y, sz, col) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = col || INK; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const noProps = st => Object.assign(st, { props: {} });
+const SZOF = M => M.SZ || 1;
+function bboxFull(M, st, sc) { const o = document.createElement('canvas'); o.width = 1600; o.height = 2600; const c = o.getContext('2d', { willReadFrequently: true }); M.draw(c, 800, 2400, sc, st);
+  const d = c.getImageData(0, 0, o.width, o.height).data; let t = 1e9, b = -1, l = 1e9, r = -1; for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) if (d[(y * o.width + x) * 4 + 3] > 40) { if (y < t) t = y; if (y > b) b = y; if (x < l) l = x; if (x > r) r = x; }
+  return { top: t - 2400, h: b - t + 1, w: r - l + 1, d, W: o.width }; }
+function rowWidth(M, st, sc, yRig) {   // silhouette width of ONE row (rig y), measured on the rendered pixels
+  const o = document.createElement('canvas'); o.width = 1600; o.height = 2600; const c = o.getContext('2d', { willReadFrequently: true }), s = M.draw(c, 800, 2400, sc, st), y = Math.round(2400 + yRig * sc * SZOF(M));
+  const d = c.getImageData(0, y, o.width, 1).data; let l = -1, r = -1; for (let x = 0; x < o.width; x++) if (d[x * 4 + 3] > 40) { if (l < 0) l = x; r = x; } return r - l + 1; }
+/* ---- A: Meena v1 | Natee v6b | Pakin v1c, half body, SAME camera scale, 1080x1920 ---- */
+function ratios() {
+  const out = {}; for (const [n, M] of [['Meena v1', K], ['Natee v6b', NT], ['Pakin v1c', PK]]) {
+    const st = () => noProps(stateFor(M, 'standStill', 'neutral')), s0 = M.rig(st()), bb = bboxFull(M, st(), 1), shY = (s0.shN[1] + s0.shF[1]) / 2;
+    const torso = rowWidth(M, Object.assign(st(), { dbgSkip: ['armN', 'armF', 'hairBack', 'hair'] }), 4, shY + 6) / 4;
+    out[n] = { height: bb.h, silhouetteW: bb.w, shoulderJointDist: +(Math.hypot(s0.shN[0] - s0.shF[0], s0.shN[1] - s0.shF[1]) * SZOF(M)).toFixed(1), torsoW_atShoulder: +torso.toFixed(1) }; }
+  const N = out['Natee v6b']; for (const k in out) { const o = out[k]; o.hRatio = +(o.height / N.height).toFixed(3); o.shoulderRatio = +(o.shoulderJointDist / N.shoulderJointDist).toFixed(3); o.torsoWRatio = +(o.torsoW_atShoulder / N.torsoW_atShoulder).toFixed(3); o.silhouetteWRatio = +(o.silhouetteW / N.silhouetteW).toFixed(3); }
+  return out; }
+function cmpHalf() {
+  const c = mk(1080, 1920), sc = 3.7, gy = 2080, R = ratios();
+  const L = [[K, 'Meena v1', 180, '#a07418'], [NT, 'Natee v6b', 540, '#2b5d8a'], [PK, 'Pakin v1c', 900, '#a4482a']];
+  c.fillStyle = GROUND; c.fillRect(0, gy, 1080, 1920 - gy);
+  for (const [M, n, x, col] of L) { const st = noProps(stateFor(M, 'standStill', 'neutral')), b = bboxFull(M, noProps(stateFor(M, 'standStill', 'neutral')), sc);
+    c.save(); c.beginPath(); c.rect(x - 180, 0, 360, 1920); c.clip(); M.draw(c, x, gy, sc, st); c.restore(); c.strokeStyle = '#8c7a66'; c.lineWidth = 2; c.strokeRect(x - 180, 0, 360, 1920);
+    c.setLineDash([10, 8]); c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy + b.top); c.lineTo(1080, gy + b.top); c.stroke(); c.setLineDash([]); label(c, n, x - 60, gy + b.top - 12, 24, col);
+    const r = R[n]; label(c, 'height x' + r.hRatio.toFixed(3), x - 165, 1790, 20, col); label(c, 'shoulders x' + r.shoulderRatio.toFixed(3), x - 165, 1818, 20, col); label(c, 'torso width x' + r.torsoWRatio.toFixed(3), x - 165, 1846, 20, col); label(c, 'silhouette w x' + r.silhouetteWRatio.toFixed(3), x - 165, 1874, 20, col); }
+  label(c, 'Meena v1 | Natee v6b | Pakin v1c  -  SAME scale ' + sc + ' (1080x1920), ratios vs Natee', 14, 40, 24);
+  label(c, 'heights (units @1): Meena ' + R['Meena v1'].height + '  Natee ' + R['Natee v6b'].height + '  Pakin ' + R['Pakin v1c'].height, 14, 74, 21);
+  return R; }
+function bust(c, M, st, x, y, cs, sc, cy) { const s0 = M.rig(st), z = sc * SZOF(M); c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); M.draw(c, x + cs / 2 - s0.head[0] * z, y + cs * (cy || .5) - s0.head[1] * z, sc, st); c.restore(); c.strokeStyle = '#8c7a66'; c.lineWidth = 2; c.strokeRect(x, y, cs, cs); }
+function bustR(c, M, st, x, y, w, h, sc, cy) { const s0 = M.rig(st), z = sc * SZOF(M); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = BG; c.fillRect(x, y, w, h); M.draw(c, x + w / 2 - s0.head[0] * z, y + h * (cy || .5) - s0.head[1] * z, sc, st); c.restore(); c.strokeStyle = '#8c7a66'; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
+/* ---- B: 4 expressions, real size (1:1 at half-body scale 5.5) + 2x zoom ---- */
+function faces() { const cs = 440, c = mk(cs * 4, cs + 520 + 80); label(c, 'MEENA v1 - 4 expressions. Top: REAL SIZE (1:1 at half-body scale 5.5 in a 1080x1920 frame). Bottom: 2x zoom (scale 11).', 12, 26, 18);
+  K.EXPR_NAMES.forEach((E, i) => { bust(c, K, noProps(stateFor(K, 'standStill', E)), i * cs, 40, cs, 5.5, .5); label(c, E, i * cs + 10, 64, 20);
+    bustR(c, K, noProps(stateFor(K, 'standStill', E)), i * cs, 40 + cs + 20, cs, 520, 11, .5); label(c, E + ' (2x)', i * cs + 10, 40 + cs + 44, 18); }); }
+/* ---- C: hair at real size (facing right / left) + 2x + tone split ---- */
+function hair() { const c = mk(1800, 1140); const T = tones(); label(c, 'MEENA v1 hair - real size (scale 5.5, 1:1) facing right / left, then 2x. Tone share of hair pixels (dark / mid / highlight): right ' + T.facingRight.dark + ' / ' + T.facingRight.mid + ' / ' + T.facingRight.highlight + ' %   left ' + T.facingLeft.dark + ' / ' + T.facingLeft.mid + ' / ' + T.facingLeft.highlight + ' %', 12, 26, 17);
+  bustR(c, K, noProps(stateFor(K, 'standStill', 'neutral')), 0, 40, 450, 560, 5.5, .42); bustR(c, K, noProps(stateFor(K, 'standStill', 'neutral', { dir: -.55, fw: -1 })), 450, 40, 450, 560, 5.5, .42);
+  bustR(c, K, noProps(stateFor(K, 'standStill', 'neutral')), 900, 40, 900, 1100, 11, .38);
+  bustR(c, K, noProps(walkSt(K, 2)), 0, 600, 450, 540, 5.5, .42); bustR(c, K, noProps(walkSt(K, 6, -1)), 450, 600, 450, 540, 5.5, .42);
+  label(c, 'right 1:1', 10, 62, 17); label(c, 'left 1:1', 460, 62, 17); label(c, 'right 2x', 910, 62, 17); label(c, 'walk 3/8 right 1:1', 10, 622, 17); label(c, 'walk 7/8 left 1:1', 460, 622, 17); return T; }
+function tones() { const r = {}; for (const dir of [.55, -.55]) { const W = 1080, H = 1920, a = document.createElement('canvas'), m = document.createElement('canvas'); a.width = m.width = W; a.height = m.height = H;
+  const ca = a.getContext('2d', { willReadFrequently: true }), cm = m.getContext('2d', { willReadFrequently: true }), st = noProps(stateFor(K, 'standStill', 'neutral', { dir, fw: dir > 0 ? 1 : -1 })), sc = 9, Y = 900 - K.rig(st).head[1] * sc * K.SZ, s = K.draw(ca, 540, Y, sc, st);
+  cm.translate(540, Y); cm.scale(sc * K.SZ, sc * K.SZ); K.hairMask(cm, s);
+  // only VISIBLE hair: drop pixels covered by the body/face (render the same frame without hair; where the no-hair render is opaque non-hair, hair is hidden)
+  const A = ca.getImageData(0, 0, W, H).data, MM = cm.getImageData(0, 0, W, H).data, lb = lum(K.HC.base), lm = lum(K.HC.mid), t1 = (lb + lm) / 2, t2 = lm + 16; let n = 0, d = 0, md = 0, hi = 0;
+  const b = document.createElement('canvas'); b.width = W; b.height = H; const cb = b.getContext('2d', { willReadFrequently: true }); K.draw(cb, 540, Y, sc, Object.assign({}, st, { dbgSkip: ['hair'] })); const B = cb.getImageData(0, 0, W, H).data;
+  for (let i = 0; i < A.length; i += 4) { if (MM[i + 3] < 250 || A[i + 3] < 250) continue; if (B[i + 3] > 0 && Math.abs(B[i] - A[i]) + Math.abs(B[i + 1] - A[i + 1]) + Math.abs(B[i + 2] - A[i + 2]) < 6) continue; const L = .299 * A[i] + .587 * A[i + 1] + .114 * A[i + 2]; if (Math.abs(A[i] - 28) + Math.abs(A[i + 1] - 34) + Math.abs(A[i + 2] - 50) < 4) continue; n++; if (L < t1) d++; else if (L < t2) md++; else hi++; }
+  r[dir > 0 ? 'facingRight' : 'facingLeft'] = { dark: +(d / n * 100).toFixed(1), mid: +(md / n * 100).toFixed(1), highlight: +(hi / n * 100).toFixed(1), pixels: n, thresholds: [+t1.toFixed(1), +t2.toFixed(1)] }; } return r; }
+function lum(h) { const q = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return .299 * q[0] + .587 * q[1] + .114 * q[2]; }
+/* ---- D: the 4 key poses for S07, one 1080x1920 frame each (full body, scale 3.2) ---- */
+function poseFrame(kind) { const c = mk(1080, 1920), gy = 1640, sc = 3.2; c.fillStyle = GROUND; c.fillRect(0, gy - 6, 1080, 1920 - gy + 6);
+  let st, x = 540, txt;
+  if (kind === 'idle') { st = stateFor(K, 'standBreath', 'softSmile'); txt = 'idle stand (standBreath t=.4), softSmile'; }
+  if (kind === 'walkIn') { st = Object.assign(walkSt(K, 1), { E: 'neutral', props: propsFor('walkIn'), handN: 'pinch' }); txt = 'walk in (facing right, frame 2/8), wallet in the near hand, neutral'; x = 480; }
+  if (kind === 'place') { st = stateFor(K, 'placeWallet', 'softSmile'); txt = 'place the wallet on the table (far arm reaches forward from behind the chest), softSmile, look down'; x = 400; }
+  if (kind === 'walkBack') { st = Object.assign(walkSt(K, 5, -1), { E: 'smallSmile' }); txt = 'walk back (facing left, frame 6/8), smallSmile'; x = 600; }
+  K.draw(c, x, gy, sc, st); label(c, 'MEENA v1 - ' + txt, 14, 40, 22); return { x, gy, sc }; }
+/* ---- E: neck + waist zoom (scale 12) ---- */
+function cell(c, M, st, big, pt, x, y, w, h, lab) { const s0 = M.rig(st), p = pt(s0), z = big * SZOF(M); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = BG; c.fillRect(x, y, w, h); M.draw(c, x + w / 2 - p[0] * z, y + h / 2 - p[1] * z, big, st); c.restore(); c.strokeStyle = '#8c7a66'; c.lineWidth = 2; c.strokeRect(x, y, w, h); c.fillStyle = 'rgba(255,250,240,.75)'; c.fillRect(x + 4, y + 4, Math.min(w - 8, 9 * lab.length + 10), 24); label(c, lab, x + 8, y + 22, 16); }
+function neckWaist() { const cs = 420, c = mk(cs * 4, cs * 2 + 36); label(c, 'MEENA v1 - NECK (top) and WAIST / apron tie / trouser edge (bottom), zoom scale 12', 12, 24, 17);
+  const L = [['stand right', stateFor(K, 'standStill', 'neutral')], ['stand left', stateFor(K, 'standStill', 'neutral', { dir: -.55, fw: -1 })], ['walk 3/8', walkSt(K, 2)], ['place wallet', stateFor(K, 'placeWallet', 'softSmile')]];
+  L.forEach(([n, st], i) => { cell(c, K, noProps(Object.assign({}, st)), 12, s => [(s.neck[0] + s.head[0]) / 2, s.neck[1] - 6], i * cs, 36, cs, cs, 'neck ' + n); cell(c, K, Object.assign({}, st), 12, s => [s.hip[0], s.hip[1] - 10], i * cs, 36 + cs, cs, cs, 'waist ' + n); }); }
+/* ---- F: joints zoom 3x of real size (scale 9.6) for the 4 key poses ---- */
+function joints() { const cs = 300, P = [['idle', stateFor(K, 'standBreath', 'neutral')], ['walk in 2/8', Object.assign(walkSt(K, 1), { props: propsFor('walkIn'), handN: 'pinch' })], ['place', stateFor(K, 'placeWallet', 'softSmile')], ['walk back 6/8', walkSt(K, 5, -1)]];
+  const J = [['shoulder', s => s.shN], ['elbow', s => s.elN], ['wrist', s => s.wrN], ['hip', s => s.hpN], ['knee', s => s.knN], ['ankle', s => s.anN]];
+  const c = mk(cs * 6, cs * 4 + 36); label(c, 'MEENA v1 - joints zoom 3x of the full-body size (scale 9.6), NEAR side, 4 key poses: check for any seam line', 12, 24, 17);
+  P.forEach(([pn, st], r) => J.forEach(([jn, f], i) => cell(c, K, Object.assign({}, st), 9.6, f, i * cs, 36 + r * cs, cs, cs, pn + ' ' + jn))); }
+/* ---- outline thickness table: face contour px, Meena vs Natee, at 3 camera scales ---- */
+function outlinePx(M, sc) { const o = document.createElement('canvas'); o.width = 1080; o.height = 1920; const c = o.getContext('2d', { willReadFrequently: true }); c.fillStyle = '#fff'; c.fillRect(0, 0, 1080, 1920);
+  const st = Object.assign(noProps(stateFor(M, 'standStill', 'neutral')), { dbgSkip: M === K ? ['hair'] : [] }), z = sc * SZOF(M), s0 = M.rig(st), Y = 900 - s0.head[1] * z, s = M.draw(c, 540, Y, sc, st), hc = s.world(s.head), d = c.getImageData(0, 0, 1080, 1920).data;
+  const dark = (x, y) => { const i = (y * 1080 + x) * 4; return d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 80; };
+  const row = y => { y = Math.round(y); let x = 1079; while (x > 0 && !dark(x, y)) x--; let n = 0; while (x > 0 && dark(x, y)) { n++; x--; } return n; };
+  const col = (x, y0) => { x = Math.round(x); let y = Math.round(y0); while (y < 1919 && !dark(x, y)) y++; let n = 0; while (y < 1919 && dark(x, y)) { n++; y++; } return n; };
+  return { cheek: row(hc[1] + 6 * z), jaw: row(hc[1] + 16 * z), chin: col(hc[0] + s.dir * 3 * z, hc[1] + 24 * z) }; }
+function outlineTable() { const r = []; for (const sc of [3.2, 4, 5.5]) r.push({ scale: sc, theoryVisible: +(2.6 * 3 * .65 / 2 * sc).toFixed(1), natee: outlinePx(NT, sc), meena: outlinePx(K, sc) }); return r; }
+window.render = k => { const info = ({ cmpHalf, faces, hair, poseIdle: () => poseFrame('idle'), poseWalkIn: () => poseFrame('walkIn'), posePlace: () => poseFrame('place'), poseWalkBack: () => poseFrame('walkBack'), neckWaist, joints })[k](); return { png: cv.toDataURL('image/png'), info }; };
+window.metrics = () => ({ ratios: ratios(), outline: outlineTable(), tones: tones(), subColor: K.SUB_COLOR, sz: K.SZ, shk: K.SHK });
+</script></body></html>
