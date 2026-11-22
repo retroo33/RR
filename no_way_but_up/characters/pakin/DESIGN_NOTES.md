@@ -84,3 +84,45 @@ Changed pixels inside the hair area: 16,122 - 16,760 per state.
 
 ## Timing (full 1080x1920 frame, 3 runs)
 Pakin v1b alone 11.3 - 19.9 ms (stand 12.6-13.7, walk 12.6-15.6, half body 16.9-19.9, sit 11.3-12.8, glass 13.1-13.5); Pakin + Natee walking 23.8 - 25.0 ms. Under 33 ms.
+
+---
+
+# v1c — new EYES, BROWS and JAW/CHIN only (colder, sharper villain read)
+
+Files (new; v1 / v1b untouched): `pakin_v1c.js` (global `PAKIN1C`), `pakin_v1c_test.html`, `render_pakin_v1c.js`, `bench_pakin_v1c.js`, `png_v1c/`.
+Everything else (hair v1b, skin colours, nose, mouth, ear, outfit, body, joints, outline weights, subtitle colour) is the same code as v1b.
+
+## Before / after (face units; eye/brow values computed from the drawing parameters, face widths measured on the head path, outline measured in px)
+| item | v1b | v1c | change |
+|---|---|---|---|
+| eye open height (neutral, at the centre) | 13.59 | 10.19 | -25% |
+| outer-corner tilt | 0 deg | 7 deg | positive tilt |
+| lower lid | round arc | flatter raised line | |
+| eye highlights (radius) | 1.5 / 0.8 | 1.2 / 0.64 | -20% |
+| socket shade (max darkening vs skin) | none | 18.2% | soft, <= 20% |
+| brow thickness (max) | 3.8 | 4.9 (tail 1.37) | +29% |
+| brow-to-lid gap (brow lower edge to lid line) | 6.64 | 4.64 | -30% |
+| brow head angle, neutral | -4.1 deg (head up) | +9.7 deg (head down-in) | |
+| cheekbone width | 53.1 | 53.2 | same |
+| jaw width at the jaw angle | 43.2 (at y 25.5) | 47.8 (at y 21.4, higher, under the ear) | |
+| jaw / cheekbone ratio | 0.814 | 0.899 | +10.4% |
+| chin length (mouth line to chin bottom) | 12.75 | 13.95 | +9.4% |
+| cheek hollow under the cheekbone (max darkening) | none | 10.8% near / 7.5% far | <= 15% |
+| face outline px at scale 5.5 (cheek / jaw / chin) | 13 / 14 / 13 | 13 / 14 / 13 | same |
+Jaw angle = first row where the contour turns past dx/dy 0.6, same rule for both versions.
+
+## Expressions
+- All 15 expressions + 5 speech mouths + blink render on the new eye frame (`pakin_v1c_E_all_expressions_mouths_blink.png`).
+- New `friendlySmile` (relaxed brows, smiling lower lids, soft up-curved mouth). It reads friendly but still a little "knowing" because the heavier lids and lower, thicker brows stay; compare with v1b `happy` in `pakin_v1c_B_faces_realsize_5expr.png`. Not tuned further (user to judge).
+- `neutral` brow values changed (head down-in ~10 deg, flatter) for the cold stare; other expressions keep their v1b brow values (only the global lower brow offset applies).
+- Narrow states get narrower: `painHold`, `exhausted` are close to slits now; `teary` tear band sits on the raised lower lid.
+
+## Pixel diff v1b vs v1c (scale 3.2, 13 states incl. facing left, walk, sit, glass, lookUp/Down, sideTurn, mouth ah, blink)
+Changed pixels OUTSIDE the eye+brow box and the jaw/cheek/chin region (head-local, dilated 8 px) = **0 in all 13 states**. Inside: 9,932 - 11,956.
+Mouth box: 30 - 552 changed pixels, all skin shading next to the new jaw contour; mouth-line pixels changed = 0, except 5 px in `lookDown` (anti-aliasing where the mouth end meets the new jaw shade).
+
+## Height
+Unchanged by the face edit: 387 vs Natee 361 = **x1.072** (>= 1.07).
+
+## Timing (full 1080x1920 frame, 3 runs)
+Pakin v1c alone 9.6 - 20.2 ms; Pakin + Natee walking 23.6 - 26.3 ms. Under 33 ms.
