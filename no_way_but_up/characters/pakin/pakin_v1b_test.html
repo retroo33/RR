@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PAKIN v1b</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="../natee/natee_v6b.js"></script><script src="pakin_v1.js"></script><script src="pakin_v1b.js"></script><script src="props_v1.js"></script>
+<script>
+/* PAKIN v1b review sheets (hair change only). v1 and Natee v6b are loaded read-only for comparison. */
+const K = PAKIN1B, K1 = PAKIN1, NT = NATEE6B, PP = PAKIN_PROPS1, cv = document.getElementById('cv'), BG = '#b9c6d3', GROUND = '#9fadbb';
+function propsFor(name) { switch (name) { case 'sitChair': return { F: [PP.chair()] }; case 'holdGlass': return { N: [PP.glass('N')] }; } return {}; }
+function stateFor(M, name, E, extra) { const st = Object.assign(M.POSE[name](.4), extra || {}); st.E = E || 'neutral'; st.hair = 'A'; st.props = M === NT ? {} : propsFor(name); const h = M.HANDS[name] || ['relax', 'relax']; st.handN = h[0]; st.handF = h[1]; return st; }
+const walkSt = (k, E) => ({ t: .4, walk: 1, ph: k / 8, lean: .02, dir: .6, armSwing: 15, armLift: 7, E: E || 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax' });
+function label(c, txt, x, y, sz, col) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = col || '#1c2232'; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const noProps = st => Object.assign(st, { props: {} });
+function bbox(M, st, sc) { const o = document.createElement('canvas'); o.width = 1400; o.height = 2400; const c = o.getContext('2d', { willReadFrequently: true }); M.draw(c, 700, 2200, sc, st);
+  const d = c.getImageData(0, 0, o.width, o.height).data; let t = 1e9, b = -1; for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) if (d[(y * o.width + x) * 4 + 3] > 40) { if (y < t) t = y; if (y > b) b = y; } return { top: t - 2200, h: b - t + 1 }; }
+/* A: v1 | v1b | Natee v6b, same scale, full body, 1080x1920 */
+function cmp3() {
+  const c = mk(1080, 1920), sc = 2.7, gy = 1760; c.fillStyle = GROUND; c.fillRect(0, gy, 1080, 1920 - gy);
+  const L = [[K1, 'Pakin v1', 200, '#a4482a'], [K, 'Pakin v1b', 540, '#7a3c8a'], [NT, 'Natee v6b', 880, '#2b5d8a']], H = {};
+  for (const [M, n, x, col] of L) { const st = noProps(stateFor(M, 'standStill', 'neutral')), b = bbox(M, st, sc), b1 = bbox(M, noProps(stateFor(M, 'standStill', 'neutral')), 1); H[n] = b1.h; M.draw(c, x, gy, sc, st);
+    c.setLineDash([10, 8]); c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(0, gy + b.top); c.lineTo(1080, gy + b.top); c.stroke(); c.setLineDash([]); label(c, n, x - 60, gy + b.top - 10, 22, col); }
+  label(c, 'Pakin v1 | Pakin v1b | Natee v6b - SAME scale 2.7, full body (1080x1920). Dashed = top of hair.', 14, 34, 19);
+  label(c, 'height (scale 1): v1 ' + H['Pakin v1'] + ' (x' + (H['Pakin v1'] / H['Natee v6b']).toFixed(3) + ')  |  v1b ' + H['Pakin v1b'] + ' (x' + (H['Pakin v1b'] / H['Natee v6b']).toFixed(3) + ')  |  Natee ' + H['Natee v6b'], 14, 64, 19);
+  return H;
+}
+function bust(c, M, st, x, y, cs, sc) { const s0 = M.rig(st), z = sc * (M.SZ || 1); c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); M.draw(c, x + cs / 2 - s0.head[0] * z, y + cs * .5 - s0.head[1] * z, sc, st); c.restore(); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, cs, cs); }
+function faces() { const cs = 540, L = ['neutral', 'tiredPolite', 'painHold', 'resolute'], c = mk(cs * 4, cs + 40); label(c, 'PAKIN v1b - face zoom (scale 6.5): neutral | tiredPolite | painHold | resolute', 12, 26, 18);
+  L.forEach((E, i) => { bust(c, K, stateFor(K, 'standStill', E), i * cs, 40, cs, 6.5); label(c, E, i * cs + 10, 64, 20); }); }
+/* hair at real size: 1:1 at the half-body scale 5.5 (v1 vs v1b, facing right and left) */
+function hairReal() { const cs = 540, c = mk(cs * 4, cs + 40); label(c, 'HAIR at REAL SIZE (1:1, half-body scale 5.5): v1 right | v1b right | v1 left | v1b left', 12, 26, 18);
+  [[K1, .55, 'v1 facing right'], [K, .55, 'v1b facing right'], [K1, -.55, 'v1 facing left'], [K, -.55, 'v1b facing left']].forEach(([M, d, n], i) => { bust(c, M, noProps(stateFor(M, 'standStill', 'neutral', { dir: d, fw: d > 0 ? 1 : -1 })), i * cs, 40, cs, 5.5); label(c, n, i * cs + 10, 64, 18); }); }
+function frame(c, M, st, sc, gx, title) { c.fillStyle = BG; c.fillRect(0, 0, 1080, 1920); c.fillStyle = GROUND; c.fillRect(0, 1640, 1080, 280); M.draw(c, gx, 1640, sc, st); label(c, title, 14, 40, 22); }
+function sit() { const c = mk(1080, 1920); frame(c, K, stateFor(K, 'sitChair', 'tiredPolite'), 3.2, 440, 'PAKIN v1b - sit on chair, scale 3.2, tiredPolite'); }
+function walk() { const c = mk(1080, 1920); frame(c, K, walkSt(2), 3.2, 540, 'PAKIN v1b - walk cycle frame 3/8, scale 3.2'); }
+function glass() { const c = mk(1080, 1920); frame(c, K, stateFor(K, 'holdGlass', 'neutral'), 3.2, 540, 'PAKIN v1b - holding a glass, scale 3.2'); }
+/* hair tone split (dark / mid / highlight share of hair pixels) */
+function tones(M) { const r = {}; for (const dir of [.55, -.55]) { const W = 1080, H = 1920, a = document.createElement('canvas'), m = document.createElement('canvas'); a.width = m.width = W; a.height = m.height = H;
+  const ca = a.getContext('2d', { willReadFrequently: true }), cm = m.getContext('2d', { willReadFrequently: true }), st = noProps(stateFor(M, 'standStill', 'neutral', { dir, fw: dir > 0 ? 1 : -1 })), sc = 9, Y = 960 - M.rig(st).head[1] * sc * M.SZ, s = M.draw(ca, 540, Y, sc, st);
+  cm.translate(540, Y); cm.scale(sc * M.SZ, sc * M.SZ); M.hairMaskA(cm, s, true);
+  const A = ca.getImageData(0, 0, W, H).data, MM = cm.getImageData(0, 0, W, H).data; let n = 0, d = 0, md = 0, hi = 0;
+  for (let i = 0; i < A.length; i += 4) { if (MM[i + 3] < 250 || A[i + 3] < 250) continue; const L = .299 * A[i] + .587 * A[i + 1] + .114 * A[i + 2]; if (L < 30) continue; n++; if (L < 68) d++; else if (L < 118) md++; else hi++; }
+  r[dir > 0 ? 'facingRight' : 'facingLeft'] = { dark: +(d / n * 100).toFixed(1), mid: +(md / n * 100).toFixed(1), highlight: +(hi / n * 100).toFixed(1) }; } return r; }
+/* pixel diff v1 vs v1b; any changed pixel outside (hair mask of v1 U v1b, incl. cast-shadow bands + ear, dilated by the hair outline) is reported */
+function pixdiff() {
+  const W = 1080, H = 1920, sc = 3.2, out = {}, R = Math.ceil(2 * 2.6 / K.SZ * .65 / 2 * sc * K.SZ) + 2;
+  const cases = { stand: () => stateFor(K, 'standStill', 'neutral'), standLeft: () => stateFor(K, 'standStill', 'neutral', { dir: -.55, fw: -1 }), walk: () => walkSt(2), sit: () => stateFor(K, 'sitChair', 'tiredPolite'), glass: () => stateFor(K, 'holdGlass', 'neutral'),
+    tiredPolite: () => stateFor(K, 'standStill', 'tiredPolite'), painHold: () => stateFor(K, 'standStill', 'painHold'), resolute: () => stateFor(K, 'standStill', 'resolute'), lookDown: () => stateFor(K, 'lookDown', 'neutral') };
+  for (const [n, f] of Object.entries(cases)) {
+    const cnv = () => { const o = document.createElement('canvas'); o.width = W; o.height = H; return o.getContext('2d', { willReadFrequently: true }); };
+    const c1 = cnv(), c2 = cnv(), cm = cnv(); c1.fillStyle = c2.fillStyle = BG; c1.fillRect(0, 0, W, H); c2.fillRect(0, 0, W, H);
+    const s1 = K1.draw(c1, 540, 1800, sc, f()), s2 = K.draw(c2, 540, 1800, sc, f());
+    for (const [M, s] of [[K1, s1], [K, s2]]) { cm.save(); cm.translate(540, 1800); cm.scale(sc * M.SZ, sc * M.SZ); M.hairMaskA(cm, s); cm.restore(); }
+    const a = c1.getImageData(0, 0, W, H).data, b = c2.getImageData(0, 0, W, H).data, m0 = cm.getImageData(0, 0, W, H).data;
+    const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) m[i] = m0[i * 4 + 3] > 0;
+    const tmp = new Uint8Array(W * H), dil = new Uint8Array(W * H);   // square dilation by R px
+    for (let y = 0; y < H; y++) { let run = -1e9; for (let x = 0; x < W; x++) { if (m[y * W + x]) run = x; tmp[y * W + x] = x - run <= R; } run = 1e9; for (let x = W - 1; x >= 0; x--) { if (m[y * W + x]) run = x; if (run - x <= R) tmp[y * W + x] = 1; } }
+    for (let x = 0; x < W; x++) { let run = -1e9; for (let y = 0; y < H; y++) { if (tmp[y * W + x]) run = y; dil[y * W + x] = y - run <= R; } run = 1e9; for (let y = H - 1; y >= 0; y--) { if (tmp[y * W + x]) run = y; if (run - y <= R) dil[y * W + x] = 1; } }
+    let inside = 0, outside = 0; for (let i = 0; i < W * H; i++) { const j = i * 4; if (a[j] !== b[j] || a[j + 1] !== b[j + 1] || a[j + 2] !== b[j + 2] || a[j + 3] !== b[j + 3]) { if (dil[i]) inside++; else outside++; } }
+    out[n] = { changedInHairArea: inside, changedOutside: outside };
+  }
+  return { scale: sc, dilatePx: R, cases: out };
+}
+window.render = (w) => { const out = ({ cmp3, faces, hairReal, sit, walk, glass })[w](); return { png: cv.toDataURL('image/png'), info: out || null }; };
+window.metrics = () => ({ tones_v1: tones(K1), tones_v1b: tones(K), pixdiff: pixdiff() });
+</script></body></html>

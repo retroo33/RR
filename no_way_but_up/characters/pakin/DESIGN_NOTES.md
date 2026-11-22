@@ -53,3 +53,34 @@ All under the 33 ms budget.
 - Hold-glass: cartoon grip (fist over the glass), the glass is drawn behind the hand; the forearm is fairly horizontal.
 - Full expression set (shock, betrayed, heldAnger, ...) and speech mouths are inherited from Natee v6b values and were NOT reviewed for Pakin yet (only the 4 requested).
 - No full set made, per instruction.
+
+---
+
+# v1b — new hairstyle ONLY (short layered cut, neat side part)
+
+Files (new; v1 untouched): `pakin_v1b.js` (global `PAKIN1B`), `pakin_v1b_test.html`, `render_pakin_v1b.js`, `bench_pakin_v1b.js`, `png_v1b/`.
+Only the hair silhouette, hair tone groups and hair detail drawing changed. Body, jacket, tee, trousers, face, face outline, proportions and `SZ` are identical to v1.
+
+## Hair
+- Flat, low top. Hair height above the forehead hairline: v1 18.3 -> v1b 11.4 units (**-38%**); above the skull top 13.5 -> 6.6 (-51%).
+- Side part at ~30/70 of the forehead width, always on the SCREEN-LEFT (lock groups are mirrored across the forehead for the facing-left view). The bigger side is swept across smoothly.
+- 4 lock groups flowing from the part (3 on the big side to the front temple, 1 on the small side down to the back).
+- Short, tight sides and back: the hair now ends ABOVE the ear with a clean line, the ear is fully visible. Forehead hairline is the same sharp line as v1, no fringe.
+- Same chestnut colours. Measured share of hair pixels, dark / mid / highlight: **51.1 / 32.6 / 16.3 %** facing right, **55.4 / 29.8 / 14.7 %** facing left.
+- Hair outline weight: same formula as v1 (= Natee v6b pixel weight). Hairline edge stroke 1.5 x SZ = 1.64 units, thinner than Natee's 1.9.
+- Forehead cast shadow: unchanged method (4 soft strokes of skinDk at 3.4% each): max 12.9% opacity, about 5.5% darker than the skin (limit 15%).
+
+## Height vs Natee (standing, measured silhouette incl. hair)
+| | units | ratio |
+|---|---|---|
+| Natee v6b | 361 | 1.000 |
+| Pakin v1 | 395 | x1.094 |
+| Pakin v1b | 387 | **x1.072** |
+Not compensated. Options if a bigger gap is wanted: (a) keep x1.072; (b) `SZ` 1.09 -> 1.11 gives about x1.09 (whole body grows 1.8%); (c) +2 units of hair volume on top gives about x1.078.
+
+## Pixel diff v1 vs v1b (scale 3.2, 9 states: stand, stand facing left, walk, sit, glass, tiredPolite, painHold, resolute, lookDown)
+Changed pixels OUTSIDE (hair mask of v1 U v1b incl. cast-shadow bands and ear, dilated 8 px for the hair outline) = **0 in all 9 states**.
+Changed pixels inside the hair area: 16,122 - 16,760 per state.
+
+## Timing (full 1080x1920 frame, 3 runs)
+Pakin v1b alone 11.3 - 19.9 ms (stand 12.6-13.7, walk 12.6-15.6, half body 16.9-19.9, sit 11.3-12.8, glass 13.1-13.5); Pakin + Natee walking 23.8 - 25.0 ms. Under 33 ms.
