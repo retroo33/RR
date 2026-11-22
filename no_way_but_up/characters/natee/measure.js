@@ -3,10 +3,10 @@ const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const out = {};
   for (const f of process.argv.slice(2)) {
-    const pg = await b.newPage(); await pg.setContent('<canvas id=c width=1080 height=1920></canvas>'); await pg.addScriptTag({ path: path.resolve(f) });
+    const pg = await b.newPage(); if (process.env.HS) await pg.addInitScript(h => { window.__HS = h; }, +process.env.HS); await pg.setContent('<canvas id=c width=1080 height=1920></canvas>'); await pg.addScriptTag({ path: path.resolve(f) });
     out[path.basename(f)] = await pg.evaluate(() => {
-      const N = window.NATEE5B || window.NATEE5 || window.NATEE4, c = document.getElementById('c').getContext('2d', { willReadFrequently: true }), SC = 3.2, X = 540, Y = 1640, res = {};
-      const render = skip => { const st = N.POSE.stand(.4); st.E = 'neutral'; st.hair = 'A'; st.dbgSkip = skip; c.clearRect(0, 0, 1080, 1920); const s = N.draw(c, X, Y, SC, st); return { img: c.getImageData(0, 0, 1080, 1920).data, s }; };
+      const N = window.NATEE5C || window.NATEE5B || window.NATEE5 || window.NATEE4, c = document.getElementById('c').getContext('2d', { willReadFrequently: true }), SC = 3.2, X = 540, Y = 1640, res = {};
+      const render = skip => { const st = N.POSE.stand(.4); st.E = 'neutral'; st.hair = 'A'; st.dbgSkip = skip; if (window.__HS) st.headScale = window.__HS; c.clearRect(0, 0, 1080, 1920); const s = N.draw(c, X, Y, SC, st); return { img: c.getImageData(0, 0, 1080, 1920).data, s }; };
       const row = (img, y) => { let a = -1, z = -1; y = Math.round(y); for (let x = 0; x < 1080; x++) if (img[(y * 1080 + x) * 4 + 3] > 40) { if (a < 0) a = x; z = x; } return a < 0 ? [0, 0, 0] : [a, z, z - a + 1]; };
       const topY = img => { for (let y = 0; y < 1920; y++) if (row(img, y)[2] > 0) return y; };
       const botY = img => { for (let y = 1919; y >= 0; y--) if (row(img, y)[2] > 0) return y; };
