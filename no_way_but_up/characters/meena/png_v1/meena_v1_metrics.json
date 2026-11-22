@@ -1,0 +1,103 @@
+{
+ "ratios": {
+  "Meena v1": {
+   "height": 336,
+   "silhouetteW": 111,
+   "shoulderJointDist": 66.2,
+   "torsoW_atShoulder": 71.8,
+   "hRatio": 0.931,
+   "shoulderRatio": 0.901,
+   "torsoWRatio": 0.909,
+   "silhouetteWRatio": 0.925
+  },
+  "Natee v6b": {
+   "height": 361,
+   "silhouetteW": 120,
+   "shoulderJointDist": 73.5,
+   "torsoW_atShoulder": 79,
+   "hRatio": 1,
+   "shoulderRatio": 1,
+   "torsoWRatio": 1,
+   "silhouetteWRatio": 1
+  },
+  "Pakin v1c": {
+   "height": 387,
+   "silhouetteW": 141,
+   "shoulderJointDist": 89.9,
+   "torsoW_atShoulder": 96.3,
+   "hRatio": 1.072,
+   "shoulderRatio": 1.223,
+   "torsoWRatio": 1.219,
+   "silhouetteWRatio": 1.175
+  }
+ },
+ "outline": [
+  {
+   "scale": 3.2,
+   "theoryVisible": 8.1,
+   "natee": {
+    "cheek": 8,
+    "jaw": 8,
+    "chin": 7
+   },
+   "meena": {
+    "cheek": 8,
+    "jaw": 9,
+    "chin": 7
+   }
+  },
+  {
+   "scale": 4,
+   "theoryVisible": 10.1,
+   "natee": {
+    "cheek": 10,
+    "jaw": 11,
+    "chin": 10
+   },
+   "meena": {
+    "cheek": 10,
+    "jaw": 11,
+    "chin": 10
+   }
+  },
+  {
+   "scale": 5.5,
+   "theoryVisible": 13.9,
+   "natee": {
+    "cheek": 14,
+    "jaw": 15,
+    "chin": 13
+   },
+   "meena": {
+    "cheek": 14,
+    "jaw": 15,
+    "chin": 13
+   }
+  }
+ ],
+ "tones": {
+  "facingRight": {
+   "dark": 53.1,
+   "mid": 29.2,
+   "highlight": 17.7,
+   "pixels": 179941,
+   "thresholds": [
+    38.4,
+    69.6
+   ]
+  },
+  "facingLeft": {
+   "dark": 53.1,
+   "mid": 29.8,
+   "highlight": 17.1,
+   "pixels": 179857,
+   "thresholds": [
+    38.4,
+    69.6
+   ]
+  }
+ },
+ "subColor": "#E8B53A",
+ "sz": 0.93,
+ "shk": 0.968
+}

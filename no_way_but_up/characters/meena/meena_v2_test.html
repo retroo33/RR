@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MEENA v2</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="../natee/natee_v6b.js"></script><script src="meena_v1.js"></script><script src="meena_v2.js"></script><script src="meena_v2_breath60_option.js"></script><script src="props_v2.js"></script>
+<script>
+/* MEENA v2 mini set (S07). Natee v6b and Meena v1 are loaded READ-ONLY (size comparison / pixel diff). */
+const K = MEENA2, K1 = MEENA1, NT = NATEE6B, PP = MEENA_PROPS2, cv = document.getElementById('cv');
+const BG = '#eadcc8', GROUND = '#d6c1a4', INK = '#3a2a22', FR = '#8c7a66', TBL = 92;
+const noProps = st => Object.assign(st, { props: {} });
+function propsFor(name) { switch (name) {
+  case 'holdWallet': return { top: [PP.wallet(false, 'N')] };
+  case 'placeStart': case 'placeMid': return { F: [PP.table(TBL)], top: [PP.wallet(false, 'F')] };
+  case 'placeDone': return { F: [PP.table(TBL), PP.wallet(true, 'F', K.TABLE_WALLET)] };
+  case 'walkIn': return { top: [PP.wallet(false)] }; } return {}; }
+function stateFor(M, name, E, extra, withProps) { const st = Object.assign(M.POSE[name](.4), extra || {}); st.E = E || 'neutral'; st.hair = 'A'; st.props = withProps === false ? {} : (M === K ? propsFor(name) : {}); const h = (M.HANDS[name]) || ['relax', 'relax']; st.handN = h[0]; st.handF = h[1]; return st; }
+const walk8 = (k, fw, E, props) => Object.assign(K.POSE[fw < 0 ? 'walk8Left' : 'walk8'](k), { E: E || 'neutral', hair: 'A', props: props || {}, handN: 'relax', handF: 'relax' });
+function label(c, txt, x, y, sz, col) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = col || INK; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const SZOF = M => M.SZ || 1;
+function box(c, x, y, w, h, lab) { c.strokeStyle = FR; c.lineWidth = 2; c.strokeRect(x, y, w, h); if (lab) { c.fillStyle = 'rgba(255,250,240,.78)'; c.fillRect(x + 3, y + 3, Math.min(w - 6, 8.4 * lab.length + 10), 22); label(c, lab, x + 8, y + 20, 15); } }
+/* cell on a rig point: scale `big`, point pt(s) centred in the cell */
+function cell(c, M, st, big, pt, x, y, w, h, lab) { const s0 = M.rig(st), p = pt(s0), z = big * SZOF(M); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = BG; c.fillRect(x, y, w, h); M.draw(c, x + w / 2 - p[0] * z, y + h / 2 - p[1] * z, big, st); c.restore(); box(c, x, y, w, h, lab); }
+function bust(c, M, st, x, y, w, h, sc, cy, lab) { cell(c, M, st, sc, s => [s.head[0], s.head[1] + (.5 - (cy || .5)) * h / (sc * SZOF(M))], x, y, w, h, lab); }
+/* ---- A: pose contact sheet (every pose at 3.2 = full-body 1080x1920 scale, shown at 0.40) ---- */
+const POSES = [['standStill', 'standStill', 'softSmile'], ['breath exhale', 'standBreathEx', 'neutral'], ['breath mid', 'standBreathMid', 'neutral'], ['breath inhale', 'standBreathIn', 'neutral'],
+  ['holdWallet (waist)', 'holdWallet', 'neutral'], ['handsEmpty', 'handsEmpty', 'neutral'],
+  ['place 1/3 start', 'placeStart', 'neutral'], ['place 2/3 mid', 'placeMid', 'softSmile'], ['place 3/3 done', 'placeDone', 'softSmile'], ['turnAway 3/4 back', 'turnAway', 'partingSmile']];
+function poseCell(c, x, y, w, h, st, lab, z) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = BG; c.fillRect(x, y, w, h); c.fillStyle = GROUND; c.fillRect(x, y + h - 34, w, 34); c.translate(x + w * .43, y + h - 34); c.scale(z, z); K.draw(c, 0, 0, 3.2, st); c.restore(); box(c, x, y, w, h, lab); }
+function poses() { const Z = .4, w = 440, h = 560, cols = 6, rows = 3, c = mk(w * cols, h * rows + 36); label(c, 'MEENA v2 - pose contact sheet (each cell = the 1080x1920 frame at scale 3.2, shown at ' + Z + 'x)', 12, 24, 18);
+  POSES.forEach(([lab, pn, E], i) => poseCell(c, (i % cols) * w, 36 + Math.floor(i / cols) * h, w, h, stateFor(K, pn, E), lab, Z));
+  for (let k = 0; k < 8; k++) { const i = POSES.length + k; poseCell(c, (i % cols) * w, 36 + Math.floor(i / cols) * h, w, h, walk8(k, 1), 'walk ' + (k + 1) + '/8', Z); } }
+/* ---- B: expression contact sheet: 5 expressions, 5 mouths, 5 blink frames, real size (1:1 at half-body scale 5.5) ---- */
+function faces() { const w = 440, h = 460, c = mk(w * 5, h * 3 + 36); label(c, 'MEENA v2 - expressions (top), speech mouths (middle), blink 5 frames (bottom) - REAL SIZE 1:1 at half-body scale 5.5 in a 1080x1920 frame', 12, 24, 17);
+  K.EXPR_NAMES.forEach((E, i) => bust(c, K, noProps(stateFor(K, 'standStill', E)), i * w, 36, w, h, 5.5, .5, E));
+  ['mm', 'ah', 'ee', 'oh', 'ou'].forEach((m, i) => bust(c, K, noProps(stateFor(K, 'standStill', 'neutral', { mouth: m })), i * w, 36 + h, w, h, 5.5, .5, 'mouth ' + m));
+  [0, .4, .75, 1, .5].forEach((b, i) => bust(c, K, noProps(stateFor(K, 'standStill', 'neutral', { blink: b })), i * w, 36 + 2 * h, w, h, 5.5, .5, 'blink ' + b)); }
+function smileCompare() { const w = 600, h = 640, c = mk(w * 3, h + 36); label(c, 'smallSmile vs partingSmile vs softSmile - REAL SIZE (scale 5.5) and 2x zoom of the mouth/eyes below', 12, 24, 17);
+  ['smallSmile', 'partingSmile', 'softSmile'].forEach((E, i) => { bust(c, K, noProps(stateFor(K, 'standStill', E)), i * w, 36, w, 300, 5.5, .48, E + ' (1:1)'); cell(c, K, noProps(stateFor(K, 'standStill', E)), 11, s => [s.head[0] + s.dir * 7, s.head[1] + 8], i * w, 336, w, 340, E + ' (2x)'); }); }
+/* ---- C: joints 3x of full-body size (scale 9.6): C1 near side, C2 far side ---- */
+function joints(side) { const cs = 300, J = ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle'], key = { shoulder: 'sh', elbow: 'el', wrist: 'wr', hip: 'hp', knee: 'kn', ankle: 'an' };
+  const R = [['walk 2/8', walk8(1, 1)], ['walk 6/8', walk8(5, 1)], ['place mid', stateFor(K, 'placeMid', 'softSmile')], ['place done', stateFor(K, 'placeDone', 'softSmile')]];
+  const c = mk(cs * 6, cs * R.length + 36); label(c, 'MEENA v2 - joints zoom 3x of the full-body size (scale 9.6), ' + (side === 'N' ? 'NEAR (C1)' : 'FAR (C2)') + ' side. Look for any seam / stray outline arc.', 12, 24, 17);
+  R.forEach(([rn, st], r) => J.forEach((jn, i) => cell(c, K, Object.assign({}, st), 9.6, s => s[key[jn] + side], i * cs, 36 + r * cs, cs, cs, rn + ' ' + side + ' ' + jn))); }
+/* ---- D: the 4 special checks (apron layers, hem over trousers, hair tuck when the head tilts, neck shade) ---- */
+function special() { const cs = 300, c = mk(cs * 8, cs * 5 + 36); label(c, 'MEENA v2 - special checks. Row1: waist/apron over the 8 walk frames. Row2: waist in place 1-3, holdWallet, handsEmpty, turnAway, stand R/L. Row3: head tilt -.12/0/+.12 R and L (hair tuck + ear). Row4: neck/chin shade with tilt and lookDown. Row5: waist facing left walk.', 12, 24, 15);
+  const waist = s => [s.hip[0] + s.dir * 4, s.hip[1] + 14], hd = s => [s.head[0] + s.dir * 2, s.head[1] + 8], nk = s => [(s.neck[0] + s.head[0]) / 2, s.neck[1] - 8];
+  for (let k = 0; k < 8; k++) cell(c, K, walk8(k, 1), 3.4, waist, k * cs, 36, cs, cs, 'walk ' + (k + 1) + '/8');
+  [['place 1', stateFor(K, 'placeStart', 'neutral')], ['place 2', stateFor(K, 'placeMid', 'neutral')], ['place 3', stateFor(K, 'placeDone', 'neutral')], ['holdWallet', stateFor(K, 'holdWallet')], ['handsEmpty', stateFor(K, 'handsEmpty')], ['turnAway', stateFor(K, 'turnAway')], ['stand R', stateFor(K, 'standBreath')], ['stand L', stateFor(K, 'standBreath', 'neutral', { dir: -.55, fw: -1 })]]
+    .forEach(([n, st], i) => cell(c, K, st, 3.4, waist, i * cs, 36 + cs, cs, cs, n));
+  [[-.12, 1], [0, 1], [.12, 1], [-.12, -1], [0, -1], [.12, -1], [.2, 1], [.2, -1]].forEach(([tl, fw], i) => cell(c, K, noProps(stateFor(K, 'standBreath', 'softSmile', { headTilt: tl, dir: .55 * fw, fw })), 4.6, hd, i * cs, 36 + 2 * cs, cs, cs, 'tilt ' + tl + (fw > 0 ? ' R' : ' L')));
+  [[-.12, 1, 'standBreath'], [.12, 1, 'standBreath'], [0, 1, 'lookDown'], [-.12, -1, 'standBreath'], [.12, -1, 'standBreath'], [0, -1, 'lookDown'], [0, 1, 'turnAway'], [0, 1, 'placeDone']].forEach(([tl, fw, pn], i) => cell(c, K, noProps(stateFor(K, pn, 'neutral', pn === 'turnAway' ? {} : { headTilt: tl, dir: .55 * fw, fw })), 8, nk, i * cs, 36 + 3 * cs, cs, cs, 'neck ' + pn + ' tilt ' + tl + (fw > 0 ? ' R' : ' L')));
+  for (let k = 0; k < 8; k++) cell(c, K, walk8(k, -1), 3.4, waist, k * cs, 36 + 4 * cs, cs, cs, 'walk L ' + (k + 1) + '/8'); }
+/* ---- E: 3 key poses at REAL SIZE (1080x1920 frames) with Natee v6b at the same scale ---- */
+function key(kind) { const c = mk(1080, 1920), gy = 1640, sc = 3.2; c.fillStyle = GROUND; c.fillRect(0, gy - 6, 1080, 1920 - gy + 6); let m, n, txt;
+  if (kind === 'stand') { m = [stateFor(K, 'standStill', 'softSmile'), 360]; n = [Object.assign(stateFor(NT, 'standStill', 'neutral'), { dir: -.55, fw: -1 }), 720]; txt = 'idle stand (Meena softSmile) next to Natee v6b standStill, same scale 3.2'; }
+  if (kind === 'place') { m = [stateFor(K, 'placeDone', 'softSmile'), 300]; n = [Object.assign(stateFor(NT, 'standStill', 'neutral'), { dir: -.55, fw: -1 }), 880]; txt = 'wallet placed on the table (place 3/3), Natee v6b standing at the table, same scale 3.2'; }
+  if (kind === 'leave') { m = [stateFor(K, 'turnAway', 'partingSmile'), 420]; n = [Object.assign(stateFor(NT, 'standStill', 'neutral'), { dir: -.55, fw: -1 }), 800]; txt = 'smile before leaving (turnAway 3/4, partingSmile), Natee v6b behind her, same scale 3.2'; }
+  NT.draw(c, n[1], gy, sc, n[0]); K.draw(c, m[1], gy, sc, m[0]); label(c, 'MEENA v2 - ' + txt, 14, 40, 21);
+  return { meenaH: bboxH(K, stateFor(K, 'standStill', 'neutral', {}, false)), nateeH: bboxH(NT, stateFor(NT, 'standStill', 'neutral', {}, false)) }; }
+function bboxH(M, st) { const o = document.createElement('canvas'); o.width = 1600; o.height = 2600; const c = o.getContext('2d', { willReadFrequently: true }); M.draw(c, 800, 2400, 1, st); const d = c.getImageData(0, 0, o.width, o.height).data; let t = 1e9, b = -1; for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) if (d[(y * o.width + x) * 4 + 3] > 40) { if (y < t) t = y; if (y > b) b = y; } return b - t + 1; }
+/* ---- F: breathing option +60% (separate sheet) ---- */
+function breath60() { const w = 440, h = 560, c = mk(w * 6, h + 36 + 330); label(c, 'MEENA v2 - breathing: DEFAULT (breath 2.2) vs OPTION +60% (breath 3.52, NOT used unless approved). exhale / inhale at scale 3.2 (0.4x), shoulder rise shown in the strip below', 12, 24, 17);
+  [['default exhale', 'standBreathEx'], ['default inhale', 'standBreathIn'], ['+60% exhale', 'standBreath60Ex'], ['+60% inhale', 'standBreath60In']].forEach(([lab, pn], i) => poseCell(c, i * w, 36, w, h, stateFor(K, pn, 'neutral'), lab, .4));
+  const sh = pn => K.rig(stateFor(K, pn)).shN[1] * K.SZ, d = sh('standBreathEx') - sh('standBreathIn'), d6 = sh('standBreath60Ex') - sh('standBreath60In');
+  [['default: shoulder joint exhale->inhale', 'standBreathEx', 'standBreathIn'], ['+60%: shoulder joint exhale->inhale', 'standBreath60Ex', 'standBreath60In']].forEach(([lab, a, b], i) => { cell(c, K, stateFor(K, a), 6, s => [s.neck[0], s.neck[1] + 6], i * 2 * w, 36 + h, w, 330, lab + ' (exhale)'); cell(c, K, stateFor(K, b), 6, s => [s.neck[0], s.neck[1] + 6], i * 2 * w + w, 36 + h, w, 330, '(inhale)'); });
+  return { shoulderRise_default_units: +d.toFixed(2), shoulderRise_60_units: +d6.toFixed(2), ratio: +(d6 / d).toFixed(2), px_at_3_2: [+(d * 3.2).toFixed(1), +(d6 * 3.2).toFixed(1)] }; }
+/* ---- pixel diff v1 vs v2 (identical code for the shared poses/expressions -> expect 0) ---- */
+function pixdiff() { const W = 1080, H = 1920, out = {}, sts = {
+  standStill: M => noProps(stateFor(M, 'standStill', 'neutral')), standStillLeft: M => noProps(stateFor(M, 'standStill', 'neutral', { dir: -.55, fw: -1 })), standBreath: M => noProps(stateFor(M, 'standBreath', 'neutral')), lookDown: M => noProps(stateFor(M, 'lookDown', 'neutral')),
+  softSmile: M => noProps(stateFor(M, 'standStill', 'softSmile')), gentleConcern: M => noProps(stateFor(M, 'standStill', 'gentleConcern')), smallSmile: M => noProps(stateFor(M, 'standStill', 'smallSmile')), mouthAh: M => noProps(stateFor(M, 'standStill', 'neutral', { mouth: 'ah' })), blink: M => noProps(stateFor(M, 'standStill', 'neutral', { blink: .75 })) };
+  for (let k = 0; k < 8; k++) sts['walk' + (k + 1)] = M => Object.assign(K.POSE.walk8(k), { E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax', lift: 16 });
+  const cA = document.createElement('canvas'), cB = document.createElement('canvas'); cA.width = cB.width = W; cA.height = cB.height = H; const a = cA.getContext('2d', { willReadFrequently: true }), b = cB.getContext('2d', { willReadFrequently: true });
+  for (const sc of [3.2, 5.5]) for (const [n, f] of Object.entries(sts)) { for (const [c, M] of [[a, K1], [b, K]]) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); M.draw(c, 540, sc > 4 ? 2100 : 1640, sc, f(M)); }
+    const A = a.getImageData(0, 0, W, H).data, B = b.getImageData(0, 0, W, H).data; let nd = 0; for (let i = 0; i < A.length; i += 4) if (A[i] !== B[i] || A[i + 1] !== B[i + 1] || A[i + 2] !== B[i + 2]) nd++; out[n + '@' + sc] = nd; }
+  return out; }
+window.render = k => { const info = ({ poses, faces, smileCompare, jointsC1: () => joints('N'), jointsC2: () => joints('F'), special, keyStand: () => key('stand'), keyPlace: () => key('place'), keyLeave: () => key('leave'), breath60 })[k](); return { png: cv.toDataURL('image/png'), info }; };
+window.frame = (k, n, ph) => { const c = mk(1080, 1920), gy = 1640, sc = 3.2, S = 27, per = 4 * S * K.SZ * sc; c.fillStyle = GROUND; c.fillRect(0, gy - 6, 1080, 1920 - gy + 6);
+  c.fillStyle = '#c3a883'; const off = ((-ph * per) % per + per) % per; for (let x = -per + off; x < 1080 + per; x += per / 3) c.fillRect(x, gy + 40, per / 6, 12);
+  K.draw(c, 540, gy, sc, Object.assign(K.POSE.walk8(0), { ph, E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax', t: n / 30 })); label(c, 'MEENA v2 walk loop preview (3 s, 30 fps, 1 cycle/s, in place; ground ticks scroll)', 14, 40, 20); return cv.toDataURL('image/png'); };
+window.metrics = () => ({ pixdiff: pixdiff() });
+window.bench = () => { const c = (cv.width = 1080, cv.height = 1920, cv.getContext('2d')), out = {};
+  const cases = { 'stand @3.2': [[K, i => stateFor(K, 'standBreath', 'softSmile', { t: i / 30 }), 3.2, 540]], 'walk @3.2': [[K, i => Object.assign(walk8(0, 1), { ph: (i % 30) / 30 }), 3.2, 540]], 'walk left @3.2': [[K, i => Object.assign(walk8(0, -1), { ph: (i % 30) / 30 }), 3.2, 540]],
+    'holdWallet @3.2': [[K, () => stateFor(K, 'holdWallet'), 3.2, 540]], 'place mid + table @3.2': [[K, () => stateFor(K, 'placeMid', 'softSmile'), 3.2, 420]], 'half body @5.5': [[K, i => stateFor(K, 'standBreath', 'neutral', { t: i / 30 }), 5.5, 540, 2150]],
+    'place + natee @3.2': [[K, () => stateFor(K, 'placeDone', 'softSmile'), 3.2, 360], [NT, i => Object.assign(stateFor(NT, 'standBreath', 'neutral', { t: i / 30 }), { dir: -.55, fw: -1 }), 3.2, 800]], 'walk + natee walk @3.2': [[K, i => Object.assign(walk8(0, 1), { ph: (i % 30) / 30 }), 3.2, 330], [NT, i => Object.assign(stateFor(NT, 'walkIn' in NT.POSE ? 'walkPass' : 'stand', 'neutral'), { walk: 1, ph: (i % 30) / 30, dir: -.6, fw: -1 }), 3.2, 800]] };
+  for (const [name, list] of Object.entries(cases)) { const run = i => { c.fillStyle = BG; c.fillRect(0, 0, 1080, 1920); for (const [M, f, sc, x, y] of list) M.draw(c, x, y || 1640, sc, f(i)); c.getImageData(0, 0, 1, 1); };
+    for (let i = 0; i < 20; i++) run(i); const res = []; for (let k = 0; k < 3; k++) { const t0 = performance.now(), n = 120; for (let i = 0; i < n; i++) run(i); res.push(+((performance.now() - t0) / n).toFixed(2)); } out[name] = res; } return out; };
+</script></body></html>
