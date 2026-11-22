@@ -156,3 +156,39 @@ Problems found (reported, not fixed):
 2. Blink at .75 and 1: the far closed lid fades into the nose shading and reads as a small smudge by the nose bridge. Inherited from v1c.
 3. Walk 3/8, 4/8, 7/8: swing knee kicks out clearly. lift 20 / 14 options shown in `pakin_v2_H_walk_knee_swing_OPTION.png`; not applied.
 4. sipCup: the glass sits at the near cheek beside the mouth rather than on the lips (same placement as Natee v6b).
+
+# Pakin - LOCKED = v1c design, v2 full set (final, approved)
+
+Module: `pakin_v2.js` → global **`PAKIN`** (the default; same object as `PAKIN2`) + `props_v1.js` (`PAKIN_PROPS1`: `glass(side)`, `chair()`). Earlier versions (`pakin_v1.js`, `pakin_v1b.js`, `pakin_v1c.js`) are kept untouched for history. Design changes are not allowed; problems are reported first.
+
+## Locked decisions
+- Design = v1c: v1b hair (short layered cut, side part 30/70, 3 tones), v1c eyes/brows (heavier lid, opening -25%, outer corner +7°, thicker lower brows) and jaw (jaw/cheek 0.899, chin +9.4%). Face outline thin as Natee v5h (`OLK.f` .65).
+- Walk = Natee v6 values, module defaults: `armSwing` 15, `armLift` 7, `lift` 28. A plain `{walk:1, ph}` call gives the approved frames (`verify_pakin_default.js`: pixel diff 0 for stand still, breathing x3, walk 8/8 and every other pose on the approved contact sheet).
+- Subtitle colour: brick orange (`SUB_COLOR`).
+
+## Proportions vs Natee v6b
+| | Pakin | Natee | Ratio |
+|---|---|---|---|
+| Standing height (top of hair, units) | 387 | 361 | **x1.072** |
+| Body scale `SZ` (applied in draw) | 1.09 | 1 | x1.09 |
+| Outline weight on screen | same px (`O = 2.6/SZ`) | 2.6 | x1.00 |
+| Jaw width / cheekbone width (Pakin only) | 0.899 | | |
+Height is lower than the body scale because the v1b hair is ~38% flatter above the hairline.
+
+## Known limits (accepted, deferred)
+- Side turn reaches about **3/4 only** (`dir` 1.0). A full profile is not built.
+- Look up / look down move eyes, brows, nose and mouth; the head does not rotate.
+- Breathing: default `standBreath` (shoulders 5.38 units, ~19 px at scale 3.2). Option `standBreath60` (8.60 units, ~30 px, about +60%) exists but is **NOT used** until approved.
+- Walk knee swing 51.5 / 42.4 / 51.0 units at frames 3/8, 4/8, 7/8. Options `lift` 20 (-9%) and `lift` 14 (-18%) exist; **not applied**.
+- Inherited from v1c (pixel diff 0, not fixed): a ~2–3 px dark wedge on the near fist in `sipCup`; at blink .75–1 the far closed lid fades into the nose shade; the glass sits by the near cheek, not on the lips (same as Natee).
+
+## Expression caution: friendlySmile
+Pakin's sharp v1c eyes and low brows make any smile read "knowing" easily. In v1c the friendlySmile looked slightly sly; v2 warms it only through expression data (brows lifted and arched, lower lids raised by the smile, pupils 1.08, wide open smile line, light blush .5). Keep it that way:
+- Use `friendlySmile` for the warm, trustworthy face. Do not mix it with `smirk` or lower its brows/blush in scenes meant to look friendly, or it turns villainous.
+- `smirk` (one-sided mouth, one brow up) and `coldStare` are the betrayal faces; don't use them where the audience should still trust him.
+- Check friendlySmile at real size in each new scene, because small brow changes flip the read.
+
+## Usage
+- Poses: `POSE.standStill`, `standBreath`, `standBreath60` (option), `sitChair`, `coffee`, `holdGlass`, `sipCup`, `sideTurn`, `lookUp`, `lookDown`, `handsEmpty`; walk via `{walk:1, ph:k/8, ...}`.
+- Expressions: neutral, tiredPolite, painHold, resolute, shock, betrayed, heldAnger, teary, forcedSmile, friendlySmile, smirk, coldStare (+ older happy, doubt, sadStill, exhausted, hesitate); speech mouths mm/ah/ee/oh/ou (`mouth`), `blink` 0..1.
+- Verify: `node render_pakin_v2.js png_v2`, `node verify_pakin_default.js`, bench `node bench_pakin_v2.js` (11–20 ms alone, 24–25 ms with Natee, under 33 ms).

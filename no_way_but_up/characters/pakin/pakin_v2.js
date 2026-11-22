@@ -645,4 +645,6 @@
   const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], holdGlass: ['grip', 'relax'], walk: ['relax', 'relax'], typing: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
 
   root.PAKIN2 = { EYE, headPathDbg: headPath, fyDbg: fy, SZ, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, footCycle, VERSION: 'pakin-v2', HAIR_NAMES: ['A'] };
+  // LOCKED default: PAKIN = the approved locked build (design v1c + v2 full set; walk armSwing 15 / armLift 7 / lift 28). Older globals stay for history.
+  root.PAKIN = Object.assign(root.PAKIN2, { LOCKED: 'v1c design / v2 set' });
 })(typeof window !== 'undefined' ? window : globalThis);
