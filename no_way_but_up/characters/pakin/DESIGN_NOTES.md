@@ -126,3 +126,33 @@ Unchanged by the face edit: 387 vs Natee 361 = **x1.072** (>= 1.07).
 
 ## Timing (full 1080x1920 frame, 3 runs)
 Pakin v1c alone 9.6 - 20.2 ms; Pakin + Natee walking 23.6 - 26.3 ms. Under 33 ms.
+
+## v2 — full set (design locked = v1c)
+
+Files: `pakin_v2.js` (global `PAKIN2`), `pakin_v2_test.html`, `render_pakin_v2.js`, `bench_pakin_v2.js`, `png_v2/`. v1/v1b/v1c untouched.
+
+Changes vs v1c (expression data only; no geometry, colour or outline change):
+- `friendlySmile` made warmer: brows lifted and arched `[-14.2,-2,.85]`, smile-raised lower lid `lid [-.06,.2]`, pupils 1.08, wider smile `w 10.2 c .9`, light cheek warmth `blush .5`.
+- New `smirk`: one brow raised, lids half-lowered, look aside, one-sided mouth (`m.sk` lifts only the facing-side corner).
+- New `coldStare`: flat low brows, heavy lids, small pupils (.82), flat closed mouth, `tense .5`.
+- `HANDS.walk` added; `VERSION 'pakin-v2'`.
+
+Poses: standStill, standBreath (exhale/mid/inhale), walk 8 frames (Natee v6 values armSwing 15, armLift 7, lift 28), sitChair, holdGlass, sipCup, sideTurn, lookUp, lookDown, handsEmpty. Option (not default): `standBreath60`.
+Expressions: neutral, tiredPolite, painHold, resolute, shock, betrayed, heldAnger, teary, forcedSmile, friendlySmile, smirk, coldStare; mouths mm/ah/ee/oh/ou; blink 0/.4/.75/1/.5.
+
+| Measurement | Value |
+|---|---|
+| Pixel diff vs v1c (standStill, facing left, sit, glass, sip, tiredPolite, painHold, resolute, mouth oh, blink; @3.2 and @5.5) | 0 px in all 20 |
+| Pixel diff friendlySmile (intended change) | 6,994 px @3.2 / 19,611 px @5.5 |
+| Breathing shoulder rise, current / option +60% | 5.38 / 8.60 units (18.8 / 30.0 px @3.2) |
+| Knee offset from hip–ankle line, frames 1–8 (lift 28) | 25.3 45.2 51.5 42.4 29.4 46.8 51.0 39.4 (same as Natee v6 in rig units) |
+| Same, lift 20 option | 25.3 41.1 46.7 37.8 29.4 42.8 46.2 34.4 (-9%) |
+| Same, lift 14 option | 25.3 37.6 42.5 33.7 29.4 39.4 41.9 29.9 (-18%) |
+| ms/frame 1080x1920 | stand 13–15, walk 15–17, half-body 17–20, sit 11–12, glass 13, sip 13–15, smirk 19, with Natee 24–25 |
+| Walk mp4 | 1080x1920, 30 fps, 90 frames, 3.00 s |
+
+Problems found (reported, not fixed):
+1. sipCup: a small dark wedge (~2–3 px at real size) on the near fist over the glass. Inherited from v1c (diff 0).
+2. Blink at .75 and 1: the far closed lid fades into the nose shading and reads as a small smudge by the nose bridge. Inherited from v1c.
+3. Walk 3/8, 4/8, 7/8: swing knee kicks out clearly. lift 20 / 14 options shown in `pakin_v2_H_walk_knee_swing_OPTION.png`; not applied.
+4. sipCup: the glass sits at the near cheek beside the mouth rather than on the lips (same placement as Natee v6b).
