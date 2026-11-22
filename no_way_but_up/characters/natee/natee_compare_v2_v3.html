@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v2 vs v3</title><style>body{margin:0}</style></head><body><canvas id="cv"></canvas>
+<script src="natee_v2.js"></script><script src="props_v2.js"></script><script src="natee_v3.js"></script><script src="props_v3.js"></script>
+<script>
+const cv = document.getElementById('cv'), BG = '#b9c6d3';
+const lab = (c, t, x, y) => { c.font = '22px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); };
+const ver = { v2: { N: NATEE, st: n => { const s = NATEE.POSE.stand(.4); s.E = n; s.handN = 'relax'; s.handF = 'relax'; return s; } }, v3: { N: NATEE3, st: n => { const s = NATEE3.POSE.stand(.4); s.E = n; s.handN = 'relax'; s.handF = 'relax'; return s; } } };
+window.render = () => {
+  const W = 2160, c = (cv.width = W, cv.height = 1200 + 400, cv.getContext('2d')); c.fillStyle = BG; c.fillRect(0, 0, W, 1600);
+  ['v2', 'v3'].forEach((k, i) => { const v = ver[k]; c.save(); c.beginPath(); c.rect(i * 1080, 0, 1080, 1200); c.clip(); c.fillStyle = '#9fadbb'; c.fillRect(i * 1080, 1140, 1080, 60);
+    v.N.draw(c, i * 1080 + 540, 1140, 3.2, v.st('tiredPolite')); c.restore(); lab(c, k + ' - stand, full body at real size (1080x1920 frame, scale 3.2; crop of the frame)', i * 1080 + 16, 34); });
+  [['tiredPolite', 0], ['painHold', 1], ['resolute', 2]].forEach(([e, j]) => ['v2', 'v3'].forEach((k, i) => { const v = ver[k], x = (j * 2 + i) * 360, y = 1200, sc = 5.5; const st = v.st(e), s0 = v.N.rig(st);
+    c.save(); c.beginPath(); c.rect(x, y, 360, 400); c.clip(); c.fillStyle = BG; c.fillRect(x, y, 360, 400); v.N.draw(c, x + 180 - s0.head[0] * sc, y + 215 - s0.head[1] * sc, sc, st); c.restore(); c.strokeStyle = '#2a3140'; c.strokeRect(x, y, 360, 400); lab(c, k + ' ' + e, x + 8, y + 24); }));
+  return cv.toDataURL('image/png');
+};
+</script></body></html>

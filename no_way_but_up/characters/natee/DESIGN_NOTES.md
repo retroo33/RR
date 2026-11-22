@@ -82,3 +82,37 @@ v2 ≈ 3.5–4 เท่าของ v1. งบรวม 33 ms/ฉาก (2 ต�
 - แสงบนซ้ายคงที่ ยังไม่ผูกกับ LOOKS ต่อฉาก (ฉากที่แสงมาจากทิศอื่นต้องแก้ `LT` + สีเงา)
 - ปากเป็นเส้น/วงรีทึบเท่านั้น (ไม่มีลิปซิงก์); ถุงใต้ตา/รอยข้างปากเป็นเงาจาง
 - ยังไม่ได้ตรวจผ่านฉากจริง/กล้อง/ซับ (ไม่ใช่ขอบเขตงานนี้)
+
+---
+
+# v3 — drawing style matched to the reference (style only)
+
+Files (all new; v1/v2 untouched): `natee_v3.js`, `props_v3.js`, `natee_v3_test.html`, `render_natee_v3.js`, `natee_compare_v2_v3.html`, `render_compare_v2_v3.js`, `png_v3/`.
+Render: `node render_natee_v3.js png_v3` and `node render_compare_v2_v3.js png_v3/natee_v3_F_compare_v2_v3.png`. Bench: `node bench.js natee_v3.js`.
+
+## What changed vs v2
+- Outline: thin brown-gray `#43352f` (not black), ~3 px at ~1040 px tall; weight varies slightly via a static wobble hash (constant per pose, no per-frame jitter).
+- Colour: flat muted pastel; only a few light shade spots (elbow/knee wedges gated by bend, one torso sliver). One light direction. No 2-tone shading, no highlights.
+- Grain: per-colour pre-baked CanvasPatterns built once in `setTexture`/`bakePatterns` (grain only, no blotches).
+- Face: big white circle + big black dot, no highlights; line brows; small-line mouth; cheeks only on smiling expressions; `lookX`/`lookY` move the pupil; `blink`/`autoBlink`. Eyelid shapes kept on exhausted, sadStill, painHold, tiredPolite. Mouth-side and eye-bag lines removed. tiredPolite mouth is flat/slightly down; doubt and hesitate flat or shifted, no smirk.
+- Proportions: head ~1/5 of height, slim body, long legs, slender arms, simple hands with a clear thumb.
+- Hair: one flat mass + 5 darker strand lines.
+- Outfit: two-wing collar, one button row, chest pocket, cuff edge, small elbow/hem shapes.
+- Fixes: upright relaxed stand (arms hang, hands off thighs); upright walk, arms opposite to legs, stride 24; near arm no longer oversized and no wedge over the torso in the half-body shot.
+- Joints: same v2 rig and union-of-capsules method (outline pass, then fill pass), so no seam lines; checked at 3x in `natee_v3_C_joints_zoom3x.png` (stand, walkPass, coffee, sitChair).
+
+## Performance (ms per draw incl. getImageData, headless software canvas, 3 runs; relative only)
+| case | v2 | v3 |
+|---|---|---|
+| stand @2.6 | 6.0 / 6.1 / 6.2 | 3.0 / 3.8 / 3.0 |
+| walkPass @2.6 | 6.0 / 6.5 / 6.1 | 3.3 / 3.3 / 3.2 |
+| stand-far @1.2 | 3.4 / 3.2 / 3.4 | 1.7 / 1.7 / 1.8 |
+| stand @3.2 | 6.5 / 6.5 / 6.2 | 3.8 / 4.2 / 3.8 |
+v3 is about 45% cheaper. Two characters ≈ 7 ms of the 33 ms budget in this environment.
+
+## Limitations
+- Grain is per-colour patterns, not one overlay layer on the whole character; very close zoom may show tile repetition.
+- Wobble is static per pose; a pose change changes the wobble, which can read as a small shimmer.
+- Small step at the waist/pelvis on the near side in the half-body shot; stand legs still read slightly bent at the knee.
+- Labels in PNGs are English (no Thai font in the render machine).
+- Subtitle colour `#9FD3F5` is still provisional.
