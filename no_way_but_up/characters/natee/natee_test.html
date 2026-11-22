@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE test</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="natee.js"></script><script src="props.js"></script>
+<script>
+const N = NATEE, P = NATEE_PROPS, cv = document.getElementById('cv');
+const BG = '#c9d4de', GROUND = '#a9b7c4';
+const POSES = [
+  ['stand', 'stand'], ['walkPass', 'walk - mid-step (passing)'], ['walkContact', 'walk - contact'], ['sitChair', 'sit on chair'], ['sitFloor', 'sit on floor'],
+  ['walkBox', 'walk carrying box'], ['armRaise', 'arm raised / elbow bent'], ['coffee', 'hold coffee cup'], ['typing', 'typing'], ['mouse', 'mouse click'],
+  ['doc', 'hold document'], ['phone', 'hold phone'], ['wallet', 'hold wallet']];
+function propsFor(name) {
+  switch (name) {
+    case 'sitChair': return { F: [P.chair()] };
+    case 'sitFloor': return { F: [P.floor()] };
+    case 'typing': case 'mouse': return { F: [P.chair(), P.desk()] };
+    case 'walkBox': return { mid: [P.box()] };
+    case 'coffee': return { N: [P.cup('N')] };
+    case 'doc': return { mid: [P.doc()] };
+    case 'phone': return { N: [P.phone('N')] };
+    case 'wallet': return { mid: [P.wallet()] };
+  } return {};
+}
+function stateFor(name, E, t) { const st = N.POSE[name](t || 0.4); st.E = E || 'neutral'; st.props = propsFor(name); st.handN = N.HANDS[name][0]; st.handF = N.HANDS[name][1]; return st; }
+function label(c, txt, x, y, sz) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(txt, x, y); }
+function sheetPoses() {
+  const cw = 290, ch = 420, cols = 5, rows = 3; cv.width = cw * cols; cv.height = ch * rows + 36; const c = cv.getContext('2d');
+  c.fillStyle = BG; c.fillRect(0, 0, cv.width, cv.height); label(c, 'NATEE - pose sheet (all poses, neutral face)', 12, 24, 18);
+  POSES.forEach(([n, lab], i) => { const x = (i % cols) * cw, y = 36 + Math.floor(i / cols) * ch;
+    c.fillStyle = i % 2 ? '#c2cdd8' : '#cdd7e1'; c.fillRect(x, y, cw, ch); c.fillStyle = GROUND; c.fillRect(x, y + ch - 52, cw, 52);
+    N.draw(c, x + cw * (n === 'typing' || n === 'mouse' || n === 'sitChair' ? .34 : .42), y + ch - 52, 1, stateFor(n, 'neutral')); label(c, lab, x + 8, y + 18); });
+}
+function sheetExpr() {
+  const names = ['neutral'].concat(N.EXPR_NAMES), cw = 330, ch = 360, cols = 5, rows = 2; cv.width = cw * cols; cv.height = ch * rows + 36; const c = cv.getContext('2d');
+  c.fillStyle = BG; c.fillRect(0, 0, cv.width, cv.height); label(c, 'NATEE - expressions (bust, 2.6x)', 12, 24, 18);
+  names.forEach((n, i) => { const x = (i % cols) * cw, y = 36 + Math.floor(i / cols) * ch; c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); c.fillStyle = i % 2 ? '#c2cdd8' : '#cdd7e1'; c.fillRect(x, y, cw, ch);
+    const st = stateFor('stand', n, 0.4); const sc = 2.6; const s0 = N.rig(st); N.draw(c, x + cw * .5 - s0.head[0] * sc, y + ch * .44 - s0.head[1] * sc, sc, st); c.restore(); label(c, n, x + 8, y + 20); });
+}
+function sheetJoints() {
+  const poses = ['stand', 'walkPass', 'coffee', 'sitChair'], js = [['shN', 'shoulder'], ['elN', 'elbow'], ['wrN', 'wrist'], ['hpN', 'hip'], ['knN', 'knee'], ['anN', 'ankle']];
+  const cs = 300, big = 3; cv.width = cs * 6; cv.height = cs * 4 + 36; const c = cv.getContext('2d');
+  c.fillStyle = BG; c.fillRect(0, 0, cv.width, cv.height); label(c, 'NATEE - joint zoom 3x (near-side joints; no seam lines expected)', 12, 24, 18);
+  poses.forEach((pn, r) => { const off = document.createElement('canvas'); off.width = 1500; off.height = 1500; const oc = off.getContext('2d'); oc.fillStyle = BG; oc.fillRect(0, 0, 1500, 1500);
+    const ox = 640, oy = 1260; const st = stateFor(pn, 'neutral', 0.4); const s = N.draw(oc, ox, oy, big, st);
+    js.forEach(([k, lab], i) => { const p = s.world(s[k]); const x = i * cs, y = 36 + r * cs; c.drawImage(off, p[0] - cs / 2, p[1] - cs / 2, cs, cs, x, y, cs, cs); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, cs, cs); label(c, pn + ' / ' + lab, x + 6, y + 18, 14); }); });
+}
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, joints: sheetJoints })[w](); return cv.toDataURL('image/png'); };
+</script></body></html>

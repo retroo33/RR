@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v6b</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="natee_v5h.js"></script><script src="props_v5h.js"></script><script src="natee_v6.js"></script><script src="props_v6.js"></script><script src="natee_v6b.js"></script><script src="props_v6b.js"></script>
+<script>
+const N = NATEE6B, P = NATEE_PROPS6B, cv = document.getElementById('cv'), BG = '#b9c6d3', GROUND = '#9fadbb';
+const T_EXH = 2.05, T_INH = .683;
+function propsFor(name) {
+  switch (name) {
+    case 'sitChair': return { F: [P.chair()] };
+    case 'coffee': case 'sipCup': return { N: [P.cup('N')] };
+    case 'walkBox': return { mid: [P.box()] };
+  } return {};
+}
+function stateFor(name, E, t, extra, mod) {
+  const Nn = mod || N; const st = Object.assign(Nn.POSE[name](t === undefined ? .4 : t), extra || {}); st.E = E || 'neutral'; st.hair = 'A'; st.props = propsFor(name);
+  const h = Nn.HANDS[name] || ['relax', 'relax']; st.handN = h[0]; st.handF = h[1]; return st;
+}
+function label(c, txt, x, y, sz) { c.font = (sz || 15) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(txt, x, y); }
+function mk(w, h, bg) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = bg || BG; c.fillRect(0, 0, w, h); return c; }
+const walkSt = k => ({ t: .4, walk: 1, ph: k / 8, lean: .02, dir: .6, armSwing: 15, armLift: 7 });
+const POSES = [
+  ['standStill', 'stand still (no breath)', () => stateFor('standStill', 'neutral', 0)],
+  ['b1', 'stand breathing - exhale', () => stateFor('standBreath', 'neutral', T_EXH)],
+  ['b2', 'stand breathing - mid', () => stateFor('standBreath', 'neutral', 1.37)],
+  ['b3', 'stand breathing - inhale', () => stateFor('standBreath', 'neutral', T_INH)],
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => ['w' + k, 'walk cycle ' + (k + 1) + '/8 (ph ' + (k / 8) + ')', () => { const st = Object.assign(walkSt(k), { E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax' }); return st; }]),
+  ['sitChair', 'sit on chair', () => stateFor('sitChair', 'neutral')],
+  ['coffee', 'hold cup (chest)', () => stateFor('coffee', 'neutral')],
+  ['sipCup', 'raise cup to mouth', () => stateFor('sipCup', 'neutral')],
+  ['sideTurn', 'turn to the side (dir 1.0)', () => stateFor('sideTurn', 'neutral')],
+  ['lookUp', 'chin up (look up)', () => stateFor('lookUp', 'neutral')],
+  ['lookDown', 'chin down (look down)', () => stateFor('lookDown', 'neutral')],
+  ['handsEmpty', 'both hands empty, open', () => stateFor('handsEmpty', 'neutral')]
+];
+function sheetPoses() {
+  const cw = 300, ch = 520, cols = 7, rows = 3, c = mk(cw * cols, ch * rows + 36); label(c, 'NATEE v6b - pose contact sheet (scale 1.3, neutral face, hair A)', 12, 24, 18);
+  POSES.forEach(([n, lab, f], i) => { const x = (i % cols) * cw, y = 36 + Math.floor(i / cols) * ch; c.fillStyle = i % 2 ? '#b2c0cf' : '#bac7d4'; c.fillRect(x, y, cw, ch); c.fillStyle = GROUND; c.fillRect(x, y + ch - 56, cw, 56);
+    const st = f(); N.draw(c, x + cw * (n === 'sitChair' ? .36 : .45), y + ch - 56, 1.3, st); label(c, lab, x + 8, y + 18, 14); c.strokeStyle = '#2a3140'; c.strokeRect(x, y, cw, ch); });
+}
+const EXPS = [['neutral', {}], ['tiredPolite', {}], ['painHold', {}], ['resolute', {}], ['shock', {}], ['betrayed', {}], ['heldAnger', {}], ['teary', {}], ['forcedSmile', {}],
+  ['mouth mm (closed, speech)', { mouth: 'mm' }], ['mouth ah', { mouth: 'ah' }], ['mouth ee', { mouth: 'ee' }], ['mouth oh', { mouth: 'oh' }], ['mouth ou', { mouth: 'ou' }],
+  ['blink 0.0 (open)', { blink: 0 }], ['blink 0.4', { blink: .4 }], ['blink 0.75', { blink: .75 }], ['blink 1.0 (closed)', { blink: 1 }], ['blink 0.5 (reopen)', { blink: .5 }]];
+function bust(c, E, extra, x, y, cs, sc) { const st = stateFor('stand', E, .4, extra), s0 = N.rig(st); c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - s0.head[0] * sc, y + cs * .64 - s0.head[1] * sc, sc, st); c.restore(); }
+function sheetExpr() {
+  const cs = 400, cols = 5, rows = 4, c = mk(cs * cols, cs * rows + 36); label(c, 'NATEE v6b - expressions, speech mouths, blink (1:1 at half-body scale 5.5, hair A)', 12, 24, 18);
+  EXPS.forEach(([n, ex], i) => { const x = (i % cols) * cs, y = 36 + Math.floor(i / cols) * cs; const E = n.startsWith('mouth') || n.startsWith('blink') ? 'neutral' : n; bust(c, E, ex, x, y, cs, 5.5); c.strokeStyle = '#2a3140'; c.strokeRect(x, y, cs, cs); label(c, n, x + 8, y + 18, 14); });
+}
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+function zoomCell(c, st, big, pt, x, y, size, lab) {
+  const s0 = N.rig(st), p = pt(s0); c.save(); c.beginPath(); c.rect(x, y, size, size); c.clip(); c.fillStyle = BG; c.fillRect(x, y, size, size);
+  N.draw(c, x + size / 2 - p[0] * big, y + size / 2 - p[1] * big, big, st); c.restore(); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, size, size); label(c, lab, x + 6, y + 18, 14);
+}
+const JP = [['walk (mid-step)', () => Object.assign(walkSt(1), { E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax' })], ['sit on chair', () => stateFor('sitChair', 'neutral')], ['raise cup', () => stateFor('sipCup', 'neutral')]];
+const JN = [['sh', 'shoulder'], ['el', 'elbow'], ['wr', 'wrist'], ['hp', 'hip'], ['kn', 'knee'], ['an', 'ankle']];
+function sheetJoints(side) {
+  const cs = 300, c = mk(cs * 6, cs * 3 + 36); label(c, 'NATEE v6b - joint zoom 3x, ' + (side === 'N' ? 'NEAR' : 'FAR') + ' side (walk / sit / raise cup)', 12, 24, 18);
+  JP.forEach(([pl, f], r) => JN.forEach(([k, lab], i) => zoomCell(c, f(), 3, s => s[k + side], i * cs, 36 + r * cs, cs, pl + ' / ' + lab + ' ' + side)));
+}
+function frame(c, x0, st, sc, gy, ox, title) {
+  c.save(); c.beginPath(); c.rect(x0, 0, 1080, 1920); c.clip(); c.fillStyle = BG; c.fillRect(x0, 0, 1080, 1920); c.fillStyle = GROUND; c.fillRect(x0, 1640, 1080, 280); N.draw(c, x0 + ox, gy, sc, st); c.restore();
+  label(c, title, x0 + 14, 40, 22); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x0, 0, 1080, 1920);
+}
+function real1() { const c = mk(2160, 1920); frame(c, 0, stateFor('standStill', 'tiredPolite', 0), 5.5, 2250, 540, 'stand still - half body, scale 5.5, tiredPolite'); frame(c, 1080, Object.assign(walkSt(2), { E: 'neutral', hair: 'A', props: {}, handN: 'relax', handF: 'relax' }), 3.2, 1640, 540, 'walk cycle (frame 3/8) - full body, scale 3.2'); }
+function real2() { const c = mk(2160, 1920); frame(c, 0, stateFor('sitChair', 'tiredPolite'), 3.2, 1640, 440, 'sit on chair - scale 3.2, tiredPolite'); frame(c, 1080, stateFor('sipCup', 'neutral'), 3.2, 1640, 540, 'raise cup to mouth - scale 3.2'); }
+
+const OLD = NATEE6;
+function stateOld(name, E) { const st = Object.assign(OLD.POSE[name](.4), {}); st.E = E || 'neutral'; st.hair = 'A'; st.props = propsFor(name); const h = OLD.HANDS[name] || ['relax', 'relax']; st.handN = h[0]; st.handF = h[1]; return st; }
+function cell(c, Nm, st, big, pt, x, y, size, lab) { const s0 = Nm.rig(st), p = pt(s0); c.save(); c.beginPath(); c.rect(x, y, size, size); c.clip(); c.fillStyle = BG; c.fillRect(x, y, size, size); Nm.draw(c, x + size / 2 - p[0] * big, y + size / 2 - p[1] * big, big, st); c.restore(); c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, size, size); label(c, lab, x + 6, y + 18, 14); }
+function cmpSit() {
+  const cs = 400, c = mk(cs * 4, cs * 2 + 36); label(c, 'sit pose BEFORE (v6) / AFTER (v6b): far knee + near hand - 1:1 (scale 3.2) and 3x (scale 9.6)', 12, 24, 17);
+  const rows = [['far knee', s => [(s.knN[0] + s.knF[0]) / 2 + 14, s.knN[1] + 26]], ['near hand', s => [s.wrN[0] + 12, s.wrN[1] + 14]]];
+  rows.forEach(([rl, pt], r) => [[OLD, stateOld('sitChair'), 3.2, 'BEFORE v6 1:1'], [N, stateFor('sitChair', 'neutral'), 3.2, 'AFTER v6b 1:1'], [OLD, stateOld('sitChair'), 9.6, 'BEFORE v6 3x'], [N, stateFor('sitChair', 'neutral'), 9.6, 'AFTER v6b 3x']].forEach(([Nm, st, big, lab], i) => cell(c, Nm, st, big, pt, i * cs, 36 + r * cs, cs, rl + ' - ' + lab)));
+}
+function cmpNeck() {
+  const cs = 400, c = mk(cs * 4, cs * 2 + 36); label(c, 'neck BEFORE (v6, top row) / AFTER (v6b, bottom row) - 8x', 12, 24, 17);
+  const L = [['stand', 'tiredPolite', {}], ['sideTurn', 'neutral', {}], ['sitChair', 'neutral', {}], ['lookDown', 'neutral', {}]];
+  [OLD, N].forEach((Nm, r) => L.forEach(([pn, E], i) => { const st = r ? stateFor(pn, E) : stateOld(pn, E); cell(c, Nm, st, 8, s => [(s.neck[0] + s.head[0]) / 2 + 2, (s.neck[1] + s.head[1]) / 2 + 12], i * cs, 36 + r * cs, cs, (r ? 'AFTER ' : 'BEFORE ') + pn + ' / ' + E); }));
+}
+function neckMatrix() {
+  const cs = 200, cols = 8, items = POSES.map(([n, lab, f]) => [lab, f()]).concat(EXPS.map(([n, ex]) => [n, Object.assign(stateFor('stand', n.startsWith('mouth') || n.startsWith('blink') ? 'neutral' : n), ex)]));
+  const rows = Math.ceil(items.length / cols), c = mk(cs * cols, cs * rows + 36); label(c, 'v6b neck + chin check, 6x: ' + POSES.length + ' poses, then ' + EXPS.length + ' expressions (every state)', 12, 24, 16);
+  items.forEach(([lab, st], i) => cell(c, N, st, 6, s => [(s.neck[0] + s.head[0]) / 2 + 3, (s.neck[1] + s.head[1]) / 2 + 12], (i % cols) * cs, 36 + Math.floor(i / cols) * cs, cs, lab.slice(0, 26)));
+}
+function breath() {
+  const cs = 420, c = mk(cs * 4, cs + 36); label(c, 'breathing: current standBreath vs OPTION +60% (standBreath60) - exhale | inhale, 3.2x; red line = exhale shoulder height', 12, 24, 16);
+  const pt = s => [s.neck[0], s.neck[1] - 10];
+  [['standBreath', 'current'], ['standBreath60', 'option +60%']].forEach(([pn, lab], r) => [T_EXH, T_INH].forEach((t, i) => cell(c, N, stateFor(pn, 'neutral', t), 3.6, pt, (r * 2 + i) * cs, 36, cs, lab + (i ? ' - inhale' : ' - exhale'))));
+  [0, 1, 2, 3].forEach(k => { const st = stateFor(k < 2 ? 'standBreath' : 'standBreath60', 'neutral', T_EXH), s = N.rig(st), y = 36 + cs / 2 + (s.shN[1] - (s.neck[1] - 10)) * 3.6; c.strokeStyle = 'rgba(220,40,40,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(k * cs, y); c.lineTo(k * cs + cs, y); c.stroke(); });
+}
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, jointsN: () => sheetJoints('N'), jointsF: () => sheetJoints('F'), real1, real2, cmpSit, cmpNeck, neckMatrix, breath })[w](); return cv.toDataURL('image/png'); };
+</script></body></html>
