@@ -1,0 +1,165 @@
+{
+ "sfx_marks": [],
+ "placed": [
+  {
+   "f": "S01_phakin_1.mp3",
+   "start": 0.3,
+   "end": 3.62
+  },
+  {
+   "f": "S01_natee_1.mp3",
+   "start": 4.07,
+   "end": 6.84
+  },
+  {
+   "f": "S01_phakin_2.mp3",
+   "start": 7.29,
+   "end": 11.57
+  },
+  {
+   "f": "S01_natee_2.mp3",
+   "start": 12.02,
+   "end": 16.77
+  },
+  {
+   "f": "S01_phakin_3.mp3",
+   "start": 17.22,
+   "end": 19.42
+  },
+  {
+   "f": "S02_natee_1.mp3",
+   "start": 21.22,
+   "end": 24.77
+  },
+  {
+   "f": "S02_phakin_1.mp3",
+   "start": 25.22,
+   "end": 28.62
+  },
+  {
+   "f": "S02_natee_2.mp3",
+   "start": 29.07,
+   "end": 32.31
+  },
+  {
+   "f": "S02_phakin_2.mp3",
+   "start": 32.76,
+   "end": 33.75
+  },
+  {
+   "f": "S03_natee_1.mp3",
+   "start": 35.55,
+   "end": 37.98
+  },
+  {
+   "f": "S03_phakin_1.mp3",
+   "start": 38.43,
+   "end": 40.47
+  },
+  {
+   "f": "S03_natee_2.mp3",
+   "start": 40.92,
+   "end": 42.72
+  },
+  {
+   "f": "S03_phakin_2.mp3",
+   "start": 43.17,
+   "end": 45.28
+  },
+  {
+   "f": "S03_natee_3.mp3",
+   "start": 45.73,
+   "end": 47.85
+  },
+  {
+   "f": "S04_natee_1.mp3",
+   "start": 49.65,
+   "end": 51.77
+  },
+  {
+   "f": "S04_phakin_1.mp3",
+   "start": 52.22,
+   "end": 54.33
+  },
+  {
+   "f": "S04_natee_2.mp3",
+   "start": 54.78,
+   "end": 57.29
+  },
+  {
+   "f": "S04_phakin_2.mp3",
+   "start": 57.74,
+   "end": 62.34
+  },
+  {
+   "f": "S04_natee_3.mp3",
+   "start": 62.79,
+   "end": 65.22
+  },
+  {
+   "f": "S04_phakin_3.mp3",
+   "start": 65.67,
+   "end": 67.94
+  },
+  {
+   "f": "S05_natee_1.mp3",
+   "start": 71.24,
+   "end": 74.71
+  },
+  {
+   "f": "S06_natee_1.mp3",
+   "start": 76.51,
+   "end": 79.2
+  },
+  {
+   "f": "S06_natee_2.mp3",
+   "start": 79.65,
+   "end": 81.77
+  },
+  {
+   "f": "S07_meena_1.mp3",
+   "start": 83.57,
+   "end": 85.29
+  },
+  {
+   "f": "S07_natee_1.mp3",
+   "start": 85.74,
+   "end": 88.51
+  },
+  {
+   "f": "S07_meena_2.mp3",
+   "start": 88.96,
+   "end": 91.16
+  },
+  {
+   "f": "S07_natee_2.mp3",
+   "start": 91.61,
+   "end": 92.68
+  },
+  {
+   "f": "S07_meena_3.mp3",
+   "start": 93.13,
+   "end": 96.76
+  },
+  {
+   "f": "S08_natee_1.mp3",
+   "start": 98.56,
+   "end": 101.33
+  },
+  {
+   "f": "S08_natee_2.mp3",
+   "start": 101.78,
+   "end": 104.05
+  },
+  {
+   "f": "S09_natee_vo_1.mp3",
+   "start": 105.85,
+   "end": 109.33
+  },
+  {
+   "f": "S09_natee_vo_2.mp3",
+   "start": 109.78,
+   "end": 115.42
+  }
+ ]
+}
