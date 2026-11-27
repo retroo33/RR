@@ -114,14 +114,26 @@ const S01E2 = (() => {
       x.fillStyle = '#c3c1bb'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, -118, -PADT * .5 + 14, 236, 150, 22); x.fill(); x.stroke();
       x.fillStyle = 'rgba(70,70,76,.22)'; x.beginPath(); x.ellipse(0, -PADT * .5 + 14 + 76, 70, 58, 0, 0, 6.3); x.fill();
       x.strokeStyle = 'rgba(40,42,48,.28)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-90, -PADT * .5 + 40); x.quadraticCurveTo(-40, -PADT * .5 + 62, -96, -PADT * .5 + 100); x.stroke();
-      // bedside table + analogue alarm clock (no numerals: tick marks, hour + minute hands, one alarm pointer)
-      x.fillStyle = '#5a4a3a'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, BEDW / 2 + 24, -PADT * .5 + 6, 130, 130, 8); x.fill(); x.stroke();
-      const cx = BEDW / 2 + 24 + 65, cy = -PADT * .5 + 6 + 65;
-      x.fillStyle = '#8f949c'; x.beginPath(); x.arc(cx, cy, 52, 0, 6.3); x.fill(); x.stroke(); x.fillStyle = '#d9dbd8'; x.beginPath(); x.arc(cx, cy, 43, 0, 6.3); x.fill(); x.lineWidth = 1.8; x.stroke();
-      x.strokeStyle = '#2b3040'; x.lineWidth = 2.2; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, r0 = i % 3 ? 36 : 32; x.beginPath(); x.moveTo(cx + Math.sin(a) * r0, cy - Math.cos(a) * r0); x.lineTo(cx + Math.sin(a) * 40, cy - Math.cos(a) * 40); x.stroke(); }
-      const hand = (a, l, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(a) * l, cy - Math.cos(a) * l); x.stroke(); };
-      hand(6.2832 * (5.84 / 12), 22, 3.6, '#262b3a'); hand(6.2832 * (50 / 60), 31, 2.4, '#262b3a'); hand(6.2832 * (6.0 / 12), 26, 2, '#b8573f');   // placeholder time (ten minutes before the alarm pointer); user fixes the real time
-      x.fillStyle = '#262b3a'; x.beginPath(); x.arc(cx, cy, 3.2, 0, 6.3); x.fill();
+      // bedside table (right of the pillow) + twin-bell analogue alarm clock STANDING ON the table (not on the wall): two bells + striker + top button, two legs, no numerals.
+      // The face is drawn square to the camera (readable) while the base sits on the table. Time (user rule: no time in the storyboard -> 7:00): alarm pointer at 7, real time 6:50, hour hand near 7.
+      const TBL = { x: BEDW / 2 + 22, y: -PADT * .5 + 6, w: 142, h: 210 };
+      x.fillStyle = '#5a4a3a'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, TBL.x, TBL.y, TBL.w, TBL.h, 8); x.fill(); x.stroke();
+      x.strokeStyle = 'rgba(20,14,10,.35)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(TBL.x + 10, TBL.y + TBL.h - 12); x.lineTo(TBL.x + TBL.w - 10, TBL.y + TBL.h - 12); x.stroke();   // table edge line
+      const cx = TBL.x + TBL.w / 2, cy = TBL.y + 112, R = 46;
+      x.fillStyle = 'rgba(15,12,10,.35)'; x.beginPath(); x.ellipse(cx + 4, cy + R + 14, R * .9, 8, 0, 0, 6.3); x.fill();            // contact shadow on the table
+      x.fillStyle = '#7d8189'; x.strokeStyle = OL; x.lineWidth = 3;
+      for (const sx of [-1, 1]) { x.beginPath(); x.moveTo(cx + sx * 20, cy + R - 4); x.lineTo(cx + sx * 34, cy + R + 14); x.lineTo(cx + sx * 24, cy + R + 14); x.lineTo(cx + sx * 12, cy + R - 4); x.closePath(); x.fill(); x.stroke(); }   // legs
+      for (const sx of [-1, 1]) { x.beginPath(); x.arc(cx + sx * 31, cy - R + 2, 19, Math.PI, 0); x.closePath(); x.fillStyle = '#9ea3ab'; x.fill(); x.stroke(); }   // two bells
+      x.beginPath(); x.moveTo(cx - 6, cy - R - 20); x.lineTo(cx - 3, cy - R - 3); x.moveTo(cx + 6, cy - R - 20); x.lineTo(cx + 3, cy - R - 3); x.stroke();                // bell stands
+      x.fillStyle = '#d9dbd8'; x.fillRect(cx - 3, cy - R - 34, 6, 14); x.strokeRect(cx - 3, cy - R - 34, 6, 14); x.beginPath(); x.moveTo(cx - 9, cy - R - 34); x.lineTo(cx + 9, cy - R - 34); x.stroke();   // top button + striker bar
+      x.fillStyle = '#8f949c'; x.beginPath(); x.arc(cx, cy, R, 0, 6.3); x.fill(); x.stroke(); x.fillStyle = '#e3e4e0'; x.beginPath(); x.arc(cx, cy, R - 7, 0, 6.3); x.fill(); x.lineWidth = 1.8; x.stroke();
+      x.strokeStyle = '#2b3040'; x.lineWidth = 2.2; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, r0 = i % 3 ? R - 15 : R - 19; x.beginPath(); x.moveTo(cx + Math.sin(a) * r0, cy - Math.cos(a) * r0); x.lineTo(cx + Math.sin(a) * (R - 11), cy - Math.cos(a) * (R - 11)); x.stroke(); }
+      const hand = (a, l, w, col, tail) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - Math.sin(a) * (tail || 0), cy + Math.cos(a) * (tail || 0)); x.lineTo(cx + Math.sin(a) * l, cy - Math.cos(a) * l); x.stroke(); x.lineCap = 'round'; };
+      const A = h => h / 12 * 6.2832;
+      hand(A(7.0), 15, 2, '#c9a227', 0);                                  // alarm pointer: set to 7 (thin, short, gold)
+      hand(A(6 + 50 / 60), 20, 5.6, '#1d2233', 4);                        // hour hand: 6:50 -> just short of 7 (thick, short, dark navy)
+      hand(50 / 60 * 6.2832, 31, 2.6, '#d4552e', 6);                      // minute hand: 50 min (thin, long, orange-red)
+      x.fillStyle = '#1d2233'; x.beginPath(); x.arc(cx, cy, 3.6, 0, 6.3); x.fill();
       // window light on the floor, from the right (cool, pale): a slanted patch crossing the foot of the bed
       g = x.createLinearGradient(TB.x0 + TB.w, 240, TB.x0 + TB.w - 380, 360); g.addColorStop(0, 'rgba(176,192,214,.20)'); g.addColorStop(1, 'rgba(176,192,214,0)'); x.fillStyle = g;
       x.beginPath(); x.moveTo(TB.x0 + TB.w, 160); x.lineTo(TB.x0 + TB.w - 420, 330); x.lineTo(TB.x0 + TB.w - 380, 520); x.lineTo(TB.x0 + TB.w, 470); x.closePath(); x.fill();
