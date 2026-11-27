@@ -90,7 +90,7 @@ const S01E2 = (() => {
   /* ---------- S01-1 layer: the bed seen from the ceiling (world: x 0 = bed centre line, y 0 = head end of the mattress) ---------- */
   const R0 = N.rig(stN(.4)), HEADY = R0.head[1] * S, FOOTY = Math.max(R0.anN ? R0.anN[1] : 0, R0.anF ? R0.anF[1] : 0) * S;   // rig units * S, y up = negative
   const BODYLEN = FOOTY - HEADY;                                                                                                   // head centre -> ankle (world units)
-  const BEDW = 360, BEDL = Math.round(BODYLEN * 1.32), PADT = 70;                                                                  // mattress length / head-end margin
+  const BEDW = 270, BEDL = Math.round(BODYLEN * 1.32), PADT = 70;                                                                  // mattress length / head-end margin
   const TB = { w: 900, h: BEDL + 1000, x0: -450, y0: -PADT - 560, k: 2 };   // y0 high enough that the ceiling camera never sees black above the wall
   const clockY = 60, CLK = { x: 300, y: 40 };                                                                                       // bedside table (right of the pillow)
   let TOPBED = null;
@@ -111,15 +111,15 @@ const S01E2 = (() => {
       x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const sy = 140 + hash(i * 8.2) * (BEDL - 200), sx = -BEDW / 2 + 24 + hash(i * 2.9) * (BEDW - 60); x.beginPath(); x.moveTo(sx, sy + 3); x.quadraticCurveTo(sx + 36, sy - 4, sx + 70, sy + 2); x.stroke(); }
       // the side he did not use stays flat: left half smooth already (no creases drawn on x < -BEDW/2 + 20 ... kept light by omission)
       // pillow (one head dent), centred on the head
-      x.fillStyle = '#c3c1bb'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, -118, -PADT * .5 + 14, 236, 150, 22); x.fill(); x.stroke();
-      x.fillStyle = 'rgba(70,70,76,.22)'; x.beginPath(); x.ellipse(0, -PADT * .5 + 14 + 76, 70, 58, 0, 0, 6.3); x.fill();
-      x.strokeStyle = 'rgba(40,42,48,.28)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-90, -PADT * .5 + 40); x.quadraticCurveTo(-40, -PADT * .5 + 62, -96, -PADT * .5 + 100); x.stroke();
+      x.fillStyle = '#c3c1bb'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, -95, -PADT * .5 + 14, 190, 140, 22); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(70,70,76,.22)'; x.beginPath(); x.ellipse(0, -PADT * .5 + 14 + 72, 60, 54, 0, 0, 6.3); x.fill();
+      x.strokeStyle = 'rgba(40,42,48,.28)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-76, -PADT * .5 + 40); x.quadraticCurveTo(-34, -PADT * .5 + 62, -80, -PADT * .5 + 100); x.stroke();
       // bedside table (right of the pillow) + twin-bell analogue alarm clock STANDING ON the table (not on the wall): two bells + striker + top button, two legs, no numerals.
       // The face is drawn square to the camera (readable) while the base sits on the table. Time (user rule: no time in the storyboard -> 7:00): alarm pointer at 7, real time 6:50, hour hand near 7.
-      const TBL = { x: BEDW / 2 + 22, y: -PADT * .5 + 6, w: 142, h: 210 };
+      const TBL = { x: BEDW / 2 + 14, y: -PADT * .5 + 6, w: 118, h: 190 };
       x.fillStyle = '#5a4a3a'; x.strokeStyle = OL; x.lineWidth = 3; rr(x, TBL.x, TBL.y, TBL.w, TBL.h, 8); x.fill(); x.stroke();
       x.strokeStyle = 'rgba(20,14,10,.35)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(TBL.x + 10, TBL.y + TBL.h - 12); x.lineTo(TBL.x + TBL.w - 10, TBL.y + TBL.h - 12); x.stroke();   // table edge line
-      const cx = TBL.x + TBL.w / 2, cy = TBL.y + 112, R = 46;
+      const cx = TBL.x + TBL.w / 2, cy = TBL.y + 104, R = 40;
       x.fillStyle = 'rgba(15,12,10,.35)'; x.beginPath(); x.ellipse(cx + 4, cy + R + 14, R * .9, 8, 0, 0, 6.3); x.fill();            // contact shadow on the table
       x.fillStyle = '#7d8189'; x.strokeStyle = OL; x.lineWidth = 3;
       for (const sx of [-1, 1]) { x.beginPath(); x.moveTo(cx + sx * 20, cy + R - 4); x.lineTo(cx + sx * 34, cy + R + 14); x.lineTo(cx + sx * 24, cy + R + 14); x.lineTo(cx + sx * 12, cy + R - 4); x.closePath(); x.fill(); x.stroke(); }   // legs
@@ -148,17 +148,17 @@ const S01E2 = (() => {
     ctx.restore();
   }
   // ceiling camera: nothing rotates, the camera looks straight down; Natee front view = lying on his back with the head toward the top of the frame
-  const T1 = { z: 1.0, push: .065 };
+  const T1 = { z: 1.5, push: .065, cx: 45, headY: .20 };   // zoom 1.5 -> 1.6 (push-in 6.5 %), head at y .20 of the frame, camera x shifted so the bed and the bedside table both fit
   function drawShot1(t, t0, t1) {
     if (!TOPBED || TOPBED.rs !== RS) { buildTopBed(); TOPBED.rs = RS; }
     const u = clamp((t - t0) / (t1 - t0)), k = u * u * (3 - 2 * u), z = T1.z * (1 + T1.push * k);
     const headWY = 0, drawGY = headWY - HEADY;                                  // world y of the head centre = 0 (on the pillow)
-    const cx = 0, cy = BODYLEN * .5 - 40;                                       // frame the whole body on the bed
+    const cx = T1.cx, cy = (.5 - T1.headY) * H / T1.z;                         // head (world y 0) sits at T1.headY of the frame at the start of the shot
     camera.x = cx; camera.y = cy; camera.zoom = z; camera.rotation = 0; camera.sx = 0; camera.sy = 0;
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
     ctx.drawImage(TOPBED, TB.x0, TB.y0, TB.w, TB.h);
     const st = natee1(t); const rig = N.draw(ctx, 0, drawGY, S, st);
-    blanket(-BEDW / 2 + 8, headWY + (R0.shN ? (R0.shN[1] - R0.head[1]) * S : 150) + 120, BEDW - 16, BEDL - 130);
+    const bY = headWY + (R0.shN ? (R0.shN[1] - R0.head[1]) * S : 150) + 120; blanket(-BEDW / 2 + 8, bY, BEDW - 16, (BEDL - 12) - bY);   // ends inside the mattress (mattress end = BEDL - 4)
     ctx.restore();
     ST.t = t; ST.shot = 1; ST.rig = rig; ST.cam = { cx, cy, z };
   }
@@ -208,7 +208,7 @@ const S01E2 = (() => {
     ST.toScreen = (wx, wy) => [W / 2 + (wx - cx) * z, H / 2 + (wy - cy) * z];
   }
   const ST = (window.S01E2_STATE = {});
-  ST.layout = { BODYLEN, BEDL, HEADY, FOOTY, HEAD3 };
+  ST.layout = { BODYLEN, BEDL, HEADY, FOOTY, HEAD3, GY, S, SEAT_X, NB_X, CAB_TOP, CAB, DOOR, WIN, BED };
   return { drawShot1, drawShot3, drawRoom, drawRoomCheck, ST };
 })();
 window.S01E2 = S01E2;
