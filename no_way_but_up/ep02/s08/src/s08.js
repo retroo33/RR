@@ -276,9 +276,9 @@ const S08E2 = (() => {
   }
 
   /* ---------- sitting on the bed: shared pose + camera for shots 3..8 ---------- */
-  const PS = .55;   // phone size with Natee in frame: length ~0.65 of his head height (was ~1.0)
+  const PS = .30;   // THE one phone-size constant (held, resting, flat on the bed): phone height = 98*PS = ~29 rig units, about one hand length (wrist to fingertip ~27 units) as for a real phone in a real hand
   const HOLD = [66, -126];   // phone centre in rig units while held
-  function phoneWorld(c, p, ang, a) { const q = W2(p); c.save(); c.translate(q[0], q[1]); c.rotate(ang); c.scale(S * PS, S * PS); phoneUI(c, a); c.restore(); }
+  function phoneWorld(c, p, ang, a) { const q = W2(p); c.save(); c.translate(q[0], q[1]); c.rotate(ang); c.scale(S * PS * (a.thin || 1), S * PS); phoneUI(c, a); c.restore(); }
   function holdHand(c, tip, tap, noFinger) {   // fingers of the near hand on the phone's left edge + the far index finger floating over the screen (tip = rig point), drawn over the phone
     c.save(); c.lineJoin = c.lineCap = 'round'; c.scale(1, 1);
     const q = W2([HOLD[0] - 27 * PS, HOLD[1]]); c.fillStyle = '#ecbb98'; c.strokeStyle = OL; c.lineWidth = 1.8 * S; for (const dy of [9, 16, 22]) { const p = [q[0], q[1] + dy * S]; c.beginPath(); c.ellipse(p[0] - 1, p[1], 4.4 * S, 3.4 * S, 0, 0, 6.3); c.fill(); c.stroke(); }
@@ -303,17 +303,19 @@ const S08E2 = (() => {
     // camera: macro on the phone while typing, pulling back as he puts it down
     const back = ss(5.4, 7.2, r), z = lerp(2.8, 1.55, back) * (1 + .05 * k), cx = lerp(NX + 74 * S, NX + 20, back), cy = lerp(GY - 138 * S, GY - 150 * S, back);
     begin(cx, cy, z); drawRoom();
-    const send = 1, down = ss(5.7, 6.9, r), P = L2(HOLD, [-26, -72], down), ang = lerp(-.06, -Math.PI / 2 - .04, down);
+    const send = 1, down = ss(5.7, 6.9, r), thin = lerp(1, 12 / 52, ss(.4, .85, down)), ang = lerp(-.06, -Math.PI / 2, down);   // ends lying flat, back up, on the mattress surface (rig y -60 = BT), beside his hip, thickness exaggerated a little to stay readable
     const txt = text4(r), onScr = 1 - ss(6.3, 7.3, r), tapK = 0;
     const st = sitSt(t, { dir: .5, lean: .13 - .1 * ss(5.4, 7.0, t - 332.26), E: nExpr(t - 332.26, [[0, 'sadStill']]), blink: blinkK(t, 7), look: [.5, .8], pitch: 4, headDrop: 2, headFwd: 2 });
+    // where his near hand can actually reach on the mattress (arm length clamps the target) = where the phone is put down, so the phone never floats away from the hand
+    const wE = N.rig(Object.assign({}, st, { lean: .03, hN: [-24, -64], handN: 'flat' })).wrN, PEND = [wE[0] - 3, -60 - 6 * PS], P = L2(HOLD, PEND, down);
     st.hF = [34, -90]; st.handF = 'relax';   // the other hand rests on the lap/knee (no raised hand)
     if (down < .02) { st.hN = [HOLD[0] - 6, HOLD[1] + 20 * PS]; st.handN = 'grip'; }
-    else { st.hN = L2([HOLD[0] - 6, HOLD[1] + 20 * PS], [P[0] + 8, P[1] - 8], Math.min(1, down * 1.3)); st.handN = 'flat'; }
+    else { const hT = [P[0] + 4, P[1] - 4]; st.hN = L2(hT, [44, -86], ss(6.9, 7.8, r)); st.handN = r > 6.9 ? 'relax' : 'flat'; }
     const rig = N.draw(ctx, NX, GY, S, st);
-    phoneWorld(ctx, P, ang, { back: true });   // the screen faces Natee: only the back of the phone (camera lens, edge) is seen; no text on screen here
+    phoneWorld(ctx, P, ang, { back: true, thin });   // the screen faces Natee: only the back of the phone (camera lens, edge) is seen; no text on screen here
     if (down < .02) holdHand(ctx, [HOLD[0] + 6, HOLD[1] + 4], 0, true);
     const q = W2(P); glow(q[0], q[1] - 24, 230 * (1 - .55 * back), .22 * onScr, CH.blue);
-    if (down > .9) { ctx.save(); ctx.fillStyle = 'rgba(' + CH.blue + ',.4)'; ctx.fillRect(q[0] - 60, q[1] + 3, 120, 1.6); ctx.restore(); }   // a hair of light under the face-down phone
+    if (down > .9) { ctx.save(); ctx.fillStyle = 'rgba(' + CH.blue + ',.4)'; ctx.fillRect(q[0] - 15 * S, q[1] + 3.5 * PS * S, 30 * S, 1.6); ctx.restore(); }   // a hair of light under the face-down phone
     ctx.restore(); ST.t = t; ST.shot = 4; ST.rig = rig; ST.cam = { cx, cy, z };
   }
   // shots 5-6 camera: one continuous move (no cut), shadow from the face-down phone / lap light

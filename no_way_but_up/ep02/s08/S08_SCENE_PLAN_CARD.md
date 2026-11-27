@@ -191,3 +191,8 @@
 - Shots 2-4 are the phone screen full frame (no Natee) until the message is sent; cut back to Natee at 337.30 s (shot "4b", phone put face down). The back of the phone faces the camera in that frame, the screen faces Natee, no text on it. The phone is about 0.55 of its earlier size (about 0.6-0.7 of Natee's head height); the other hand rests on the knee.
 - Screen text (all between about 18% and 58% of the frame height): Mina "วันนี้เป็นไงบ้าง"; Natee's drafts in shot 3 are typed and deleted cluster by cluster from the end: "ดีมาก" (held ~0.5 s), then **"ไม่ไหวแล้ว"** (held ~0.65 s, replaces the "ไม่ไหวแล้ว" (see section 13) placeholder); shot 4 types "ปกติดี ขอบคุณนะ" and sends. Audio, line_start and config are unchanged.
 - The finger in the screen shots is a fingertip with a nail, knuckle creases and a touch ring.
+
+## 14. Revision 2026-11-27 (user decision): phone size, one constant
+
+- Phone size is one constant, `PS` in `src/s08.js` (0.30; phone about 29 rig units long, about one hand length of 27 units), used for the held phone, the hand grip and the phone put down. No per-shot sizes. No other scene uses this phone prop (S01 has none); shot 2 is the full-frame screen and has no phone prop.
+- Put down: same size, lies flat (back up) on the mattress beside his hip, resting on the surface (rig y -60) at the point his hand can reach; the hand follows the phone, then goes to rest on the knee.
