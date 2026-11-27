@@ -240,11 +240,15 @@ const S08E2 = (() => {
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x + w / 2, y + h / 2); ctx.scale(sc, sc); ctx.fillStyle = fill; rr(ctx, -w / 2, -h / 2, w, h, 38); ctx.fill();
     ctx.fillStyle = tc; ctx.font = `600 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, -w / 2 + 34, 3); ctx.restore();
   }
-  function fingertip(x, y, press) {   // only the tip of a finger floats in from the frame edge (lower right), pressing down on a tap
-    ctx.save(); ctx.lineCap = 'round'; const bx = x + 105, by = y + 125, dx = x + press * 4, dy = y + press * 14; ctx.strokeStyle = OL; ctx.lineWidth = 52; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(dx, dy); ctx.stroke();
-    ctx.strokeStyle = '#d9a583'; ctx.lineWidth = 45; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(dx, dy); ctx.stroke();
-    ctx.strokeStyle = 'rgba(' + CH.blue + ',.35)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(bx - 8, by - 12); ctx.lineTo(dx - 10, dy - 10); ctx.stroke();   // screen light on the finger
-    ctx.fillStyle = '#e8c3a6'; ctx.beginPath(); ctx.ellipse(dx + 6, dy + 8, 18, 12, -.6, 0, 6.3); ctx.fill();   // nail
+  function fingertip(x, y, press) {   // a finger seen from the camera side: tapered, rounded tip, nail, two knuckle creases, touch ring where it meets the screen (only the tip enters the frame, from the lower right)
+    ctx.save(); const dx = x + press * 4, dy = y + press * 14, ux = .64, uy = .77, L = 215, nx = -uy, ny = ux;
+    const bxp = dx + ux * L, byp = dy + uy * L, wB = 30, wT = 20;
+    if (press > .15) { ctx.strokeStyle = 'rgba(' + CH.blue + ',' + (.55 * press) + ')'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(dx - 4, dy - 4, 44 + 8 * press, 0, 6.3); ctx.stroke(); ctx.fillStyle = 'rgba(' + CH.blue + ',' + (.18 * press) + ')'; ctx.fill(); }
+    const path = () => { ctx.beginPath(); ctx.moveTo(bxp + nx * wB, byp + ny * wB); ctx.lineTo(dx + nx * wT, dy + ny * wT); ctx.arc(dx, dy, wT, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI); ctx.lineTo(bxp - nx * wB, byp - ny * wB); ctx.closePath(); };
+    path(); ctx.fillStyle = '#d9a583'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.stroke();
+    ctx.save(); path(); ctx.clip(); ctx.strokeStyle = 'rgba(' + CH.blue + ',.30)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(bxp + nx * (wB - 3), byp + ny * (wB - 3)); ctx.lineTo(dx + nx * (wT - 3), dy + ny * (wT - 3)); ctx.stroke(); ctx.restore();   // screen light on the edge
+    ctx.fillStyle = '#efd2bd'; ctx.strokeStyle = 'rgba(80,50,40,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(dx + ux * 20, dy + uy * 20, 13, 19, Math.atan2(uy, ux) - Math.PI / 2 + Math.PI, 0, 6.3); ctx.fill(); ctx.stroke();   // nail
+    ctx.strokeStyle = 'rgba(110,70,55,.55)'; ctx.lineWidth = 2; for (const d of [85, 140]) { ctx.beginPath(); ctx.moveTo(dx + ux * d + nx * 15, dy + uy * d + ny * 15); ctx.quadraticCurveTo(dx + ux * (d + 5), dy + uy * (d + 5), dx + ux * d - nx * 15, dy + uy * d - ny * 15); ctx.stroke(); }   // knuckle creases
     ctx.restore();
   }
   function screenFull(t, o) {
@@ -272,11 +276,13 @@ const S08E2 = (() => {
   }
 
   /* ---------- sitting on the bed: shared pose + camera for shots 3..8 ---------- */
+  const PS = .55;   // phone size with Natee in frame: length ~0.65 of his head height (was ~1.0)
   const HOLD = [66, -126];   // phone centre in rig units while held
-  function phoneWorld(c, p, ang, a) { const q = W2(p); c.save(); c.translate(q[0], q[1]); c.rotate(ang); c.scale(S, S); phoneUI(c, a); c.restore(); }
-  function holdHand(c, tip, tap) {   // fingers of the near hand on the phone's left edge + the far index finger floating over the screen (tip = rig point), drawn over the phone
+  function phoneWorld(c, p, ang, a) { const q = W2(p); c.save(); c.translate(q[0], q[1]); c.rotate(ang); c.scale(S * PS, S * PS); phoneUI(c, a); c.restore(); }
+  function holdHand(c, tip, tap, noFinger) {   // fingers of the near hand on the phone's left edge + the far index finger floating over the screen (tip = rig point), drawn over the phone
     c.save(); c.lineJoin = c.lineCap = 'round'; c.scale(1, 1);
-    const q = W2([HOLD[0] - 27, HOLD[1]]); c.fillStyle = '#ecbb98'; c.strokeStyle = OL; c.lineWidth = 1.8 * S; for (const dy of [14, 24, 34]) { const p = [q[0], q[1] + dy * S]; c.beginPath(); c.ellipse(p[0] - 1, p[1], 4.4 * S, 3.4 * S, 0, 0, 6.3); c.fill(); c.stroke(); }
+    const q = W2([HOLD[0] - 27 * PS, HOLD[1]]); c.fillStyle = '#ecbb98'; c.strokeStyle = OL; c.lineWidth = 1.8 * S; for (const dy of [9, 16, 22]) { const p = [q[0], q[1] + dy * S]; c.beginPath(); c.ellipse(p[0] - 1, p[1], 4.4 * S, 3.4 * S, 0, 0, 6.3); c.fill(); c.stroke(); }
+    if (noFinger) { c.restore(); return; }
     const A = W2([tip[0] + 9, tip[1] - 17]), B = W2(tip);
     c.strokeStyle = OL; c.lineWidth = 7.6 * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.strokeStyle = '#ecbb98'; c.lineWidth = 4.6 * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
     c.restore();
@@ -300,12 +306,13 @@ const S08E2 = (() => {
     const send = 1, down = ss(5.7, 6.9, r), P = L2(HOLD, [-26, -72], down), ang = lerp(-.06, -Math.PI / 2 - .04, down);
     const txt = text4(r), onScr = 1 - ss(6.3, 7.3, r), tapK = 0;
     const st = sitSt(t, { dir: .5, lean: .13 - .1 * ss(5.4, 7.0, t - 332.26), E: nExpr(t - 332.26, [[0, 'sadStill']]), blink: blinkK(t, 7), look: [.5, .8], pitch: 4, headDrop: 2, headFwd: 2 });
-    if (down < .02) { st.hN = [HOLD[0] - 8, HOLD[1] + 34]; st.handN = 'grip'; st.hF = [HOLD[0] + 26, HOLD[1] - 50]; st.handF = 'type'; }
-    else { st.hN = L2([HOLD[0] - 8, HOLD[1] + 34], [P[0] + 12, P[1] - 14], Math.min(1, down * 1.3)); st.handN = 'flat'; st.hF = L2([HOLD[0] + 26, HOLD[1] - 50], [14, -92], down); st.handF = 'relax'; }
+    st.hF = [34, -90]; st.handF = 'relax';   // the other hand rests on the lap/knee (no raised hand)
+    if (down < .02) { st.hN = [HOLD[0] - 6, HOLD[1] + 20 * PS]; st.handN = 'grip'; }
+    else { st.hN = L2([HOLD[0] - 6, HOLD[1] + 20 * PS], [P[0] + 8, P[1] - 8], Math.min(1, down * 1.3)); st.handN = 'flat'; }
     const rig = N.draw(ctx, NX, GY, S, st);
-    phoneWorld(ctx, P, ang, { on: onScr, mina: true, sent: send, text: send > 0 ? '' : txt, caret: send === 0 && txt.length > 0 && r < 4.55 && ((r * 2.2) % 1) < .6, back: down > .75 });
-    if (down < .02) { const bob = (txt && r < 3.5) ? Math.max(0, Math.sin(r * 20)) * 7 : 0; holdHand(ctx, L2([HOLD[0] + 6, HOLD[1] + 4 + bob * .7], [HOLD[0] + 17, HOLD[1] + 36], tapK)); }
-    const q = W2(P); glow(q[0], q[1] - 24, 230 * (1 - .55 * back), .32 * onScr, CH.blue);
+    phoneWorld(ctx, P, ang, { back: true });   // the screen faces Natee: only the back of the phone (camera lens, edge) is seen; no text on screen here
+    if (down < .02) holdHand(ctx, [HOLD[0] + 6, HOLD[1] + 4], 0, true);
+    const q = W2(P); glow(q[0], q[1] - 24, 230 * (1 - .55 * back), .22 * onScr, CH.blue);
     if (down > .9) { ctx.save(); ctx.fillStyle = 'rgba(' + CH.blue + ',.4)'; ctx.fillRect(q[0] - 60, q[1] + 3, 120, 1.6); ctx.restore(); }   // a hair of light under the face-down phone
     ctx.restore(); ST.t = t; ST.shot = 4; ST.rig = rig; ST.cam = { cx, cy, z };
   }
