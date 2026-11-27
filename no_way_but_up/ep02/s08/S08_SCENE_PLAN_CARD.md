@@ -174,3 +174,12 @@
 
 บทเรียนระหว่างทำ: ท่า `point` ของ Natee v6b อ่านเป็นนิ้วกลางชูเมื่อมองจากด้านข้าง → ใช้ท่า `type` ของมือไกล และวาดนิ้วชี้ลอยเองในไฟล์ S08 · ท่ามือใกล้ถือโทรศัพท์ต้องวางโทรศัพท์ไว้หน้าลำตัว (ไม่ใช่ทับลำตัว) ไม่งั้นแขนบังจอ
 
+
+## 12. Revision 2026-11-27 (user decision, supersedes the giant-shadow parts of sections 4, 8 and 11)
+
+- **Wall shadow = Natee's own shadow at scale 1.0**, same seated silhouette as the character in that shot (hunched on the bed, laptop/phone on the lap), no stretching, no spread arms, no standing pose. Built by the same technique (silhouette from `N.rig` joints on a 1/4-res canvas), but with identity scale and only a translation: about 30-34 units back (left) and 52-58 units up from the character, following the laptop light. It overlaps the character partly, drawn behind him.
+- Soft edge (low-res upscale plus four offset passes), alpha about 0.34-0.36, so the notes stay visible through it. Used in shots 5, 6, 7 and 8 (shot 8 no longer grows or rises).
+- It never goes through the ceiling or the top frame edge. The shadow layer is clipped to the wall (top = wall top, bottom = skirting); that clip is the only one, on the shadow layer, never on the character (`ST.noclip` for the check).
+- Shot 8 top: the band above the wall is now a graded ceiling (dark blue gradient, cornice with a faint amber edge) instead of flat black.
+- Shot 1 silhouette now has Natee's hair (short, side-swept quiff, lighter edge, nape).
+- Risk: the shadow is a flat dark shape at low alpha; the user judges how it reads. Cost is unchanged (one 1/4-res canvas, five blits).

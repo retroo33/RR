@@ -111,10 +111,11 @@ const S08E2 = (() => {
 
   /* ---------- wall shadow of Natee: silhouette from N.rig joints at 1/4 resolution, scaled away from a point light (technique 1) ---------- */
   let SHC = null; const SH_Y0 = -840, SH_H = 1840;   // the shadow canvas also covers the ceiling (shot 8: the shadow runs over the ceiling and out of the top of the frame)
-  function wallShadow(rig, Lw, mx, my, alpha) {
+  function wallShadow(rig, dx, dy, alpha) {   // Natee's own shadow, scale 1.0, same seated pose, shifted up/back from him (laptop light), soft and translucent
+    const Lw = [0, 0], mx = 1, my = 1;
     if (!SHC) { SHC = document.createElement('canvas'); SHC.width = Math.ceil(RM.w / 4); SHC.height = Math.ceil(SH_H / 4); }
     const c = SHC.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SHC.width, SHC.height);
-    c.setTransform(.25 * mx, 0, 0, .25 * my, (Lw[0] - Lw[0] * mx - RM.x0) * .25, (Lw[1] - Lw[1] * my - RM.y0) * .25);
+    c.setTransform(.25 * mx, 0, 0, .25 * my, (dx - RM.x0) * .25, (dy - SH_Y0) * .25);
     c.fillStyle = c.strokeStyle = '#04060c'; c.lineCap = c.lineJoin = 'round';
     const P = W2, seg = (a, b, w) => { const A = P(a), B = P(b); c.lineWidth = w * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); };
     const hd = P(rig.head); c.beginPath(); c.ellipse(hd[0], hd[1], 24 * S, 28 * S, 0, 0, 6.3); c.fill();
@@ -122,8 +123,10 @@ const S08E2 = (() => {
     seg(rig.neck, rig.head, 15); seg(rig.neck, rig.hip, 48);
     seg(rig.shN, rig.elN, 15); seg(rig.elN, rig.wrN, 13); seg(rig.shF, rig.elF, 14); seg(rig.elF, rig.wrF, 12);
     seg(rig.hpN, rig.knN, 22); seg(rig.knN, rig.anN, 17); seg(rig.hpF, rig.knF, 21); seg(rig.knF, rig.anF, 16);
-    ctx.save(); ctx.beginPath(); ctx.rect(RM.x0, SH_Y0, RM.w, GY - 16 - SH_Y0); if (!ST.noclip) ctx.clip();   // the shadow lives on the wall only (stops at the skirting); never applied to the character
-    ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.drawImage(SHC, RM.x0, SH_Y0, RM.w, SH_H); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(RM.x0, RM.y0, RM.w, GY - 16 - RM.y0); if (!ST.noclip) ctx.clip();   // the shadow lives on the wall only (stops at the skirting); never applied to the character
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = alpha * .6; ctx.drawImage(SHC, RM.x0, SH_Y0, RM.w, SH_H);
+    ctx.globalAlpha = alpha * .25; for (const o of [[-5, -4], [5, 4], [-5, 4], [5, -4]]) ctx.drawImage(SHC, RM.x0 + o[0], SH_Y0 + o[1], RM.w, SH_H);   // soft edge
+    ctx.restore();
   }
 
   const RIGK = ['hip', 'neck', 'head', 'shN', 'shF', 'hpN', 'hpF', 'knN', 'knF', 'anN', 'anF', 'elN', 'elF', 'wrN', 'wrF'];
@@ -282,7 +285,7 @@ const S08E2 = (() => {
     // shadow: face-down phone leaks light low on the lap; the shadow is already bigger than him; light of the laptop takes over in shot 6
     const rigPre = N.rig(Object.assign({}, st));
     const grow = 1.55 + .5 * pk(t, 339.82, 345.0) + .35 * lo;
-    wallShadow(rigPre, [NX + 6 * S, GY - 76 * S], grow * .95, grow * 1.25, .5 - .12 * lo);
+    wallShadow(rigPre, -30 - 8 * lo, -52 - 14 * lo, .34 - .06 * lo);
     fan(t); cup();
     const q = W2([0, -78]); ctx.save(); ctx.translate(NX + 0 * S + 0, GY - 78 * S + 0); ctx.restore();
     const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, lo); ctx.restore();
@@ -302,7 +305,7 @@ const S08E2 = (() => {
     const rigPre = N.rig(st), hw = W2(rigPre.head), eye = [hw[0] + 9, hw[1] + 4];
     const cx = lerp(NX + 50 * S, eye[0], zin), cy = lerp(GY - 130 * S, eye[1], zin);
     begin(cx, cy, z); drawRoom();
-    wallShadow(rigPre, [NX + 12 * S, GY - 92 * S], 1.9 + .3 * pk(t, 347.84, 355.0), 2.35 + .45 * pk(t, 347.84, 355.0), .5);
+    wallShadow(rigPre, -34, -58, .34);
     fan(t); cup();
     const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
     const rig = N.draw(ctx, NX, GY, S, st);
@@ -318,7 +321,7 @@ const S08E2 = (() => {
     const st = sitSt(t, { dir: .8, E: nExpr(t, [[355.0, 'resolute']]), blink: blinkK(t, 13), look: [.55, .4], pitch: 2, headDrop: 1, headFwd: 1.5 });
     const tr = (6.5 * r) * Math.PI * 2; st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
     const rigPre = N.rig(st), g = ss(0, 7.8, r);
-    wallShadow(lerpRig(rigPre, standRig(t), ss(.4, 4.6, r)), [NX + 12 * S, GY - 92 * S], lerp(2.0, 2.5, g), lerp(2.3, 4.6, g), .56);   // sitting shadow rises into a standing one, then keeps growing past the ceiling   // the shadow stretches until it overflows the top of the wall
+    wallShadow(rigPre, -34, -58, .36);   // same seated shadow as in shot 7: his own size, no giant
     fan(t); cup();
     const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
     const rig = N.draw(ctx, NX, GY, S, st);
