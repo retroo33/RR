@@ -31,7 +31,7 @@ const S08E2 = (() => {
   const W2 = (p) => [NX + p[0] * S, GY + p[1] * S];                  // rig point -> world (Natee drawn at NX, GY, scale S)
   const T0 = 320.00;
   const SHOTS_T = [   // [t0, t1, key]  (absolute episode seconds; ep02/s08/S08_SHOT_TIMING_v2.md)
-    [320.00, 326.10, 'back'], [326.10, 327.44, 'ping'], [327.44, 332.26, 'type'], [332.26, 339.82, 'send'], [339.82, 343.64, 'look'],
+    [320.00, 326.10, 'back'], [326.10, 327.44, 'ping'], [327.44, 332.26, 'type'], [332.26, 337.30, 'send'], [337.30, 339.82, 'down'], [339.82, 343.64, 'look'],
     [343.64, 347.84, 'turn'], [347.84, 355.00, 'work'], [355.00, 362.80, 'wide'], [362.80, 366.00, 'card']];
   const ST = (window.S08E2_STATE = {});
   const CH = { blue: '122,168,236', amber: '214,152,72' };
@@ -235,15 +235,40 @@ const S08E2 = (() => {
   function dust(t, x0, y0, w, h, n, a) { ctx.save(); ctx.fillStyle = `rgba(190,208,236,${a})`; for (let i = 0; i < n; i++) { const px = x0 + ((hash(i * 3.7) * w + t * (5 + hash(i) * 7)) % w), py = y0 + ((hash(i * 5.3) * h - t * (3 + hash(i * 2) * 5) + h * 4) % h), r = 1 + hash(i * 9.1) * 1.5; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.3); ctx.fill(); } ctx.restore(); }
 
   /* ---------- shot 2: top-down macro of the phone lying on the sheet, buzzes, message lights up ---------- */
-  function drawShot2(t) {
-    const r = t - 326.10, on = ss(.16, .26, r), buzz = (r > .22 && r < 1.0) ? Math.sin(r * 140) * 3.2 * (1 - (r - .22) / .78) : 0;
+  // ---- shots 2-4: the phone screen fills the frame (no Natee), dark phone, blue screen light only. All text sits between ~18% and ~58% of the frame height (clear of the TikTok caption/UI zones).
+  function bubble(x, y, w, h, fill, txt, size, tc, a, sc) {
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x + w / 2, y + h / 2); ctx.scale(sc, sc); ctx.fillStyle = fill; rr(ctx, -w / 2, -h / 2, w, h, 38); ctx.fill();
+    ctx.fillStyle = tc; ctx.font = `600 ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, -w / 2 + 34, 3); ctx.restore();
+  }
+  function fingertip(x, y, press) {   // only the tip of a finger floats in from the frame edge (lower right), pressing down on a tap
+    ctx.save(); ctx.lineCap = 'round'; const bx = x + 105, by = y + 125, dx = x + press * 4, dy = y + press * 14; ctx.strokeStyle = OL; ctx.lineWidth = 52; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(dx, dy); ctx.stroke();
+    ctx.strokeStyle = '#d9a583'; ctx.lineWidth = 45; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(dx, dy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(' + CH.blue + ',.35)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(bx - 8, by - 12); ctx.lineTo(dx - 10, dy - 10); ctx.stroke();   // screen light on the finger
+    ctx.fillStyle = '#e8c3a6'; ctx.beginPath(); ctx.ellipse(dx + 6, dy + 8, 18, 12, -.6, 0, 6.3); ctx.fill();   // nail
+    ctx.restore();
+  }
+  function screenFull(t, o) {
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2f3b'); g.addColorStop(1, '#1b1f29'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 3; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(-20, 120 + i * 190); ctx.bezierCurveTo(200, 80 + i * 190 + 36 * hash(i), 480, 190 + i * 190 - 40 * hash(i + 3), 760, 110 + i * 190); ctx.stroke(); }
-    glow(W / 2, 660, 520, .5 * on, CH.blue);
-    ctx.translate(W / 2 + buzz, 650); ctx.rotate(-.1); ctx.scale(5.4, 5.4);
-    phoneUI(ctx, { on, mina: on > .4, sent: 0, text: '', caret: false });
-    ctx.restore(); ST.t = t; ST.shot = 2;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0d14'); g.addColorStop(1, '#141a27'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    glow(W / 2, 520, 620, .55 * o.on, CH.blue);
+    ctx.translate(o.buzz || 0, 0);
+    ctx.fillStyle = '#1c2333'; ctx.fillRect(-20, 130, W + 40, 100);                                                    // header
+    ctx.fillStyle = '#5a6578'; ctx.beginPath(); ctx.arc(80, 180, 32, 0, 6.3); ctx.fill(); ctx.fillStyle = '#9aa6bd'; ctx.beginPath(); ctx.arc(80, 170, 11, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.ellipse(80, 196, 19, 13, 0, Math.PI, 0); ctx.fill();   // avatar placeholder
+    ctx.fillStyle = '#6b7690'; rr(ctx, 134, 168, 170, 20, 10); ctx.fill();                                              // name placeholder
+    if (o.mina > 0) { const k = o.mina, sc = k < 1 ? .7 + .3 * k + .12 * Math.sin(k * Math.PI) : 1; bubble(40, 330 + 190 * (1 - ss(327.44, 328.1, t)), 640, 150, '#3b4766', 'วันนี้เป็นไงบ้าง', 68, '#f4f7ff', Math.min(1, k * 2), sc); }
+    if (o.sent > 0) { const k = o.sent, e = k * k * (3 - 2 * k), yy = lerp(646, 510, e); bubble(60, yy, 620, 140, '#3d6fb8', 'ปกติดี ขอบคุณนะ', 62, '#f3f7ff', 1, 1); }
+    ctx.fillStyle = '#1c2333'; rr(ctx, 36, 650, 648, 96, 48); ctx.fill();                                             // input bar
+    if (o.text) { ctx.fillStyle = '#eef2fa'; ctx.font = `600 44px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(o.text, 72, 702); }
+    if (o.caret) { ctx.font = `600 44px ${FONT}`; const m = ctx.measureText(o.text || '').width; ctx.fillStyle = '#9ec3ff'; ctx.fillRect(74 + m, 676, 3, 52); }
+    ctx.fillStyle = '#3d6fb8'; ctx.beginPath(); ctx.arc(636, 698, 32, 0, 6.3); ctx.fill(); ctx.fillStyle = '#e9f1ff'; ctx.beginPath(); ctx.moveTo(624, 712); ctx.lineTo(650, 698); ctx.lineTo(624, 684); ctx.closePath(); ctx.fill();   // send
+    ctx.fillStyle = 'rgba(70,82,110,.35)'; for (let rw = 0; rw < 3; rw++) for (let kx = 0; kx < 9 - rw; kx++) { rr(ctx, 28 + kx * 76 + rw * 38, 830 + rw * 96, 64, 80, 12); ctx.fill(); }   // keyboard silhouette, no labels
+    if (o.finger) fingertip(o.finger[0], o.finger[1], o.press || 0);
+    ctx.restore();
+  }
+  function drawShot2(t) {
+    const r = t - 326.10, on = ss(.1, .22, r), buzz = (r > .2 && r < 1.0) ? Math.sin(r * 140) * 7 * (1 - (r - .2) / .8) : 0;
+    screenFull(t, { on, buzz, mina: ss(.18, .5, r) });
+    ST.t = t; ST.shot = 2;
   }
 
   /* ---------- sitting on the bed: shared pose + camera for shots 3..8 ---------- */
@@ -257,23 +282,23 @@ const S08E2 = (() => {
     c.restore();
   }
   function drawShot3(t) {
-    const r = t - 327.44, k = pk(t, 327.44, 332.26), z = 3.0 * (1 + .065 * k), cx = NX + 74 * S, cy = GY - 140 * S;
-    begin(cx, cy, z); drawRoom();
-    const txt = text3(r), kd = Math.max(0, Math.sin(r * 22)) * (txt ? 1 : 0);
-    const st = sitSt(t, { dir: .5, lean: .13, E: nExpr(t, [[327.44, 'hesitate']]), blink: blinkK(t, 5), look: [.5, .85], pitch: 4, headDrop: 2, headFwd: 2 });
-    st.hN = [HOLD[0] - 8, HOLD[1] + 34]; st.handN = 'grip'; st.hF = [HOLD[0] + 26, HOLD[1] - 50]; st.handF = 'type';   // both hands end behind the phone; the floating index finger is drawn over it
-    const rig = N.draw(ctx, NX, GY, S, st);
-    phoneWorld(ctx, HOLD, -.06, { on: 1, mina: true, sent: 0, text: txt, caret: ((r * 2.2) % 1) < .6 }); holdHand(ctx, [HOLD[0] + 6, HOLD[1] + 4 + kd * 5]);
-    glow(W2(HOLD)[0], W2(HOLD)[1] - 20, 210, .3 + .03 * Math.sin(t * 9), CH.blue);
-    ctx.restore(); ST.t = t; ST.shot = 3; ST.rig = rig; ST.cam = { cx, cy, z };
+    const r = t - 327.44, txt = text3(r), kd = txt ? Math.max(0, Math.sin(r * 22)) : 0;
+    screenFull(t, { on: 1, mina: 1, text: txt, caret: ((r * 2.2) % 1) < .6, finger: [520 + 14 * Math.sin(r * 1.7), 842 - 8 * kd], press: kd });
+    ST.t = t; ST.shot = 3;
   }
   function drawShot4(t) {
+    const r = t - 332.26, tap = ss(3.9, 4.12, r) * (1 - ss(4.3, 4.5, r)), send = ss(4.15, 4.55, r), txt = text4(r), kd = (r > .8 && r < 3.4) ? Math.max(0, Math.sin(r * 22)) : 0;
+    const fx = lerp(520 + 14 * Math.sin(r * 1.7), 632, ss(3.6, 3.95, r)), fy = lerp(842 - 8 * kd, 704, ss(3.6, 3.95, r)), fa = 1 - ss(4.55, 4.9, r);
+    screenFull(t, { on: 1, mina: 1, sent: send, text: send > 0 ? '' : txt, caret: send === 0 && txt.length > 0 && r < 4.1 && ((r * 2.2) % 1) < .6, finger: fa > .02 ? [fx, fy + (1 - fa) * 120] : null, press: Math.max(kd, tap) });
+    ST.t = t; ST.shot = 4;
+  }
+  function drawShotDown(t) {
     const r = t - 332.26, k = pk(t, 332.26, 339.82);
     // camera: macro on the phone while typing, pulling back as he puts it down
     const back = ss(5.4, 7.2, r), z = lerp(2.8, 1.55, back) * (1 + .05 * k), cx = lerp(NX + 74 * S, NX + 20, back), cy = lerp(GY - 138 * S, GY - 150 * S, back);
     begin(cx, cy, z); drawRoom();
-    const send = ss(4.6, 4.95, r), down = ss(5.7, 6.9, r), P = L2(HOLD, [-26, -72], down), ang = lerp(-.06, -Math.PI / 2 - .04, down);
-    const txt = text4(r), onScr = 1 - ss(6.3, 7.3, r), tapK = ss(4.4, 4.65, r) * (1 - ss(4.75, 5.0, r));
+    const send = 1, down = ss(5.7, 6.9, r), P = L2(HOLD, [-26, -72], down), ang = lerp(-.06, -Math.PI / 2 - .04, down);
+    const txt = text4(r), onScr = 1 - ss(6.3, 7.3, r), tapK = 0;
     const st = sitSt(t, { dir: .5, lean: .13 - .1 * ss(5.4, 7.0, t - 332.26), E: nExpr(t - 332.26, [[0, 'sadStill']]), blink: blinkK(t, 7), look: [.5, .8], pitch: 4, headDrop: 2, headFwd: 2 });
     if (down < .02) { st.hN = [HOLD[0] - 8, HOLD[1] + 34]; st.handN = 'grip'; st.hF = [HOLD[0] + 26, HOLD[1] - 50]; st.handF = 'type'; }
     else { st.hN = L2([HOLD[0] - 8, HOLD[1] + 34], [P[0] + 12, P[1] - 14], Math.min(1, down * 1.3)); st.handN = 'flat'; st.hF = L2([HOLD[0] + 26, HOLD[1] - 50], [14, -92], down); st.handF = 'relax'; }
@@ -346,7 +371,7 @@ const S08E2 = (() => {
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a; ctx.fillStyle = '#e9edf5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 54px ${FONT}`; ctx.fillText('[EP.03 TITLE]', W / 2, H / 2); ctx.restore(); ST.t = t; ST.shot = 9;
   }
-  const DRAW = { back: drawShot1, ping: drawShot2, type: drawShot3, send: drawShot4, look: drawShot5, turn: drawShot6, work: drawShot7, wide: drawShot8, card: drawCard };
+  const DRAW = { back: drawShot1, ping: drawShot2, type: drawShot3, send: drawShot4, down: drawShotDown, look: drawShot5, turn: drawShot6, work: drawShot7, wide: drawShot8, card: drawCard };
   function draw(t, i) { DRAW[SHOTS_T[i][2]](t); }
   ST.layout = { GY, S, NX, HIP, CAB_TOP, CAB, DOOR, WIN, BED };
   return { draw, SHOTS_T, ST };

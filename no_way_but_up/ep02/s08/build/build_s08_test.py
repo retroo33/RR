@@ -38,9 +38,9 @@ mods = ''.join('<script>\n/* inlined verbatim from no_way_but_up/%s */\n%s\n</sc
 sub('<script>window.CAPTIONS_EMB={};</script>', mods + '<script>\n' + SCENE.read_text(encoding='utf-8') + '\n</script>\n' + CAPJS.read_text(encoding='utf-8').strip().join(['<script>', '</script>']), 'captions + modules + scene')
 sub('<script>window.AUDIO_B64="";</script>', '<script>window.AUDIO_B64="%s";</script>' % base64.b64encode(mp3).decode(), 'audio')
 sub("const MP3_MD5_ATTACHED = '438cc7643e32a0a5ba4147a6173dbbc5';", "const MP3_MD5_ATTACHED = '%s';" % md5, 'md5')
-ST = [(320.00,326.10,'back',.80),(326.10,327.44,'ping',.86),(327.44,332.26,'type',.86),(332.26,339.82,'send',.86),(339.82,343.64,'look',.84),(343.64,347.84,'turn',.84),(347.84,355.00,'work',.88),(355.00,362.80,'wide',.84),(362.80,366.00,'card',1.0)]
+ST = [(320.00,326.10,'back',.80),(326.10,327.44,'ping',.86),(327.44,332.26,'type',.86),(332.26,337.30,'send',.86),(337.30,339.82,'down',.86),(339.82,343.64,'look',.84),(343.64,347.84,'turn',.84),(347.84,355.00,'work',.88),(355.00,362.80,'wide',.84),(362.80,366.00,'card',1.0)]
 BLACK = "f: t => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }"
-NAMES = {'back':'S08-1 sits on the bed, back to camera','ping':'S08-2 phone buzzes, message from Meena','type':'S08-3 finger over the screen, types and deletes','send':'S08-4 sends, phone face down','look':'S08-5 looks up at the wall of notes','turn':'S08-6 whisper, 2 s silence, turns, opens the laptop','work':'S08-7 types faster, eyes','wide':'S08-8 wide, the shadow grows','card':'S08-9 end-card'}
+NAMES = {'back':'S08-1 sits on the bed, back to camera','ping':'S08-2 phone buzzes, message from Meena','type':'S08-3 finger over the screen, types and deletes','send':'S08-4 phone screen full frame: types and sends','down':'S08-4b cut back to Natee, phone face down','look':'S08-5 looks up at the wall of notes','turn':'S08-6 whisper, 2 s silence, turns, opens the laptop','work':'S08-7 types faster, eyes','wide':'S08-8 wide, the shadow grows','card':'S08-9 end-card'}
 rows = ["  { t0: 0.0, t1: 320.0, n: 'placeholder: S01 .. S07 not in this stage (plain black)', %s }," % BLACK]
 rows += ["  { t0: %s, t1: %s, n: '%s', f: t => S08E2.draw(t, %d) }," % (a_, b_, NAMES[k], i) for i, (a_, b_, k, _) in enumerate(ST)]
 rows.append("  { t0: 366.0, t1: %s, n: 'tail', %s }," % (TOTAL, BLACK))
