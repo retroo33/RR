@@ -183,3 +183,5 @@
 - Shot 8 top: the band above the wall is now a graded ceiling (dark blue gradient, cornice with a faint amber edge) instead of flat black.
 - Shot 1 silhouette now has Natee's hair (short, side-swept quiff, lighter edge, nape).
 - Risk: the shadow is a flat dark shape at low alpha; the user judges how it reads. Cost is unchanged (one 1/4-res canvas, five blits).
+
+- **Cancelled by user instruction (2026-11-27): the giant wall shadow** (shots 5 and 8 in the storyboard, and the stretched shadow of shots 6-7). It is replaced by Natee's own seated shadow at real size (scale 1.0), as described above. Test frames of this version: `frames/s08_test2/`.
