@@ -176,11 +176,24 @@ const S08E2 = (() => {
     c.fillStyle = '#3d6fb8'; c.beginPath(); c.arc(w / 2 - 9, h / 2 - 11, 4, 0, 6.3); c.fill();
     c.restore(); c.restore();
   }
-  function laptop(c, open) {   // side view, facing right: base slab on the lap, lid hinged at the back (left end); open 0..1 => 0..108 degrees
-    c.save(); c.lineJoin = 'round'; c.lineWidth = 1.8; c.strokeStyle = OL; c.fillStyle = '#4a5060'; rr(c, 0, -5.5, 80, 5.5, 1.5); c.fill(); c.stroke();
-    c.save(); c.translate(2, -5.5); c.rotate(-open * 1.88); c.fillStyle = '#566078'; rr(c, 0, -4.4, 78, 4.4, 1.4); c.fill(); c.stroke(); c.strokeStyle = 'rgba(' + CH.blue + ',' + (.25 + .5 * open) + ')'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(3, -4.4); c.lineTo(76, -4.4); c.stroke(); c.restore(); c.restore();
+  function laptop(c, open) {   // side view, facing right: slim base slab on the lap (keyboard deck), DARK lid hinged at the back (left end) that lifts off the flat base; the screen light leaves the lid's front face toward him
+    c.save(); c.lineJoin = 'round'; c.lineWidth = 1.8; c.strokeStyle = OL;
+    c.fillStyle = '#6a7388'; rr(c, 0, -5.5, 80, 5.5, 1.5); c.fill(); c.stroke();                       // base (lighter aluminium)
+    c.fillStyle = '#2b3040'; c.fillRect(8, -6.6, 62, 1.6);                                              // keyboard deck strip
+    if (open > .02) { c.fillStyle = 'rgba(' + CH.blue + ',' + (.55 * open) + ')'; c.fillRect(8, -6.8, 62, 1.2); }   // keys lit from the screen
+    c.save(); c.translate(2, -5.5); c.rotate(-open * 1.78);
+    c.fillStyle = '#242836'; rr(c, 0, -5.2, 78, 5.2, 1.4); c.fill(); c.stroke();                       // lid back: dark, thick enough to read
+    c.fillStyle = 'rgba(160,175,215,.28)'; c.fillRect(3, -5.0, 72, .9);                                  // top edge highlight
+    if (open > .05) {                                                                                    // light from the front (screen) face of the lid, spreading toward Natee
+      const a = Math.min(1, open * 1.3), g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, 'rgba(' + CH.blue + ',' + (.42 * a) + ')'); g.addColorStop(1, 'rgba(' + CH.blue + ',0)');
+      c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.moveTo(1, 0); c.lineTo(77, 0); c.lineTo(112, 90); c.lineTo(-34, 90); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(190,225,255,' + a + ')'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(2, .6); c.lineTo(76, .6); c.stroke(); c.restore();
+    }
+    c.restore(); c.restore();
   }
 
+  // laptop on his lap, drawn IN FRONT of the thighs: base along the lap, hinge at the far (right) end, dark lid raised away from him, screen face (light) toward him
+  function lapDraw(open) { const lp = W2([88, -91]); ctx.save(); ctx.translate(lp[0], lp[1]); ctx.scale(-S * .9, S * .9); laptop(ctx, open); ctx.restore(); }
   /* ---------- shot 1: back view, flat back-lit silhouette (option A) ---------- */
   function silhouetteBack(t, A) {
     const bx = A.x, hy = A.y + (A.slump || 0), br = Math.sin(t * 1.5) * 1.0;
@@ -279,7 +292,7 @@ const S08E2 = (() => {
     begin(cx, cy, z); drawRoom();
     const lookUp = ss(339.82, 340.5, t) * (1 - ss(345.9, 346.5, t));
     const turn = ss(345.9, 346.8, t), reach = ss(346.3, 346.9, t), lo = ss(346.9, 347.7, t);   // silence of shot 6: head comes down, hands reach the lid, lid opens, light floods the face
-    const st = sitSt(t, { dir: lerp(.4, .8, turn), E: nExpr(t, [[339.82, 'exhausted'], [343.0, 'sadStill'], [346.3, 'resolute']]), blink: blinkK(t, 9), look: [0, lerp(.15, -.95, lookUp)], pitch: -5 * lookUp + 2 * turn, headDrop: 1.5 * lookUp, headFwd: -1.5 * lookUp, headTilt: -.04 * lookUp });
+    const st = sitSt(t, { dir: lerp(.4, .8, turn), lean: lerp(.04, .5, ss(345.9, 347.0, t)), E: nExpr(t, [[339.82, 'exhausted'], [343.0, 'sadStill'], [346.3, 'resolute']]), blink: blinkK(t, 9), look: [0, lerp(.15, -.5, lookUp)], pitch: -3 * lookUp + 2 * turn, headDrop: 1.5 * lookUp, headFwd: -1.5 * lookUp, headTilt: -.04 * lookUp });
     if (reach > 0) { const pre = N.rig(st); st.hN = L2(pre.wrN, [30, -99], reach); st.hF = L2(pre.wrF, [48, -99], reach); st.handN = st.handF = reach > .5 ? 'type' : 'relax'; }
     const L = lapLight(t);
     // shadow: face-down phone leaks light low on the lap; the shadow is already bigger than him; light of the laptop takes over in shot 6
@@ -288,11 +301,11 @@ const S08E2 = (() => {
     wallShadow(rigPre, -30 - 8 * lo, -52 - 14 * lo, .34 - .06 * lo);
     fan(t); cup();
     const q = W2([0, -78]); ctx.save(); ctx.translate(NX + 0 * S + 0, GY - 78 * S + 0); ctx.restore();
-    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, lo); ctx.restore();
-    const rig = N.draw(ctx, NX, GY, S, st);
+        const rig = N.draw(ctx, NX, GY, S, st);
+    lapDraw(lo);
     // light: dim leak of the phone in shot 5, laptop flood on his face in shot 6
     glow(NX + 12 * S, GY - 82 * S, 120, .16 * (1 - lo), CH.blue);
-    glow(NX + 40 * S, GY - 140 * S, 300, .62 * lo, CH.blue);
+    glow(NX + 40 * S, GY - 140 * S, 300, .26 * lo, CH.blue);
     dust(t, 300, 480, 380, 380, 7, .09);
     ctx.restore(); ST.t = t; ST.shot = six ? 6 : 5; ST.rig = rig; ST.cam = { cx, cy, z };
   }
@@ -300,17 +313,17 @@ const S08E2 = (() => {
   function drawShot7(t) {
     const r = t - 347.84, zin = ss(2.2, 5.0, r), z = lerp(1.7, 8.6, zin * zin * (3 - 2 * zin)) , tr = (1.5 * r + .35 * r * r) * Math.PI * 2;
     // typing hands: key presses get faster
-    const st = sitSt(t, { dir: .8, E: nExpr(t, [[347.84, 'resolute']]), blink: blinkK(t, 11), look: [.55, .55], pitch: 2, headDrop: 1, headFwd: 1.5 });
+    const st = sitSt(t, { dir: .8, lean: .5, E: nExpr(t, [[347.84, 'resolute']]), blink: blinkK(t, 11), look: [.55, .55], pitch: 2, headDrop: 1, headFwd: 1.5 });
     st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
     const rigPre = N.rig(st), hw = W2(rigPre.head), eye = [hw[0] + 9, hw[1] + 4];
     const cx = lerp(NX + 50 * S, eye[0], zin), cy = lerp(GY - 130 * S, eye[1], zin);
     begin(cx, cy, z); drawRoom();
     wallShadow(rigPre, -34, -58, .34);
     fan(t); cup();
-    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
-    const rig = N.draw(ctx, NX, GY, S, st);
+        const rig = N.draw(ctx, NX, GY, S, st);
+    lapDraw(1);
     const fl = .9 + .1 * Math.sin(t * 11) * Math.sin(t * 3.1);
-    glow(NX + 44 * S, GY - 136 * S, 340, .62 * fl, CH.blue);
+    glow(NX + 44 * S, GY - 136 * S, 340, .28 * fl, CH.blue);
     if (zin > .3) { glow(hw[0] + 10, hw[1] + 4, 90 * (1 + zin), .35 * zin, CH.blue); }   // screen light on the eyes
     dust(t, 300, 480, 380, 380, 7, .09);
     ctx.restore(); ST.t = t; ST.shot = 7; ST.rig = rig; ST.cam = { cx, cy, z };
@@ -318,13 +331,13 @@ const S08E2 = (() => {
   function drawShot8(t) {
     const r = t - 355.00, k = pk(t, 355.00, 362.80), z = .68 * (1 + .04 * k), cx = 440, cy = 560;
     begin(cx, cy, z); drawRoom();
-    const st = sitSt(t, { dir: .8, E: nExpr(t, [[355.0, 'resolute']]), blink: blinkK(t, 13), look: [.55, .4], pitch: 2, headDrop: 1, headFwd: 1.5 });
+    const st = sitSt(t, { dir: .8, lean: .5, E: nExpr(t, [[355.0, 'resolute']]), blink: blinkK(t, 13), look: [.55, .4], pitch: 2, headDrop: 1, headFwd: 1.5 });
     const tr = (6.5 * r) * Math.PI * 2; st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
     const rigPre = N.rig(st), g = ss(0, 7.8, r);
     wallShadow(rigPre, -34, -58, .36);   // same seated shadow as in shot 7: his own size, no giant
     fan(t); cup();
-    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
-    const rig = N.draw(ctx, NX, GY, S, st);
+        const rig = N.draw(ctx, NX, GY, S, st);
+    lapDraw(1);
     glow(NX + 44 * S, GY - 120 * S, 300, .55 * (.92 + .08 * Math.sin(t * 9)), CH.blue);
     ctx.restore(); ST.t = t; ST.shot = 8; ST.rig = rig; ST.cam = { cx, cy, z };
   }
