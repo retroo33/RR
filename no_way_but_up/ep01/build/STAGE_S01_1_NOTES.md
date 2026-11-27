@@ -71,3 +71,7 @@ Measured over 660 frames: the mouth is open outside the speaker's own cue in 0 f
 ## Not done
 - Music and SFX mixing (SFX-01, SFX-02) and the end card. S02–S09 are not built.
 - Lowering the grade cost, which is pipeline code.
+
+## User decisions (added in round 2, 2026-11-27)
+- **Joint marks, problems 2–4 above** (the far upper-arm edge over the torso, the step in Natee's near shoulder sleeve shading, the small dark notch on Phakin's fist): ผู้ใช้ยอมรับเมื่อ 27 พ.ย. 2026 ตรวจซ้ำถ้าเห็นชัดบนมือถือ
+- **ms, problem 1 above:** the user accepts export with renderAt (frame by frame, not real time); the grade is not touched. The live preview at 720x1280 averages 33.7 ms.
