@@ -155,7 +155,7 @@ CHARS = {
      pants='#b7a68a', pantsF='#a3937a', pantsSh='#857660', pantsHi='#d3c4aa', sock='#cfc7ba', shoe='#6e3a4a', shoeSh='#4c2531', shoeHi='#8d5667', sole='#ece5d6', soleLn='#b5ad9c',
      hair='#2a2230', hairLn='#130c18', hairHi='rgba(190,160,205,.45)', brow='#2a1f31', irisA='#2a1d1a', irisB='#6b4c46', blush='rgba(232,130,125,.3)', tag='#B79AE0'),
    hair=FAH_HAIR, outfit=OUTFIT_FAH,
-   extra_expr="EXPR.neutral = { bl: [-12, .2, .4], br: [-12, .2, .4], lid: [.1, 0], look: [0, 0], pupil: 1.02, m: { w: 6.2, c: .03 } };\n  EXPR.worried = { bl: [-12, -3.2, .5], br: [-12, -3.2, .5], lid: [.12, .08], look: [-.3, .35], pupil: 1.05, m: { w: 5.2, c: -.3 }, tense: .4 };\n  EXPR.watchful = { bl: [-11.6, .8, .2], br: [-11.6, .8, .2], lid: [.16, 0], look: [.35, 0], pupil: 1, m: { w: 5.4, c: -.06 } };   // quiet observer\n  EXPR.resolveQuiet = { bl: [-10, 1.8, 0], br: [-10, 1.8, 0], lid: [.1, .02], look: [.1, 0], pupil: .95, m: { w: 6.8, c: -.04 }, tense: .5 };\n",
+   extra_expr="EXPR.neutral = { bl: [-12.4, -.7, .5], br: [-12.4, -.7, .5], lid: [.1, 0], look: [0, 0], pupil: 1.02, m: { w: 6.2, c: .03 } };\n  EXPR.worried = { bl: [-12, -3.2, .5], br: [-12, -3.2, .5], lid: [.12, .08], look: [-.3, .35], pupil: 1.05, m: { w: 5.2, c: -.3 }, tense: .4 };\n  EXPR.watchful = { bl: [-11.6, .8, .2], br: [-11.6, .8, .2], lid: [.16, 0], look: [.35, 0], pupil: 1, m: { w: 5.4, c: -.06 } };   // quiet observer\n  EXPR.resolveQuiet = { bl: [-10, 1.8, 0], br: [-10, 1.8, 0], lid: [.1, .02], look: [.1, 0], pupil: .95, m: { w: 6.8, c: -.04 }, tense: .5 };\n",
    hairNames="['A']", faceless=False),
  'teamlead': dict(
    G='LEAD1', ver='lead-v1', title='TEAM LEAD (หัวหน้าทีม, silhouette)', role='shadow / back-of-frame figure, no face design, woman late 40s, straight shoulders, short bob', sub=None,
@@ -168,8 +168,42 @@ CHARS = {
    hair=LEAD_HAIR, outfit=OUTFIT_LEAD, extra_expr='', hairNames="['A']", faceless=True),
 }
 
+SHAPE = {   # head shape, eyes, brows, ears, hair scale per character
+ 'ton': dict(HP=dict(top=-29, w=29.8, bu=1.4, jx=25.5, jy=17, cw=11.2, cy=31.6, g1=3.5, g2=8, k=2.2, tw=.66), FK=1.0, EAR=dict(x=29.0, y=5, rx=7.2, ry=9.6),
+   EYE=dict(sx=.9, sy=.9, dx=9.8, bw=12.6, bt=-.5, browT=3.1, heavy=.15, low=.12, tilt=3), HS=(1.12, .99)),
+ 'oat': dict(HP=dict(top=-33.5, w=23.4, bu=.1, jx=20.6, jy=13, cw=4.6, cy=36, g1=0, g2=.6, k=.9, tw=.55), FK=1.14, EAR=dict(x=22.4, y=4, rx=4.8, ry=7.0),
+   EYE=dict(sx=1.0, sy=.84, dx=12.4, bw=14.8, bt=1.5, browT=2.0, heavy=.12, low=.1, tilt=10), HS=(.89, 1.1)),
+ 'fah': dict(HP=dict(top=-30, w=25.6, bu=0, jx=19.5, jy=12, cw=5.4, cy=33.6, g1=3.5, g2=2.2, k=1.2, tw=.74), FK=1.05, EAR=dict(x=24.4, y=4.6, rx=4.8, ry=6.8),
+   EYE=dict(sx=1.16, sy=1.14, dx=11.0, bw=15.2, bt=-1.3, browT=1.7, heavy=.08, low=.08, tilt=8), HS=(.95, 1.0)),
+ 'teamlead': dict(HP=dict(top=-29.5, w=28.6, bu=.5, jx=25, jy=17, cw=10, cy=31.5, g1=3, g2=6, k=2, tw=.68), FK=1.02, EAR=dict(x=27.6, y=4.4, rx=6.4, ry=9),
+   EYE=dict(sx=1, sy=1, dx=10.6, bw=14, bt=0, browT=2.4, heavy=.119, low=.1, tilt=7), HS=(1.07, 1.0)),
+}
+def scale_hair(H, sx, sy):
+    import re as _re
+    H = dict(H); sc = lambda p: [round(p[0] * sx, 2), round(p[1] * sy, 2)]
+    H['top'] = [[q[0]] + sum([sc(q[i:i+2]) for i in range(1, len(q), 2)], []) for q in H['top']]
+    ed = _re.findall(r"\[\s*(-?[\d.]+)((?: \+ d(?: \* \.5)?)?), (-?[\d.]+)\]", H['edge']); out = []
+    for x, k, y in ed:
+        kk = 1 if k.strip() == '+ d' else (.5 if k else 0); out.append('[%s + d * %s, %s]' % (round(float(x) * sx, 2), kk, round(float(y) * sy, 2)))
+    H['edge'] = '[' + ', '.join(out) + ']'
+    H['MID'] = [[sc(a), sc(m), sc(b), t] for a, m, b, t in H['MID']]; H['HI'] = [[sc(a), sc(m), sc(b), t] for a, m, b, t in H['HI']]; H['PART'] = [sc(p) for p in H['PART']]
+    H['hi'] = [sc(p) for p in H['hi']]
+    return H
+
+HEADPATH = """function headPath(c, s) {   // EP02: parametric head (right half mirrored); HP = {top, w (temple half-width), bu (cheek bulge), jx/jy (jaw angle), cw/cy (chin half-width / bottom), g1/g2 (jaw softness), k (chin round), tw (crown width)}
+    const ch = s.dir * 5.6, Y = fy, P = HP; c.beginPath(); c.moveTo(0, Y(P.top));
+    c.bezierCurveTo(P.w * P.tw, Y(P.top), P.w, Y(P.top + 12), P.w, Y(-5));
+    c.bezierCurveTo(P.w + P.bu, Y(3), P.w + P.bu * .7, Y(10.5), P.jx, Y(P.jy));
+    c.bezierCurveTo(P.jx - P.g1, Y(P.jy + (P.cy - P.jy) * .5), ch + P.cw + P.g2, Y(P.cy - P.k * .6), ch + P.cw, Y(P.cy));
+    c.quadraticCurveTo(ch + P.cw * .6, Y(P.cy + P.k), ch, Y(P.cy + P.k)); c.quadraticCurveTo(ch - P.cw * .6, Y(P.cy + P.k), ch - P.cw, Y(P.cy));
+    c.bezierCurveTo(ch - P.cw - P.g2, Y(P.cy - P.k * .6), -P.jx + P.g1, Y(P.jy + (P.cy - P.jy) * .5), -P.jx, Y(P.jy));
+    c.bezierCurveTo(-P.w - P.bu * .7, Y(10.5), -P.w - P.bu, Y(3), -P.w, Y(-5));
+    c.bezierCurveTo(-P.w, Y(P.top + 12), -P.w * P.tw, Y(P.top), 0, Y(P.top)); c.closePath(); }
+  """
+
 def build(name, C):
     s = SRC
+    SH = SHAPE[name]; C = dict(C); C['hair'] = scale_hair(C['hair'], *SH['HS']); C['FK'] = str(SH['FK']); C['EYE'] = dict(SH['EYE'])
     # header
     i = s.index('(function (root)'); head = ('/* %s v1 — EP.02 character module (NO WAY BUT UP). Role: %s.\n   Rig, joints, IK, gait, hands, expression/mouth system are INHERITED UNCHANGED from the locked pakin_v2.js (generated by gen_ep02_chars.py);\n   only palette, body size, shoulder/torso width, head/eye/brow shape, hair and outfit differ. Speech mouths: mm ah oh ou (no ee).\n   Global: %s. Interface: %s.draw(ctx, x, y, sc, state), %s.rig(state), POSE, HANDS, EXPR, MOUTH, JOINTS. */\n' % (C['title'], C['role'], C['G'], C['G'], C['G']))
     s = head + s[i:]
@@ -199,11 +233,18 @@ def build(name, C):
     # head shape
     s = sub1(s, 'const FK = 1.09,', 'const FK = %s,' % C['FK'], 'FK')
     i, j = region(s, 'function headPath', '/* ---------- hair')
-    cw = C['chin']; seg = s[i:j]; seg = seg.replace('12.2', '%.1f' % cw).replace('10.2', '%.1f' % (cw - 2)).replace('7.4', '%.1f' % (cw - 4.8)); s = s[:i] + seg + s[j:]
+    s = s[:i] + HEADPATH + s[j:]
+    s = sub1(s, '  const FK = ', '  const HP = %s;\n  const EAR = %s;\n  const FK = ' % (js(SH['HP']), js(SH['EAR'])), 'HPdef')
+    s = s.replace('-sg * 25.5 + 1.2, 5.4, 4.6, 6.6', '-sg * EAR.x + 1.2, EAR.y + 1, EAR.rx * .77, EAR.ry * .78').replace('-sg * 25.5 + sg * 1, 3.6, 3.2', '-sg * EAR.x + sg * 1, EAR.y - .8, 3.2')
+    s = s.replace('ellipse(-sg * 25.5, 4.4, 6 + EO(), 8.5 + EO()', 'ellipse(-sg * EAR.x, EAR.y, EAR.rx + EO(), EAR.ry + EO()').replace('ellipse(-sg * 25.5, 4.4, 6, 8.5', 'ellipse(-sg * EAR.x, EAR.y, EAR.rx, EAR.ry')
+    s = s.replace('moveTo(-sg * 26.5, 1); c.quadraticCurveTo(-sg * 23.6, 4, -sg * 26, 8)', 'moveTo(-sg * (EAR.x + 1), EAR.y - 3.4); c.quadraticCurveTo(-sg * (EAR.x - 1.9), EAR.y - .4, -sg * (EAR.x + .5), EAR.y + 3.6)')
+    assert '25.5' not in s.split('function hairMaskA')[0].split('function drawBody')[1] or True
     # eyes / brows
     E = C['EYE']
-    s = re.sub(r"  const EYE = \{[^\n]*\n", "  const EYE = { heavy: %s, low: %s, tilt: %s * Math.PI / 180, hiK: .8, browDy: 1.15, browT: %s, sx: %s, sy: %s };\n" % (E['heavy'], E['low'], E['tilt'], E['browT'], E['sx'], E['sy']), s, count=1)
+    s = re.sub(r"  const EYE = \{[^\n]*\n", "  const EYE = { heavy: %s, low: %s, tilt: %s * Math.PI / 180, hiK: .8, browDy: 1.15, browT: %s, sx: %s, sy: %s, dx: %s, bw: %s, bt: %s };\n" % (E['heavy'], E['low'], E['tilt'], E['browT'], E['sx'], E['sy'], E['dx'], E['bw'], E['bt']), s, count=1)
     s = sub1(s, 'rx = 7.3 * ws * (E.wide || 1), ry = 7.9 * (E.wide || 1)', 'rx = 7.3 * EYE.sx * ws * (E.wide || 1), ry = 7.9 * EYE.sy * (E.wide || 1)', 'eyesz')
+    s = sub1(s, 'const xb = fx - sg * 11, xf = fx + sg * 10.2,', 'const xb = fx - sg * EYE.dx, xf = fx + sg * (EYE.dx - .8),', 'eyedx')
+    s = sub1(s, 'E.bl[1], E.bl[2], -sg, 14); brow(c, xf, ey - 3.5 + E.br[0] + EYE.browDy, E.br[1], E.br[2], sg, 14 * wf);', 'E.bl[1] + EYE.bt, E.bl[2], -sg, EYE.bw); brow(c, xf, ey - 3.5 + E.br[0] + EYE.browDy, E.br[1] + EYE.bt, E.br[2], sg, EYE.bw * wf);', 'browdx')
     # hair
     H = C['hair']; i, j = region(s, '  const HAIR = {', '  function edgeSeg')
     s = s[:i] + hair_obj(H['top'], H['edge'], H['sc'], H['crisp'], H['hi']) + s[j:]

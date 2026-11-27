@@ -327,7 +327,7 @@
     fillParts(c, neckP, COL.ol, O);
     c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc);
     c.fillStyle = c.strokeStyle = COL.ol; headPath(c, s); c.lineWidth = FO_W(); c.stroke(); c.fill();
-    c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6 + EO(), 8.5 + EO(), 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(-sg * EAR.x, EAR.y, EAR.rx + EO(), EAR.ry + EO(), 0, 0, TAU); c.fill();
     c.save(); hstretch(c); hairPath(c, s); c.lineWidth = HO_W(); c.stroke(); c.restore(); c.restore();
     // --- pelvis + belt ---
     shadeParts(c, pel, COL.pants, COL.pantsSh);
@@ -371,11 +371,11 @@
     // --- head ---
     c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc);
     // ear (back side): inner-ear line + lobe shade
-    c.fillStyle = COL.skin; c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6, 8.5, 0, 0, TAU); c.fill();
-    c.fillStyle = COL.skinSh; c.beginPath(); c.ellipse(-sg * 25.5 + 1.2, 5.4, 4.6, 6.6, 0, 0, TAU); c.globalAlpha = .55; c.fill(); c.globalAlpha = 1;
+    c.fillStyle = COL.skin; c.beginPath(); c.ellipse(-sg * EAR.x, EAR.y, EAR.rx, EAR.ry, 0, 0, TAU); c.fill();
+    c.fillStyle = COL.skinSh; c.beginPath(); c.ellipse(-sg * EAR.x + 1.2, EAR.y + 1, EAR.rx * .77, EAR.ry * .78, 0, 0, TAU); c.globalAlpha = .55; c.fill(); c.globalAlpha = 1;
     if (s.hair === 'A') earShadowA(c, s);
-    c.strokeStyle = COL.skinDk; c.lineWidth = 1.0; c.beginPath(); c.arc(-sg * 25.5 + sg * 1, 3.6, 3.2, sg > 0 ? 1.9 : -.5, sg > 0 ? 4.5 : 2.4, false); c.stroke();
-    c.beginPath(); c.moveTo(-sg * 26.5, 1); c.quadraticCurveTo(-sg * 23.6, 4, -sg * 26, 8); c.stroke();
+    c.strokeStyle = COL.skinDk; c.lineWidth = 1.0; c.beginPath(); c.arc(-sg * EAR.x + sg * 1, EAR.y - .8, 3.2, sg > 0 ? 1.9 : -.5, sg > 0 ? 4.5 : 2.4, false); c.stroke();
+    c.beginPath(); c.moveTo(-sg * (EAR.x + 1), EAR.y - 3.4); c.quadraticCurveTo(-sg * (EAR.x - 1.9), EAR.y - .4, -sg * (EAR.x + .5), EAR.y + 3.6); c.stroke();
     // face skin, 2-tone (light upper-left) + jaw/chin definition
     headPath(c, s); c.strokeStyle = COL.ol; c.lineWidth = FO_W(); c.lineJoin = 'round'; c.stroke();   // v6b: re-stroke the face contour after the neck so the chin/jaw line stays crisp over the neck
     headPath(c, s); c.fillStyle = COL.skinSh; c.fill();
@@ -394,21 +394,27 @@
     c.restore();
   }
 
-  const FK = 1.0, FY = 2, fy = y => FY + (y - FY) * FK;   // v6b: face stretched vertically (oval), width unchanged
+  const HP = {"top": -30, "w": 25.6, "bu": 0, "jx": 19.5, "jy": 12, "cw": 5.4, "cy": 33.6, "g1": 3.5, "g2": 2.2, "k": 1.2, "tw": 0.74};
+  const EAR = {"x": 24.4, "y": 4.6, "rx": 4.8, "ry": 6.8};
+  const FK = 1.05, FY = 2, fy = y => FY + (y - FY) * FK;   // v6b: face stretched vertically (oval), width unchanged
   const hstretch = c => { c.translate(0, FY); c.scale(1, FK); c.translate(0, -FY); };
-  function headPath(c, s) {   // v1c: sharp jaw angle under the ear, straight jaw line to a longer, slightly forward, flat-bottomed square chin
-    const ch = s.dir * 5.6, Y = fy; c.beginPath(); c.moveTo(0, Y(-29)); c.bezierCurveTo(16, Y(-29), 26.5, Y(-18), 26.5, Y(-5));
-    c.bezierCurveTo(26.8, Y(3), 26.3, Y(10), 25, Y(15.5)); c.quadraticCurveTo(25, Y(18.4), 23.9, Y(19.8));        // cheek nearly straight down -> tight jaw angle below the ear
-    c.lineTo(ch + 8.4, Y(30.1)); c.quadraticCurveTo(ch + 6.4, Y(31.4), ch + 3.6, Y(31.4)); c.lineTo(ch - 3.6, Y(31.4)); c.quadraticCurveTo(ch - 6.4, Y(31.4), ch - 8.4, Y(30.1));   // straight jaw line, flat chin, small rounded corners
-    c.lineTo(-23.9, Y(19.8)); c.quadraticCurveTo(-25, Y(18.4), -25, Y(15.5)); c.bezierCurveTo(-26.3, Y(10), -26.8, Y(3), -26.5, Y(-5)); c.bezierCurveTo(-26.5, Y(-18), -16, Y(-29), 0, Y(-29)); c.closePath(); }
+  function headPath(c, s) {   // EP02: parametric head (right half mirrored); HP = {top, w (temple half-width), bu (cheek bulge), jx/jy (jaw angle), cw/cy (chin half-width / bottom), g1/g2 (jaw softness), k (chin round), tw (crown width)}
+    const ch = s.dir * 5.6, Y = fy, P = HP; c.beginPath(); c.moveTo(0, Y(P.top));
+    c.bezierCurveTo(P.w * P.tw, Y(P.top), P.w, Y(P.top + 12), P.w, Y(-5));
+    c.bezierCurveTo(P.w + P.bu, Y(3), P.w + P.bu * .7, Y(10.5), P.jx, Y(P.jy));
+    c.bezierCurveTo(P.jx - P.g1, Y(P.jy + (P.cy - P.jy) * .5), ch + P.cw + P.g2, Y(P.cy - P.k * .6), ch + P.cw, Y(P.cy));
+    c.quadraticCurveTo(ch + P.cw * .6, Y(P.cy + P.k), ch, Y(P.cy + P.k)); c.quadraticCurveTo(ch - P.cw * .6, Y(P.cy + P.k), ch - P.cw, Y(P.cy));
+    c.bezierCurveTo(ch - P.cw - P.g2, Y(P.cy - P.k * .6), -P.jx + P.g1, Y(P.jy + (P.cy - P.jy) * .5), -P.jx, Y(P.jy));
+    c.bezierCurveTo(-P.w - P.bu * .7, Y(10.5), -P.w - P.bu, Y(3), -P.w, Y(-5));
+    c.bezierCurveTo(-P.w, Y(P.top + 12), -P.w * P.tw, Y(P.top), 0, Y(P.top)); c.closePath(); }
   /* ---------- hair: three options on the same head. All coordinates are for a right-facing head and mirrored by sg.
      A = tight sides, longer top swept to the front.  B = short textured crop, graded sides, slight lift.  C = medium, soft waves, side fringe over part of the forehead.
      The fringe edge always stays >= ~3 units above the neutral brow line so eyes/brows remain readable. ---------- */
   const HAIR = {
     A: {   // EP02 hair
-      top: [["M", -26, -2], ["C", -36, 2, -43, 8, -43, 18], ["C", -43, 31, -53, 30, -52, 16], ["C", -54, -4, -42, -22, -28.4, -8.5], ["C", -30.4, -19, -27.6, -30.5, -14, -34.2], ["C", -2, -36.4, 18, -36.6, 26.4, -30.2], ["C", 29.2, -25.5, 28.8, -15, 27.2, -6]],
-      edge: d => [[27.2, -6], [25.6, -13], [19 + d, -17.6], [9 + d, -19.4], [-2 + d, -19.2], [-12 + d * .5, -17.6], [-20, -13.5], [-24.6, -9]], sc: 0, crisp: 1,
-      strands: [], hi: [[-19, -26], [-4, -37], [16, -35]], fade: 0
+      top: [["M", -24.7, -2.0], ["C", -34.2, 2.0, -40.85, 8.0, -40.85, 18.0], ["C", -40.85, 31.0, -50.35, 30.0, -49.4, 16.0], ["C", -51.3, -4.0, -39.9, -22.0, -26.98, -8.5], ["C", -28.88, -19.0, -26.22, -30.5, -13.3, -34.2], ["C", -1.9, -36.4, 17.1, -36.6, 25.08, -30.2], ["C", 27.74, -25.5, 27.36, -15.0, 25.84, -6.0]],
+      edge: d => [[25.84 + d * 0, -6.0], [24.32 + d * 0, -13.0], [18.05 + d * 1, -17.6], [8.55 + d * 1, -19.4], [-1.9 + d * 1, -19.2], [-11.4 + d * 0.5, -17.6], [-19.0 + d * 0, -13.5], [-23.37 + d * 0, -9.0]], sc: 0, crisp: 1,
+      strands: [], hi: [[-18.05, -26.0], [-3.8, -37.0], [15.2, -35.0]], fade: 0
     }
   };
   function edgeSeg(c, E, H) {   // fringe edge: crisp smooth curve (A), straight tufts (B), scalloped waves (C)
@@ -427,9 +433,9 @@
   const lens = (c, a, m, b, t) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0] + nx * t, m[1] + ny * t, b[0], b[1]); c.quadraticCurveTo(m[0] - nx * t, m[1] - ny * t, a[0], a[1]); c.closePath(); };
   // v1b side part at ~30/70 of the forehead width, on the SCREEN-LEFT side in both facings. Locks are written for facing right (sg>0);
   // facing left uses the same groups mirrored across the forehead (x -> 3 - x) so the part stays screen-left and the big side still sweeps across.
-  const PART = [[14, -20], [10, -27], [4, -34]];
-  const HB_MID = [[[16, -22], [8, -31], [-4, -35], 4.0], [[26, -12], [18, -22], [4, -29], 3.4], [[-10, -33], [-22, -30], [-28.4, -12], 3.4], [[-27, -8], [-38, 6], [-50, 28], 4.6]];
-  const HB_HI = [[[10, -30], [0, -36], [-12, -35], 3.4], [[-10, -33.8], [-20, -32.6], [-27, -23], 3.6], [[-30, -2], [-38, 10], [-48, 24], 2.6], [[20, -26], [14, -31], [8, -34], 2.4]];
+  const PART = [[13.3, -20.0], [9.5, -27.0], [3.8, -34.0]];
+  const HB_MID = [[[15.2, -22.0], [7.6, -31.0], [-3.8, -35.0], 4.0], [[24.7, -12.0], [17.1, -22.0], [3.8, -29.0], 3.4], [[-9.5, -33.0], [-20.9, -30.0], [-26.98, -12.0], 3.4], [[-25.65, -8.0], [-36.1, 6.0], [-47.5, 28.0], 4.6]];
+  const HB_HI = [[[9.5, -30.0], [0.0, -36.0], [-11.4, -35.0], 3.4], [[-9.5, -33.8], [-19.0, -32.6], [-25.65, -23.0], 3.6], [[-28.5, -2.0], [-36.1, 10.0], [-45.6, 24.0], 2.6], [[19.0, -26.0], [13.3, -31.0], [7.6, -34.0], 2.4]];
   const mirX = L => L.map(([a, m, b, t]) => [[3 - a[0], a[1]], [3 - m[0], m[1]], [3 - b[0], b[1]], t]);
   const HB_MID_L = mirX(HB_MID), HB_HI_L = mirX(HB_HI), PART_L = PART.map(p => [3 - p[0], p[1]]);
   function hairToneA(c, sg) {   // local frame (already mirrored by sg); groups chosen per facing so the part is always screen-left and the light upper-left
@@ -455,14 +461,14 @@
     c.restore();
   }
   function earShadowA(c, s) {    // shadow of the hair side on the ear/temple
-    const sg = s.dir >= 0 ? 1 : -1; c.save(); c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6, 8.5, 0, 0, TAU); c.clip();
+    const sg = s.dir >= 0 ? 1 : -1; c.save(); c.beginPath(); c.ellipse(-sg * EAR.x, EAR.y, EAR.rx, EAR.ry, 0, 0, TAU); c.clip();
     softEllipse(c, -sg * 26.5, 0.5, 8, 5.5, 0, COL.skinDk, .15); c.restore();
   }
   function hairMaskA(c, s, only) {   // all pixels v6b may change: hair silhouette + shadow bands (for the pixel-diff check)
     const H = HAIR.A, sg = s.dir >= 0 ? 1 : -1, d = Math.abs(s.dir) * 4, E = H.edge(d);
     c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc); c.fillStyle = '#fff'; c.strokeStyle = '#fff';
     c.save(); hstretch(c); hairPath(c, s); c.fill(); if (only) { c.restore(); c.restore(); return; } c.scale(sg, 1); c.lineWidth = 3.4 + 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(E[0][0], E[0][1]); edgeSeg(c, E, H); c.translate(0, 3.5); c.stroke(); c.beginPath(); c.moveTo(E[0][0], E[0][1]); edgeSeg(c, E, H); c.translate(0, 2.5); c.lineWidth = 8; c.stroke(); c.restore();
-    c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6, 8.5, 0, 0, TAU); c.fill(); c.restore();
+    c.beginPath(); c.ellipse(-sg * EAR.x, EAR.y, EAR.rx, EAR.ry, 0, 0, TAU); c.fill(); c.restore();
   }
   function hairDetail(c, s) {
     const H = HAIR[s.hair] || HAIR.A, sg = s.dir >= 0 ? 1 : -1, d = Math.abs(s.dir) * 4, E = H.edge(d);
@@ -505,7 +511,7 @@
     teary:      { bl: [-10, -3.8, .5], br: [-10, -3.8, .5], lid: [.16, .22], look: [0, .35], pupil: 1.12, m: { w: 5.8, c: -.24 }, tear: 1, pitch: 1 },
     forcedSmile:{ bl: [-12.5, -2.4, .45], br: [-12.5, -2.4, .45], lid: [.3, 0], look: [.1, .2], pupil: 1, m: { w: 9.2, c: .5 }, bags: .5, tense: 1 }
   });
-  EXPR.neutral = { bl: [-12, .2, .4], br: [-12, .2, .4], lid: [.1, 0], look: [0, 0], pupil: 1.02, m: { w: 6.2, c: .03 } };
+  EXPR.neutral = { bl: [-12.4, -.7, .5], br: [-12.4, -.7, .5], lid: [.1, 0], look: [0, 0], pupil: 1.02, m: { w: 6.2, c: .03 } };
   EXPR.worried = { bl: [-12, -3.2, .5], br: [-12, -3.2, .5], lid: [.12, .08], look: [-.3, .35], pupil: 1.05, m: { w: 5.2, c: -.3 }, tense: .4 };
   EXPR.watchful = { bl: [-11.6, .8, .2], br: [-11.6, .8, .2], lid: [.16, 0], look: [.35, 0], pupil: 1, m: { w: 5.4, c: -.06 } };   // quiet observer
   EXPR.resolveQuiet = { bl: [-10, 1.8, 0], br: [-10, 1.8, 0], lid: [.1, .02], look: [.1, 0], pupil: .95, m: { w: 6.8, c: -.04 }, tense: .5 };
@@ -526,7 +532,7 @@
   /* ---------- face (head-local frame). Line weights: silhouette 2.6 > eyelid 2.0 > brow/mouth ~1.8 > nose/ear/crease 1.0-1.2 ---------- */
   const gcache = new WeakMap();
   function irisGrad(c) { let g = gcache.get(c); if (!g) { g = c.createRadialGradient(0, -1.6, .4, 0, 0, 5.8); g.addColorStop(0, COL.irisB); g.addColorStop(.55, '#4d3427'); g.addColorStop(1, COL.irisA); gcache.set(c, g); } return g; }
-  const EYE = { heavy: 0.1, low: 0.09, tilt: 7 * Math.PI / 180, hiK: .8, browDy: 1.15, browT: 1.9, sx: 1.1, sy: 1.06 };
+  const EYE = { heavy: 0.08, low: 0.08, tilt: 8 * Math.PI / 180, hiK: .8, browDy: 1.15, browT: 1.7, sx: 1.16, sy: 1.14, dx: 11.0, bw: 15.2, bt: -1.3 };
   function eye(c, x, y, ws, E, outer) {
     const bl = E.blink || 0, L0 = E.lid[0] + (1 - E.lid[0]) * EYE.heavy, L1 = E.lid[1] + (1 - E.lid[1]) * EYE.low, lid = [lerp(L0, 1, bl), L1 * (1 - bl)], rx = 7.3 * EYE.sx * ws * (E.wide || 1), ry = 7.9 * EYE.sy * (E.wide || 1);
     c.save(); c.translate(x, y); c.rotate(-outer * EYE.tilt);   // outer corner up
@@ -575,11 +581,11 @@
   function face(c, s, E) {
     const dir = s.dir, sg = dir >= 0 ? 1 : -1, fx = dir * 7.5, ey = fy(1) + .6 + (E.pitch || 0) * .6;
     c.save(); c.translate(0, E.pitch || 0);
-    const xb = fx - sg * 11, xf = fx + sg * 10.2, wf = 1 - .28 * Math.abs(dir);
+    const xb = fx - sg * EYE.dx, xf = fx + sg * (EYE.dx - .8), wf = 1 - .28 * Math.abs(dir);
     if (E.blush) { c.save(); c.globalAlpha = Math.min(1, E.blush); c.fillStyle = COL.blush; c.beginPath(); c.ellipse(xb - sg, fy(11), 5.2, 3.4, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(xf + sg, fy(11), 5.2 * wf, 3.4, 0, 0, TAU); c.fill(); c.restore(); }
     if (E.pale) { c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse(fx, fy(4), 21, 24, 0, 0, TAU); c.fill(); }
     eye(c, xb, ey, 1, E, -sg); eye(c, xf, ey, wf, E, sg);
-    brow(c, xb, ey - 3.5 + E.bl[0] + EYE.browDy, E.bl[1], E.bl[2], -sg, 14); brow(c, xf, ey - 3.5 + E.br[0] + EYE.browDy, E.br[1], E.br[2], sg, 14 * wf);
+    brow(c, xb, ey - 3.5 + E.bl[0] + EYE.browDy, E.bl[1] + EYE.bt, E.bl[2], -sg, EYE.bw); brow(c, xf, ey - 3.5 + E.br[0] + EYE.browDy, E.br[1] + EYE.bt, E.br[2], sg, EYE.bw * wf);
     // nose: mass + shade on the far side from the light + tip highlight + nostril tick (thin)
     const nx = fx + sg * 2.4, ny = ey + 11;
     softEllipse(c, nx + 2.6, ny - 2.5, 2.6, 7, .08, COL.skinSh, .7); softEllipse(c, nx + .8, ny + 1.4, 3.8, 3, 0, COL.skinSh, .5);
