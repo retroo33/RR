@@ -6,24 +6,75 @@
 - วันที่เจน: 22 พ.ย. 2026
 - ผู้เจน: ผู้ใช้ (Bell) แล้วแนบไฟล์มาให้ในเธรดโปรเจกต์; Claude ไม่ได้แก้ ตัด หรือแปลงไฟล์ (คัดลอก byte ต่อ byte, ตรวจ md5 แล้ว)
 
-## พรอมต์ที่ใช้
-**ยังไม่ได้รับต้นฉบับพรอมต์จากผู้ใช้** — ห้ามกรอกจากการเดา ให้ผู้ใช้ส่งมาแล้วค่อยเติม
+## พรอมต์ต้นฉบับ
+ผู้ใช้เจนบน ElevenLabs Music รุ่น v2.5, แผน Creator, 22 พ.ย. 2026; ตั้งความยาวตามงบฉาก
+การตั้งค่า (รุ่น/ความยาว/พรอมต์) **ยืนยันจากหน้าจอได้เฉพาะ M-01** ชิ้นอื่น = ยังไม่ได้ยืนยัน
 
-| ไฟล์ | พรอมต์ |
-|---|---|
-| M-01_S01.mp3 | (รอผู้ใช้) |
-| M-02_S02.mp3 | (รอผู้ใช้) |
-| M-03_S03.mp3 | (รอผู้ใช้) |
-| M-04_S04.mp3 | (รอผู้ใช้) |
-| M-05_S05.mp3 | (รอผู้ใช้) |
-| M-06_S06.mp3 | (รอผู้ใช้) |
-| M-07_S07.mp3 | (รอผู้ใช้) |
-| M-08_S08.mp3 | (รอผู้ใช้) |
-| M-09_S09.mp3 | (รอผู้ใช้) |
+### M-01 | S01 | 22s | Warm gold
+การตั้งค่า: ยืนยันแล้วจากหน้าจอ
 
-ชื่อไฟล์ตอนแนบ (เก็บไว้อ้างอิงเท่านั้น ไม่ใช่พรอมต์): `M-01  S01  22s  Warm gold`, `M-02  S02  18s  Warm gold uneasy undertone`, `M-03  S03  16s  Cold blue`,
+```
+Warm acoustic fingerstyle guitar with soft upright bass and light brushed percussion, D major, about 96 BPM, hopeful and cozy small-office morning feeling. Gentle and sparse, leaving space in the midrange for dialogue. Instrumental only.
+```
+
+### M-02 | S02 | 18s | Warm gold, uneasy undertone
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Same warm acoustic guitar as a gentle opening, D major, about 96 BPM, then a low sustained cello or synth drone note slowly creeps in underneath and darkens the mood slightly. Subtle, unresolved. Instrumental only.
+```
+
+### M-03 | S03 | 16s | Cold blue
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Tense minimal underscore, D minor, about 70 BPM, low pulsing strings and a soft sub-bass heartbeat, sparse high harmonics, cold sterile boardroom feeling. No melody, no drums, very restrained. Instrumental only.
+```
+
+### M-04 | S04 | 21.6s | Cold blue
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Slowly building tension, D minor, about 66 BPM, low strings swelling with a faint pulse, quiet and suffocating. Ends with a clean abrupt stop (no reverb tail) so it can cut at the door close. Instrumental only.
+```
+
+### M-05 | S05 | 19s | Muted grey
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Sad solo piano, D minor, slow about 60 BPM, sparse single notes with long sustain and soft room reverb, a hint of warm string pad far in the background. Quiet grief, numbness. Instrumental only.
+```
+
+### M-06 | S06 | 24s | Muted grey
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Very soft minimal piano, D minor, about 56 BPM, gentle repeating figure with long pauses, lonely rainy-night feeling, extremely low dynamics so it sits under rain and dialogue. Instrumental only.
+```
+
+### M-07 | S07 | 22s | Soft warm
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Soft piano with light fingerpicked acoustic guitar, D major, about 72 BPM, tender and quietly kind, a small human moment in a coffee shop. Delicate, intimate, minimal. Instrumental only.
+```
+
+### M-08 | S08 | 22s | Soft warm
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Starts subdued with low piano in D minor, then gradually shifts to warm D major as soft acoustic guitar and light strings enter, about 80 BPM, quiet determination and a first small step forward. Instrumental only.
+```
+
+### M-09 | S09 | 20.6s | Soft warm, finale
+การตั้งค่า: ยังไม่ได้ยืนยัน
+
+```
+Cinematic emotional rise, begins with soft piano in D minor, builds with strings and gentle percussion into a hopeful D major, about 84 BPM, then settles into a soft quiet ending with a long fade. Restrained, not epic. Instrumental only.
+```
+
+ชื่อไฟล์ตอนแนบ (อ้างอิง): `M-01  S01  22s  Warm gold`, `M-02  S02  18s  Warm gold uneasy undertone`, `M-03  S03  16s  Cold blue`,
 `M-04  S04  21.6s  Cold blue`, `M-05  S05`, `M-06  S06`, `M-07  S07`, `M-08  S08`, `M-09  S09`.
-คำอธิบายดนตรีต่อฉากใน storyboard อยู่ที่ `ep01/docs/NO_WAY_BUT_UP_EP01_VOICE_SFX.txt` ส่วนที่ 4
 
 ## ข้อสังเกตสิทธิ์
 - ตามตาราง Commercial Rights ของแผน Creator (ตามที่ผู้ใช้แจ้ง): ใช้เชิงพาณิชย์ได้ **ยกเว้น** ฟิล์ม / ทีวี / วิทยุ / Studio Games; ไม่ต้องใส่เครดิต
@@ -50,6 +101,13 @@
 - M-09: −65 −62 −67 −71 −73 −76 −78 −82 −84 −86 −90 −91 −88 −93 −93 −94 −96 −95 −97 −100 → 2 วิสุดท้ายต่ำกว่า −60 ทั้งหมด
 
 สคริปต์วัดอยู่นอก repo (scratchpad ของเซสชัน) ผลข้างบนวัดจากไฟล์ในโฟลเดอร์นี้
+
+## ข้อสังเกตสำหรับขั้นมิกซ์
+- **ความยาว**: M-04 (+0.447 วิ) และ M-09 (+0.429 วิ) ยาวเกินงบฉาก ~0.4 วิ → ตัดตอนมิกซ์ **ไม่แก้ไฟล์ต้นฉบับ**
+- **M-04 หยุดที่ประตูปิด**: ท้ายไฟล์เป็น fade ราว 0.9 วิ ไม่ใช่หยุดคม → ตอนมิกซ์ตัดที่เวลาประตูปิด (SFX-10) ซึ่ง**อ่านจาก cue_table** ด้วย fade สั้นมาก
+- **ความดังระหว่างชิ้นต่างกัน 14.6 LU** (−15.1 ถึง −29.7 LUFS-I) → ปรับตอนมิกซ์
+- **เพลงเทียบเสียงพูด**: เสียงพูดรวม `ep01/build/nwbu_ep01_narration_v1.mp3` = −20.7 LUFS-I (วัดซ้ำ 27 พ.ย. 2026, ทั้งไฟล์รวมช่วงเงียบ)
+  M-01..M-03 (−15.4 / −15.1 / −16.0) ดังกว่าเสียงพูด; ตามตัวเลข M-07 (−15.5) และ M-08 (−20.2) ก็ดังกว่าด้วย → ต้องลดระดับเพลงทุกชิ้นตอนมิกซ์
 
 ## สถานะ
 - ยังไม่มิกซ์เข้ากับเสียงบรรยาย; ยังไม่แก้ `ep01/episode_config.json`
