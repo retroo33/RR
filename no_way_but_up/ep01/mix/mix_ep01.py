@@ -140,27 +140,53 @@ def main():
         have = os.path.exists(path)
         if not have: missing.append(e["id"])
         raw = decode(path) if have else None
+        file_info = None
+        thr = C.get("sfx_trim_head_dbfs")  # v2: trim leading silence below this level (None = v1 behaviour)
+        if have:
+            file_info = {"file_len_s": round(len(raw) / SR, 3), "lead_silence_s": 0.0}
+            if thr is not None:
+                amp = np.max(np.abs(raw), axis=1); hit = np.nonzero(amp > db(thr))[0]
+                lead = int(hit[0]) if len(hit) else len(raw)
+                file_info["lead_silence_s"] = round(lead / SR, 3); raw = raw[lead:]
+                file_info["active_len_s"] = round(len(raw) / SR, 3)
         for ev in e["events"]:
             row = {"sfx_id": e["id"], "type": e["type"], "t": ev["t"], "end": ev.get("end"),
                    "file": os.path.relpath(path, "ep01") if have else None, "gain_db": None, "time_source": ev["source"]}
+            if file_info: row.update(file_info)
             if ev["t"] is None:
                 row["status"] = "skipped_no_time_source"; no_time.append(e["id"]); table.append(row); continue
             if not have:
                 row["status"] = "skipped_missing_file"; row["file"] = "ep01/audio/sfx/%s.mp3 (ไม่มี)" % e["id"]
                 table.append(row); continue
             t0 = ev["t"]; t1 = ev.get("end")
+            tail_fade = C.get("sfx_hit_fade_s", 0.02 if thr is None else 0.04)
             if e["type"] == "BED":
-                n = int(round((t1 - t0) * SR)); clip = apply_fades(loop_to(raw, n), 0.15, 0.15)
+                n = int(round((t1 - t0) * SR)); row["bed_looped"] = len(raw) < n
+                clip = apply_fades(loop_to(raw, n), 0.15, 0.15)
             else:
                 clip = raw
-                if t1 is not None and len(clip) > int(round((t1 - t0) * SR)):
-                    clip = apply_fades(clip[:int(round((t1 - t0) * SR))], 0.0, 0.02)
+                if t1 is not None:
+                    nwin = int(round((t1 - t0) * SR))
+                    row["shorter_than_window_s"] = round(max(0, nwin - len(clip)) / SR, 3)
+                    if len(clip) > nwin: clip = clip[:nwin]; row["cut_to_window"] = True
+                if thr is not None:
+                    tl = clip[-int(0.04 * SR):]
+                    ends_loud = 20 * np.log10(np.sqrt(np.mean(tl ** 2)) + 1e-12) > thr
+                    row["ends_mid_sound"] = bool(ends_loud)
+                    if ends_loud or row.get("cut_to_window"): clip = apply_fades(clip, 0.0, tail_fade); row["tail_fade_s"] = tail_fade
+                elif t1 is not None and row.get("cut_to_window"): clip = apply_fades(clip, 0.0, 0.02)
             g = e["gain_db"]
             if g is None:
                 li, _ = lufs(clip)
                 g = round(sfx_target - li, 1) if li is not None else 0.0
-            row["gain_db"] = g; row["status"] = "placed"; table.append(row)
+            row["gain_db"] = g; row["status"] = "placed"; row["clip_s"] = round(len(clip) / SR, 3)
             place(sfx_buf, clip * db(g), t0)
+            if thr is not None and e["type"] == "HIT":  # onset check on an un-gained scratch copy
+                scr = np.zeros((N, 2), np.float32); place(scr, clip, t0)
+                i0 = max(0, int((t0 - 0.05) * SR)); w = np.max(np.abs(scr[i0:i0 + int(0.3 * SR)]), axis=1)
+                h = np.nonzero(w > db(thr))[0]
+                row["onset_delta_ms"] = round((i0 + int(h[0]) - t0 * SR) / SR * 1000, 2) if len(h) else None
+            table.append(row)
             sfx_event_levels.append((e["id"], t0, len(clip) / SR))
 
     # ---------- sum, peak, write ----------
@@ -209,6 +235,14 @@ def main():
         li, _ = lufs(sfx_buf[i0:i1])
         R["sfx_events"].append({"sfx_id": sid, "t": t0, "lufs": li, "below_voice_ref_db": None if li is None else round(vref - li, 1),
                                 "meets_min_%gdb" % C["sfx_min_below_voice_db"]: None if li is None else bool(vref - li >= C["sfx_min_below_voice_db"])})
+    cuts = [m["cut_at"] for m in C["music"] if m.get("cut_at") is not None]
+    s10 = [ev["t"] for e in C["sfx"] if e["id"] == "SFX-10" for ev in e["events"]]
+    R["sfx10_matches_m04_cut"] = bool(cuts and s10 and abs(cuts[0] - s10[0]) < 1e-9)
+    R["sfx_head_silence_gt_0.2s"] = sorted({r["sfx_id"] + ":" + str(r["lead_silence_s"]) for r in table if r.get("lead_silence_s", 0) > 0.2})
+    R["sfx_shorter_than_window"] = [[r["sfx_id"], r["t"], r["shorter_than_window_s"]] for r in table if r.get("shorter_than_window_s", 0) > 0]
+    R["sfx_beds_looped"] = sorted({r["sfx_id"] for r in table if r.get("bed_looped")})
+    R["sfx_hit_tail_faded"] = sorted({r["sfx_id"] for r in table if r.get("tail_fade_s")})
+    R["sfx_max_abs_onset_delta_ms"] = max([abs(r["onset_delta_ms"]) for r in table if r.get("onset_delta_ms") is not None] or [None])
     R["music_pieces"] = [{"id": m["id"], "gain_db": m["gain_db"], **info} for m, _, _, info in pieces]
     R["sfx_missing_files"] = missing; R["sfx_skipped_no_time"] = sorted(set(no_time)); R["sfx_excluded"] = C["sfx_excluded"]
     # SFX over voice: info only
