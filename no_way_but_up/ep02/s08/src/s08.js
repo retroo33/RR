@@ -102,24 +102,33 @@ const S08E2 = (() => {
     });
     RM.rs = RS;
   }
-  function drawRoom() { if (RM.rs !== RS || !RM.c) buildRoom(); ctx.drawImage(RM.c, RM.x0, RM.y0, RM.w, RM.h); ctx.drawImage(RM.notes, RM.x0, RM.y0, RM.w, RM.h); }
+  function drawRoom() {
+    if (RM.rs !== RS || !RM.c) buildRoom(); ctx.drawImage(RM.c, RM.x0, RM.y0, RM.w, RM.h); ctx.drawImage(RM.notes, RM.x0, RM.y0, RM.w, RM.h);
+    // ceiling above the wall (only the wide shot 8 sees it): graded, with a cornice; cheap (2 fills)
+    const g = ctx.createLinearGradient(0, RM.y0 - 760, 0, RM.y0); g.addColorStop(0, '#0d1018'); g.addColorStop(1, '#1b2030'); ctx.fillStyle = g; ctx.fillRect(RM.x0, RM.y0 - 760, RM.w, 760);
+    ctx.fillStyle = '#2a3040'; ctx.fillRect(RM.x0, RM.y0 - 12, RM.w, 12); ctx.fillStyle = 'rgba(214,152,72,.10)'; ctx.fillRect(RM.x0 + 560, RM.y0 - 12, 360, 12);
+  }
 
   /* ---------- wall shadow of Natee: silhouette from N.rig joints at 1/4 resolution, scaled away from a point light (technique 1) ---------- */
-  let SHC = null;
+  let SHC = null; const SH_Y0 = -840, SH_H = 1840;   // the shadow canvas also covers the ceiling (shot 8: the shadow runs over the ceiling and out of the top of the frame)
   function wallShadow(rig, Lw, mx, my, alpha) {
-    if (!SHC) { SHC = document.createElement('canvas'); SHC.width = Math.ceil(RM.w / 4); SHC.height = Math.ceil(RM.h / 4); }
+    if (!SHC) { SHC = document.createElement('canvas'); SHC.width = Math.ceil(RM.w / 4); SHC.height = Math.ceil(SH_H / 4); }
     const c = SHC.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SHC.width, SHC.height);
     c.setTransform(.25 * mx, 0, 0, .25 * my, (Lw[0] - Lw[0] * mx - RM.x0) * .25, (Lw[1] - Lw[1] * my - RM.y0) * .25);
     c.fillStyle = c.strokeStyle = '#04060c'; c.lineCap = c.lineJoin = 'round';
     const P = W2, seg = (a, b, w) => { const A = P(a), B = P(b); c.lineWidth = w * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); };
-    const hd = P(rig.head); c.beginPath(); c.ellipse(hd[0], hd[1], 28 * S, 30 * S, 0, 0, 6.3); c.fill();
-    seg(rig.neck, rig.head, 20); seg(rig.neck, rig.hip, 58);
-    seg(rig.shN, rig.elN, 20); seg(rig.elN, rig.wrN, 17); seg(rig.shF, rig.elF, 18); seg(rig.elF, rig.wrF, 15);
-    seg(rig.hpN, rig.knN, 28); seg(rig.knN, rig.anN, 20); seg(rig.hpF, rig.knF, 26); seg(rig.knF, rig.anF, 18);
-    ctx.save(); ctx.beginPath(); ctx.rect(RM.x0, RM.y0, RM.w, GY - 16 - RM.y0); if (!ST.noclip) ctx.clip();   // the shadow lives on the wall only (stops at the skirting); never applied to the character
-    ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.drawImage(SHC, RM.x0, RM.y0, RM.w, RM.h); ctx.restore();
+    const hd = P(rig.head); c.beginPath(); c.ellipse(hd[0], hd[1], 24 * S, 28 * S, 0, 0, 6.3); c.fill();
+    for (const k of ['anN', 'anF']) { const f = P(rig[k]); c.beginPath(); c.ellipse(f[0] + 8 * S, f[1] + 3 * S, 14 * S, 5 * S, 0, 0, 6.3); c.fill(); }   // feet
+    seg(rig.neck, rig.head, 15); seg(rig.neck, rig.hip, 48);
+    seg(rig.shN, rig.elN, 15); seg(rig.elN, rig.wrN, 13); seg(rig.shF, rig.elF, 14); seg(rig.elF, rig.wrF, 12);
+    seg(rig.hpN, rig.knN, 22); seg(rig.knN, rig.anN, 17); seg(rig.hpF, rig.knF, 21); seg(rig.knF, rig.anF, 16);
+    ctx.save(); ctx.beginPath(); ctx.rect(RM.x0, SH_Y0, RM.w, GY - 16 - SH_Y0); if (!ST.noclip) ctx.clip();   // the shadow lives on the wall only (stops at the skirting); never applied to the character
+    ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.drawImage(SHC, RM.x0, SH_Y0, RM.w, SH_H); ctx.restore();
   }
 
+  const RIGK = ['hip', 'neck', 'head', 'shN', 'shF', 'hpN', 'hpF', 'knN', 'knF', 'anN', 'anF', 'elN', 'elF', 'wrN', 'wrF'];
+  const lerpRig = (a, b, k) => { const o = {}; for (const key of RIGK) o[key] = L2(a[key], b[key], k); return o; };
+  const standRig = t => N.rig(stN(t, { dir: .55, fN: [-14, -10], fF: [16, -10], hNr: [-24, 96], hFr: [30, 96], lean: 0, hair: 'A' }));   // standing pose with arms and legs apart: the shadow reads as a person standing up
   /* ---------- small props: fan, cold coffee, phone (chat UI), laptop (side view, opening lid) ---------- */
   function fan(t) {
     const fx = (CAB.x0 + CAB.x1) / 2 - 18, fy = CAB_TOP - 6;
@@ -186,7 +195,13 @@ const S08E2 = (() => {
     ctx.fillStyle = ctx.strokeStyle = 'rgba(' + CH.blue + ',.5)'; ctx.lineWidth = 5; path(); ctx.stroke();                          // blue rim: phone light in front of him
     ctx.save(); ctx.beginPath(); ctx.rect(bx + 4, hy - 60, 200, 400); ctx.clip(); ctx.strokeStyle = 'rgba(' + CH.amber + ',.5)'; ctx.lineWidth = 5; path(); ctx.stroke(); ctx.restore();   // amber rim: window side (right)
     const g = ctx.createLinearGradient(0, hy - 40, 0, hy + 210); g.addColorStop(0, '#0d1018'); g.addColorStop(1, '#171b26'); ctx.fillStyle = g; path(); ctx.fill();
-    ctx.strokeStyle = 'rgba(70,84,112,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx - 2, hy - 2, 33, Math.PI * 1.08, Math.PI * 1.5); ctx.stroke();   // hair highlight
+    // Natee's hair seen from behind (short, dark, side-swept quiff on top, tapered at the nape): a lighter blue-black cap + highlight strokes so it reads as his hair, not a bald head
+    ctx.fillStyle = '#18203a'; ctx.beginPath(); ctx.moveTo(bx - 33, hy + 12); ctx.bezierCurveTo(bx - 40, hy - 26, bx - 22, hy - 44, bx + 6, hy - 46); ctx.bezierCurveTo(bx + 30, hy - 46, bx + 42, hy - 24, bx + 33, hy + 12); ctx.bezierCurveTo(bx + 22, hy + 22, bx - 22, hy + 22, bx - 33, hy + 12); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx + 10, hy - 42, 22, 8, -.12, 0, 6.3); ctx.fill();   // the quiff on top
+    ctx.strokeStyle = 'rgba(118,138,190,.5)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(bx - 2, hy - 2, 31, Math.PI * 1.1, Math.PI * 1.52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx - 6, hy - 36); ctx.quadraticCurveTo(bx + 14, hy - 30, bx + 22, hy - 8); ctx.stroke();   // side parting sweep
+    ctx.strokeStyle = 'rgba(8,10,18,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx - 1, hy - 20); ctx.quadraticCurveTo(bx + 1, hy - 8, bx - 2, hy + 6); ctx.stroke();   // whorl line
+    ctx.fillStyle = '#251b22'; ctx.beginPath(); ctx.moveTo(bx - 12, hy + 20); ctx.lineTo(bx + 12, hy + 20); ctx.lineTo(bx + 11, hy + 40); ctx.lineTo(bx - 11, hy + 40); ctx.closePath(); ctx.fill();   // nape skin below the hairline
     ctx.restore();
   }
   function drawShot1(t) {
@@ -303,7 +318,7 @@ const S08E2 = (() => {
     const st = sitSt(t, { dir: .8, E: nExpr(t, [[355.0, 'resolute']]), blink: blinkK(t, 13), look: [.55, .4], pitch: 2, headDrop: 1, headFwd: 1.5 });
     const tr = (6.5 * r) * Math.PI * 2; st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
     const rigPre = N.rig(st), g = ss(0, 7.8, r);
-    wallShadow(rigPre, [NX + 12 * S, GY - 92 * S], lerp(2.2, 3.4, g), lerp(2.7, 8.6, g), .52);   // the shadow stretches until it overflows the top of the wall
+    wallShadow(lerpRig(rigPre, standRig(t), ss(.4, 4.6, r)), [NX + 12 * S, GY - 92 * S], lerp(2.0, 2.5, g), lerp(2.3, 4.6, g), .56);   // sitting shadow rises into a standing one, then keeps growing past the ceiling   // the shadow stretches until it overflows the top of the wall
     fan(t); cup();
     const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
     const rig = N.draw(ctx, NX, GY, S, st);
