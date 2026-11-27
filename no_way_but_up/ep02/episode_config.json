@@ -88,5 +88,68 @@
     "voice actors ton/fah/oat",
     "subtitle colours",
     "EP.03 title and end-card text"
-  ]
+  ],
+  "line_start": {
+    "3": [
+      null,
+      null,
+      null,
+      {
+        "sec": 18.82
+      },
+      null,
+      null,
+      null
+    ],
+    "4": [
+      null,
+      null,
+      {
+        "sec": 16.24
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "6": [
+      null,
+      {
+        "sec": 6.08
+      },
+      {
+        "sec": 17.32
+      },
+      null,
+      null
+    ],
+    "7": [
+      null,
+      null,
+      null,
+      null,
+      {
+        "sec": 19.48
+      },
+      null,
+      {
+        "sec": 36.67
+      },
+      null,
+      null
+    ],
+    "8": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "sec": 27.4
+      },
+      null
+    ]
+  }
 }
