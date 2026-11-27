@@ -170,7 +170,7 @@
 
 ---
 ## 11. ข้อตัดสินใจของผู้ใช้ (27 พ.ย.) และสิ่งที่ทำตามนั้น
-(1) ช็อต 1 = ซิลูเอตต์หันหลังวาดใหม่ · (2) เพิ่มช่องว่าง +0.7 วิ ก่อน `S08_inner_1` ด้วย `line_start` และขยับ `S08_narr_3` ตาม รักษาช่องเงียบช็อต 6 = 2.00 วิ → ตารางใหม่ใน [`S08_SHOT_TIMING_v2.md`](S08_SHOT_TIMING_v2.md) (ตารางข้อ 1 ในการ์ดนี้ **ถูกแทนที่**) · (3) โน้ตบุ๊กบนเตียง/ตัก · (4) เงาจากข้อต่อ 1/4 ความละเอียด · (5) นั่งขอบเตียง ชุดเดียว · (6) end-card 3.20 วิ `[EP.03 TITLE]` · (7) ป้าย `[GOAL n]` · (8) ข้อความจริง: มีนา "วันนี้เป็นไงบ้าง", นที "ปกติดี ขอบคุณนะ", ครั้งที่ 2 ช็อต 3 = `[พิมพ์ครั้งที่ 2]` · (9) เพิ่มพัดลม ไม่เพิ่มนาฬิกาปลุก
+(1) ช็อต 1 = ซิลูเอตต์หันหลังวาดใหม่ · (2) เพิ่มช่องว่าง +0.7 วิ ก่อน `S08_inner_1` ด้วย `line_start` และขยับ `S08_narr_3` ตาม รักษาช่องเงียบช็อต 6 = 2.00 วิ → ตารางใหม่ใน [`S08_SHOT_TIMING_v2.md`](S08_SHOT_TIMING_v2.md) (ตารางข้อ 1 ในการ์ดนี้ **ถูกแทนที่**) · (3) โน้ตบุ๊กบนเตียง/ตัก · (4) เงาจากข้อต่อ 1/4 ความละเอียด · (5) นั่งขอบเตียง ชุดเดียว · (6) end-card 3.20 วิ `[EP.03 TITLE]` · (7) ป้าย `[GOAL n]` · (8) ข้อความจริง: มีนา "วันนี้เป็นไงบ้าง", นที "ปกติดี ขอบคุณนะ", ครั้งที่ 2 ช็อต 3 = "ไม่ไหวแล้ว" (see section 13) · (9) เพิ่มพัดลม ไม่เพิ่มนาฬิกาปลุก
 
 บทเรียนระหว่างทำ: ท่า `point` ของ Natee v6b อ่านเป็นนิ้วกลางชูเมื่อมองจากด้านข้าง → ใช้ท่า `type` ของมือไกล และวาดนิ้วชี้ลอยเองในไฟล์ S08 · ท่ามือใกล้ถือโทรศัพท์ต้องวางโทรศัพท์ไว้หน้าลำตัว (ไม่ใช่ทับลำตัว) ไม่งั้นแขนบังจอ
 
@@ -185,3 +185,9 @@
 - Risk: the shadow is a flat dark shape at low alpha; the user judges how it reads. Cost is unchanged (one 1/4-res canvas, five blits).
 
 - **Cancelled by user instruction (2026-11-27): the giant wall shadow** (shots 5 and 8 in the storyboard, and the stretched shadow of shots 6-7). It is replaced by Natee's own seated shadow at real size (scale 1.0), as described above. Test frames of this version: `frames/s08_test2/`.
+
+## 13. Revision 2026-11-27 (user decision): shots 2-4 phone, screen text
+
+- Shots 2-4 are the phone screen full frame (no Natee) until the message is sent; cut back to Natee at 337.30 s (shot "4b", phone put face down). The back of the phone faces the camera in that frame, the screen faces Natee, no text on it. The phone is about 0.55 of its earlier size (about 0.6-0.7 of Natee's head height); the other hand rests on the knee.
+- Screen text (all between about 18% and 58% of the frame height): Mina "วันนี้เป็นไงบ้าง"; Natee's drafts in shot 3 are typed and deleted cluster by cluster from the end: "ดีมาก" (held ~0.5 s), then **"ไม่ไหวแล้ว"** (held ~0.65 s, replaces the "ไม่ไหวแล้ว" (see section 13) placeholder); shot 4 types "ปกติดี ขอบคุณนะ" and sends. Audio, line_start and config are unchanged.
+- The finger in the screen shots is a fingertip with a nail, knuckle creases and a touch ring.

@@ -148,12 +148,12 @@ const S08E2 = (() => {
   }
   const CHARS = (s) => s;   // text is cut by clusters in the timelines below, never char by char (Thai combining marks)
   function typed(arr, k) { let o = ''; for (let i = 0; i < k; i++) o += arr[i]; return o; }
-  const T3 = ['ดี', 'มา', 'ก'], T3B = ['[', 'พิมพ์', 'ครั้งที่', ' 2]'], T4 = ['ปก', 'ติ', 'ดี', ' ', 'ขอ', 'บ', 'คุ', 'ณ', 'นะ'];
+  const T3 = ['ดี', 'มา', 'ก'], T3B = ['ไม่', 'ไห', 'ว', 'แล้', 'ว'], T4 = ['ปก', 'ติ', 'ดี', ' ', 'ขอ', 'บ', 'คุ', 'ณ', 'นะ'];
   function text3(r) {   // r = seconds into shot 3
     if (r < .3) return ''; if (r < 1.2) return typed(T3, Math.min(3, 1 + Math.floor((r - .3) / .3))); if (r < 1.7) return 'ดีมาก';
     if (r < 2.3) return typed(T3, 3 - Math.min(3, Math.floor((r - 1.7) / .2) + 1)); if (r < 2.6) return '';
-    if (r < 3.8) return typed(T3B, Math.min(4, 1 + Math.floor((r - 2.6) / .3))); if (r < 4.2) return '[พิมพ์ครั้งที่ 2]';
-    if (r < 4.7) return typed(T3B, 4 - Math.min(4, Math.floor((r - 4.2) / .125) + 1)); return '';
+    if (r < 3.6) return typed(T3B, Math.min(5, 1 + Math.floor((r - 2.6) / .2))); if (r < 4.25) return 'ไม่ไหวแล้ว';   // second draft stays ~0.65 s so it can be read
+    if (r < 4.8) return typed(T3B, 5 - Math.min(5, Math.floor((r - 4.25) / .1) + 1)); return '';
   }
   function text4(r) { if (r < .8) return ''; if (r < 3.4) return typed(T4, Math.min(9, 1 + Math.floor((r - .8) / .29))); return 'ปกติดี ขอบคุณนะ'; }
   // phone, drawn in its own units (about 52 x 98), centre at the origin; msgs: mina bubble always (after the ping), input text, sent bubble slides up at sent=0..1
