@@ -1,0 +1,368 @@
+[
+ {
+  "f": "S01_inner_1.mp3",
+  "dur": 2.85,
+  "bytes": 62494,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_narr_1.mp3",
+  "dur": 8.2,
+  "bytes": 148176,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_narr_2.mp3",
+  "dur": 9.48,
+  "bytes": 168656,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_narr_3.mp3",
+  "dur": 5.88,
+  "bytes": 110977,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_narr_4.mp3",
+  "dur": 3.71,
+  "bytes": 76287,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_narr_5.mp3",
+  "dur": 4.13,
+  "bytes": 82974,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_natee_1.mp3",
+  "dur": 3.71,
+  "bytes": 76287,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_natee_2.mp3",
+  "dur": 3.47,
+  "bytes": 72525,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S01_natee_3.mp3",
+  "dur": 3.47,
+  "bytes": 72525,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_inner_1.mp3",
+  "dur": 2.51,
+  "bytes": 57061,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_narr_1.mp3",
+  "dur": 4.99,
+  "bytes": 96767,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_narr_2.mp3",
+  "dur": 7.63,
+  "bytes": 138981,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_narr_3.mp3",
+  "dur": 7.0,
+  "bytes": 128950,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_narr_4.mp3",
+  "dur": 8.36,
+  "bytes": 150683,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_natee_1.mp3",
+  "dur": 3.08,
+  "bytes": 66256,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_natee_2.mp3",
+  "dur": 1.07,
+  "bytes": 34073,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S02_ton_1.mp3",
+  "dur": 3.08,
+  "bytes": 66256,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_inner_1.mp3",
+  "dur": 3.47,
+  "bytes": 72525,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_narr_1.mp3",
+  "dur": 9.56,
+  "bytes": 169910,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_narr_2.mp3",
+  "dur": 7.24,
+  "bytes": 132711,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_narr_3.mp3",
+  "dur": 7.16,
+  "bytes": 131457,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_natee_1.mp3",
+  "dur": 2.12,
+  "bytes": 50791,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_oat_1.mp3",
+  "dur": 2.35,
+  "bytes": 54553,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S03_ton_1.mp3",
+  "dur": 4.44,
+  "bytes": 87990,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_fah_1.mp3",
+  "dur": 3.71,
+  "bytes": 76287,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_inner_1.mp3",
+  "dur": 3.47,
+  "bytes": 72525,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_narr_1.mp3",
+  "dur": 6.53,
+  "bytes": 121426,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_narr_2.mp3",
+  "dur": 5.96,
+  "bytes": 112231,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_narr_3.mp3",
+  "dur": 6.03,
+  "bytes": 113485,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_narr_4.mp3",
+  "dur": 4.6,
+  "bytes": 90497,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_narr_5.mp3",
+  "dur": 5.8,
+  "bytes": 109723,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_oat_1.mp3",
+  "dur": 2.85,
+  "bytes": 62494,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S04_ton_1.mp3",
+  "dur": 3.87,
+  "bytes": 78794,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_inner_1.mp3",
+  "dur": 1.72,
+  "bytes": 44522,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_inner_2.mp3",
+  "dur": 3.63,
+  "bytes": 75033,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_narr_1.mp3",
+  "dur": 6.11,
+  "bytes": 114739,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_narr_2.mp3",
+  "dur": 2.85,
+  "bytes": 62494,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_narr_3.mp3",
+  "dur": 10.45,
+  "bytes": 184120,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_narr_4.mp3",
+  "dur": 5.33,
+  "bytes": 102200,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S05_narr_5.mp3",
+  "dur": 7.31,
+  "bytes": 133965,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S06_inner_1.mp3",
+  "dur": 2.19,
+  "bytes": 52045,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S06_narr_1.mp3",
+  "dur": 4.28,
+  "bytes": 85482,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S06_narr_2.mp3",
+  "dur": 7.24,
+  "bytes": 132711,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S06_narr_3.mp3",
+  "dur": 6.43,
+  "bytes": 119754,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S06_narr_4.mp3",
+  "dur": 7.81,
+  "bytes": 141906,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_inner_1.mp3",
+  "dur": 2.43,
+  "bytes": 55807,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_narr_1.mp3",
+  "dur": 4.6,
+  "bytes": 90497,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_narr_2.mp3",
+  "dur": 5.25,
+  "bytes": 100946,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_narr_3.mp3",
+  "dur": 6.43,
+  "bytes": 119754,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_narr_4.mp3",
+  "dur": 7.31,
+  "bytes": 133965,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_narr_5.mp3",
+  "dur": 6.35,
+  "bytes": 118501,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_natee_1.mp3",
+  "dur": 1.23,
+  "bytes": 36581,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_oat_1.mp3",
+  "dur": 3.55,
+  "bytes": 73779,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S07_ton_1.mp3",
+  "dur": 4.6,
+  "bytes": 90497,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_inner_1.mp3",
+  "dur": 4.6,
+  "bytes": 90497,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_inner_2.mp3",
+  "dur": 3.32,
+  "bytes": 70017,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_inner_3.mp3",
+  "dur": 2.27,
+  "bytes": 53299,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_narr_1.mp3",
+  "dur": 5.96,
+  "bytes": 112231,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_narr_2.mp3",
+  "dur": 7.16,
+  "bytes": 131457,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_narr_3.mp3",
+  "dur": 6.69,
+  "bytes": 123934,
+  "in_voice_pack": true
+ },
+ {
+  "f": "S08_narr_4.mp3",
+  "dur": 7.24,
+  "bytes": 132711,
+  "in_voice_pack": true
+ }
+]
