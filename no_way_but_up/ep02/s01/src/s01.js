@@ -320,11 +320,12 @@ const S01E2 = (() => {
   function walletOpen(c, k) {   // k 0..1 opening; inner: slots on one panel, one blank banknote + three coins on the other (no numbers, no text)
     c.save(); c.lineJoin = 'round'; c.lineWidth = 1.8; c.strokeStyle = OL; const w = lerp(20, 30, k);
     c.fillStyle = '#6a4b36'; c.beginPath(); c.roundRect(-w, -13, w * 2, 26, 4); c.fill(); c.stroke();
-    if (k > .15) { c.fillStyle = '#c9b8a2'; c.beginPath(); c.roundRect(-w + 3, -10, w - 4, 20, 2); c.fill(); c.beginPath(); c.roundRect(2, -10, w - 5, 20, 2); c.fill();
-      c.strokeStyle = 'rgba(60,40,28,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -12); c.lineTo(0, 12); c.stroke();
-      c.strokeStyle = 'rgba(60,40,28,.45)'; for (const yy of [-4, 2, 8]) { c.beginPath(); c.moveTo(-w + 5, yy); c.lineTo(-4, yy); c.stroke(); }
-      c.fillStyle = '#9fb3a4'; c.beginPath(); c.roundRect(5, -8, w - 10, 9, 1); c.fill(); c.strokeStyle = 'rgba(40,60,48,.6)'; c.lineWidth = .8; c.stroke();
-      c.fillStyle = '#b9a779'; c.strokeStyle = OL; c.lineWidth = 1; for (const [cx, cy] of [[7, 6], [14, 7], [20, 5.5]]) if (cx < w - 4) { c.beginPath(); c.arc(cx, cy, 2.5, 0, 6.3); c.fill(); c.stroke(); } }
+    if (k > .15) {   // two plain halves: left = card slots (three short card-edge bars), right = banknote pocket (one flat bill edge). No screen, no buttons, no circles, no text.
+      c.fillStyle = '#8a6a50'; c.beginPath(); c.roundRect(-w + 3, -10, w - 4, 20, 2); c.fill(); c.beginPath(); c.roundRect(2, -10, w - 5, 20, 2); c.fill();
+      c.strokeStyle = 'rgba(40,26,18,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -12); c.lineTo(0, 12); c.stroke();
+      c.fillStyle = '#d2c3ae'; c.strokeStyle = 'rgba(40,26,18,.6)'; c.lineWidth = .8; for (const yy of [-8, -1, 6]) { c.beginPath(); c.roundRect(-w + 5, yy, (w - 8) * .62, 4.5, 1); c.fill(); c.stroke(); }
+      c.fillStyle = '#c8cdb9'; c.beginPath(); c.roundRect(4, -11, w - 8, 3.2, 1); c.fill(); c.stroke();   // bill edge peeking out of the pocket (thin strip)
+      c.strokeStyle = 'rgba(40,26,18,.6)'; c.beginPath(); c.moveTo(5, 1); c.lineTo(w - 4, 1); c.stroke(); }
     c.restore();
   }
   function staffCard(c) {   // BACK of the card only: plain pale rectangle + magnetic stripe, leaning on the wall, lanyard cord looped over the cabinet edge. No text.
