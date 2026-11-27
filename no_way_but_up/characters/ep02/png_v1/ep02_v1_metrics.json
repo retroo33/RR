@@ -1,0 +1,37 @@
+{
+ "TON": {
+  "heightUnits": 374.5,
+  "widthUnits": 140,
+  "SZ": 1.07
+ },
+ "OAT": {
+  "heightUnits": 388.5,
+  "widthUnits": 130,
+  "SZ": 1.05
+ },
+ "FAH": {
+  "heightUnits": 335.5,
+  "widthUnits": 111,
+  "SZ": 0.93
+ },
+ "TEAM LEAD": {
+  "heightUnits": 362.5,
+  "widthUnits": 135.5,
+  "SZ": 1.03
+ },
+ "NATEE": {
+  "heightUnits": 360,
+  "widthUnits": 119,
+  "SZ": 1
+ },
+ "PAKIN": {
+  "heightUnits": 386.5,
+  "widthUnits": 140.5,
+  "SZ": 1.09
+ },
+ "MEENA": {
+  "heightUnits": 335.5,
+  "widthUnits": 111,
+  "SZ": 0.93
+ }
+}
