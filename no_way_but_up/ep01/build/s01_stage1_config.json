@@ -1,0 +1,24 @@
+{
+  "stage": "s01_1",
+  "scene": 1,
+  "scene_name": "THE GOOD OLD DAYS",
+  "fps": 30,
+  "fps_note": "fps 30 approved by the user 2026-11-27; recorded here because episode_config.json must not be edited",
+  "size": [1080, 1920],
+  "render_scale_rs": 1.5,
+  "world": [720, 1280],
+  "range_s": [0.0, 22.0],
+  "page": "ep01/build/nwbu_ep01_s01_stage1.html",
+  "built_from": "no_way_but_up/engine/stranded_export_template.html (copy) by ep01/build/build_s01_stage1.py",
+  "characters": { "natee": "characters/natee/natee_v6b.js (NATEE6B, locked v6b) + props_v6b.js (chair, desk, laptop)", "phakin": "characters/pakin/pakin_v2.js (PAKIN, locked v1c design / v2 set)" },
+  "subtitle_colours_temporary": { "นที": "#6EC1FF", "ภาคิน": "#FF8A7A" },
+  "look": "Warm Gold (LOOKS rows in the stage page)",
+  "push_in_per_shot": 0.065,
+  "shots": [
+    { "n": 1, "t0": 0.0,   "t1": 3.74,  "content": "wide office, two desks, Phakin holds CLIENT APPROVED doc", "cue": "P1" },
+    { "n": 2, "t0": 3.74,  "t1": 7.03,  "content": "Natee typing, then turns to Phakin (typing stops 4.25)", "cue": "N1", "sfx": "SFX-01 typing (window 0.00-4.25 where Natee types)" },
+    { "n": 3, "t0": 7.03,  "t1": 11.74, "content": "Phakin sets the coffee mug on Natee's desk, contact 9.15", "cue": "P2", "sfx": "SFX-02 mug on desk @ 9.15" },
+    { "n": 4, "t0": 11.74, "t1": 16.95, "content": "Natee seated, laughs softly", "cue": "N2" },
+    { "n": 5, "t0": 16.95, "t1": 22.0,  "content": "two-shot, hold in silence to 22.00", "cue": "P3" }
+  ]
+}

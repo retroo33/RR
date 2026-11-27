@@ -1,0 +1,53 @@
+{
+ "all": {
+  "n": 660,
+  "avg": 34.8,
+  "p95": 45.5,
+  "max": 71.6,
+  "over33": 406
+ },
+ "perShot": {
+  "1": {
+   "n": 108,
+   "avg": 33.6,
+   "p95": 38.2,
+   "max": 54.1,
+   "over33": 66
+  },
+  "2": {
+   "n": 99,
+   "avg": 34.1,
+   "p95": 51,
+   "max": 56.4,
+   "over33": 33
+  },
+  "3": {
+   "n": 141,
+   "avg": 37.4,
+   "p95": 46.2,
+   "max": 60.2,
+   "over33": 123
+  },
+  "4": {
+   "n": 157,
+   "avg": 31.3,
+   "p95": 49.2,
+   "max": 71.6,
+   "over33": 31
+  },
+  "5": {
+   "n": 155,
+   "avg": 37.5,
+   "p95": 41.2,
+   "max": 49.9,
+   "over33": 153
+  }
+ },
+ "rs": 1,
+ "canvas": [
+  720,
+  1280
+ ],
+ "note": "ms = renderAt(t) + 1px getImageData (forces the GPU/raster flush); headless Chromium on the cloud container CPU",
+ "errors": []
+}

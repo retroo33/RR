@@ -1,0 +1,173 @@
+{
+ "frames": 660,
+ "natee": {
+  "open": 189,
+  "outsideCue": 0
+ },
+ "phakin": {
+  "open": 245,
+  "outsideCue": 0
+ },
+ "perCue": {
+  "P1": 80,
+  "N1": 71,
+  "P2": 114,
+  "N2": 118,
+  "P3": 51
+ },
+ "shapes": {
+  "oh": 125,
+  "ah": 217,
+  "ou": 92
+ },
+ "captions": [
+  {
+   "id": "P1",
+   "speaker": "ภาคิน",
+   "color": "#FF8A7A",
+   "start": 0.36,
+   "end": 3.32,
+   "firstFrame": 11,
+   "diffFrames": 0.2,
+   "mouthOpenFrames": 80,
+   "cueFrames": 89
+  },
+  {
+   "id": "N1",
+   "speaker": "นที",
+   "color": "#6EC1FF",
+   "start": 4.16,
+   "end": 6.72,
+   "firstFrame": 125,
+   "diffFrames": 0.2,
+   "mouthOpenFrames": 71,
+   "cueFrames": 77
+  },
+  {
+   "id": "P2",
+   "speaker": "ภาคิน",
+   "color": "#FF8A7A",
+   "start": 7.34,
+   "end": 11.39,
+   "firstFrame": 221,
+   "diffFrames": 0.8,
+   "mouthOpenFrames": 114,
+   "cueFrames": 122
+  },
+  {
+   "id": "N2",
+   "speaker": "นที",
+   "color": "#6EC1FF",
+   "start": 12.08,
+   "end": 16.62,
+   "firstFrame": 363,
+   "diffFrames": 0.6,
+   "mouthOpenFrames": 118,
+   "cueFrames": 136
+  },
+  {
+   "id": "P3",
+   "speaker": "ภาคิน",
+   "color": "#FF8A7A",
+   "start": 17.27,
+   "end": 19.16,
+   "firstFrame": 519,
+   "diffFrames": 0.9,
+   "mouthOpenFrames": 51,
+   "cueFrames": 57
+  }
+ ],
+ "cuts": [
+  {
+   "n": "S01-1 ",
+   "t0": 0,
+   "t1": 3.74,
+   "dur": 3.74,
+   "dissolveHalf": 0.15
+  },
+  {
+   "n": "S01-2 ",
+   "t0": 3.74,
+   "t1": 7.03,
+   "dur": 3.29,
+   "dissolveHalf": 0.15
+  },
+  {
+   "n": "S01-3 ",
+   "t0": 7.03,
+   "t1": 11.74,
+   "dur": 4.71,
+   "dissolveHalf": 0.15
+  },
+  {
+   "n": "S01-4 ",
+   "t0": 11.74,
+   "t1": 16.95,
+   "dur": 5.21,
+   "dissolveHalf": 0.15
+  },
+  {
+   "n": "S01-5 ",
+   "t0": 16.95,
+   "t1": 22,
+   "dur": 5.05,
+   "dissolveHalf": 0.15
+  }
+ ],
+ "push": [
+  {
+   "shot": 1,
+   "zStart": 1.08,
+   "zEnd": 1.1496,
+   "pushPct": 6.5,
+   "headYframe": null
+  },
+  {
+   "shot": 2,
+   "zStart": 1.9514,
+   "zEnd": 2.0754,
+   "pushPct": 6.5,
+   "headYframe": 0.43
+  },
+  {
+   "shot": 3,
+   "zStart": 1.5505,
+   "zEnd": 1.6502,
+   "pushPct": 6.5,
+   "headYframe": 0.43
+  },
+  {
+   "shot": 4,
+   "zStart": 2.0506,
+   "zEnd": 2.1827,
+   "pushPct": 6.5,
+   "headYframe": 0.43
+  },
+  {
+   "shot": 5,
+   "zStart": 1.2504,
+   "zEnd": 1.3309,
+   "pushPct": 6.5,
+   "headYframe": 0.43
+  }
+ ],
+ "mug": {
+  "contactTarget": {
+   "lean": [
+    8.25,
+    8.85
+   ],
+   "down": [
+    8.55,
+    9.15
+   ],
+   "rel": 9.35,
+   "up": [
+    9.35,
+    10.05
+   ]
+  },
+  "solveErrorWorldPx": 0
+ },
+ "errors": []
+}

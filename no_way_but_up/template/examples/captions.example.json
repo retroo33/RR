@@ -1,0 +1,10 @@
+{
+  "audio": "mystory_ep01_narration_v1.mp3",
+  "duration": 60.0,
+  "scene_starts": [0.0, 20.0, 40.0],
+  "note": "format of ep10/captions/captions_stranded_ep10_v1.json (same file is embedded as window.CAPTIONS_EMB=<this json>; in the page it is read as CAP)",
+  "cues": [
+    { "scene": 1, "id": "A1", "start": 0.39, "end": 3.63, "speaker": "ชื่อบนซับ", "color": "#7FD1FF", "highlight": [], "text": "บรรทัดที่ 1", "file": "S01_alice_1.mp3" },
+    { "scene": 2, "id": "K1", "start": 21.0, "end": 24.0, "speaker": "ชื่อบนซับ", "color": "#E6A8B8", "highlight": [], "text": "บรรทัดที่ผ่านลำโพง", "file": "S02_tape_1.mp3", "kind": "recording" }
+  ]
+}

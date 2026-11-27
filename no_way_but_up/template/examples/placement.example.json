@@ -1,0 +1,5 @@
+{
+  "_comment": "format of ep10/captions/placement_ep10_v1.json. sfx_marks = PROPOSED SFX times (the stage build script embeds them, +-50 ms); placed = every audio clip in the narration mix (voices + reactions) with start/end seconds.",
+  "sfx_marks": [ { "sfx": "SFX_rumble_1", "t": 0.0, "note": "what happens on screen at this time" } ],
+  "placed": [ { "f": "S01_alice_1.mp3", "start": 0.3, "end": 3.7 } ]
+}
