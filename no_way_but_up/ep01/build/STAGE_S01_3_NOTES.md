@@ -68,3 +68,6 @@ The redrawn desk top covers the whole top edge, not only the new end, which is w
 ## Not done
 - The overlap between the longer desk end and Phakin in shots 1 and 5 (waiting for the user).
 - Music and SFX, end card, S02–S09.
+
+## User decision (2026-11-27, 10:05 Bangkok): S01 passed
+The user passed S01 and asks for no further changes. This includes the longer desk end overlapping Phakin in shots 1 and 5 (problem 1 above), which is accepted as it is. S01 is closed at stage s01_3; the S08 review of the one-hand typing still stands.
