@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
   const out = process.argv[2] || path.join(__dirname, 'png_v1'); fs.mkdirSync(out, { recursive: true });
-  const files = { lineup: 'ep02_v1_A1_lineup_same_scale_vs_natee_pakin_meena.png', small: 'ep02_v1_A2_lineup_small_size.png', silh: 'ep02_v1_A3_silhouettes.png', faces: 'ep02_v1_B_faces_expressions_mouths.png', poses: 'ep02_v1_C_poses_contact_sheet.png',
+  const files = { desks: 'ep02_v1_E_desk_poses.png', dk0: 'ep02_v1_E_ton_desk_joints_3x.png', dk1: 'ep02_v1_E_oat_desk_joints_3x.png', dk2: 'ep02_v1_E_fah_desk_joints_3x.png', dk3: 'ep02_v1_E_teamlead_desk_joints_3x.png', lineup: 'ep02_v1_A1_lineup_same_scale_vs_natee_pakin_meena.png', small: 'ep02_v1_A2_lineup_small_size.png', silh: 'ep02_v1_A3_silhouettes.png', faces: 'ep02_v1_B_faces_expressions_mouths.png', poses: 'ep02_v1_C_poses_contact_sheet.png',
     jN0: 'ep02_v1_D_ton_joints_near_3x.png', jF0: 'ep02_v1_D_ton_joints_far_3x.png', jN1: 'ep02_v1_D_oat_joints_near_3x.png', jF1: 'ep02_v1_D_oat_joints_far_3x.png', jN2: 'ep02_v1_D_fah_joints_near_3x.png', jF2: 'ep02_v1_D_fah_joints_far_3x.png', jN3: 'ep02_v1_D_teamlead_joints_near_3x.png', jF3: 'ep02_v1_D_teamlead_joints_far_3x.png' };
   const only = process.argv.slice(3); const b = await chromium.launch(); const pg = await b.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e))); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

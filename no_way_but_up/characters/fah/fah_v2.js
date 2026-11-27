@@ -152,6 +152,7 @@
     for (let i = 0; i < 3; i++) lines.push([add(tips[i][0], n, -1.6 * H), add(tips[i][1], n, -1.6 * H), add(tips[i + 1][0], n, 0)]);
     const t0 = P(6, 7.2), td = rot(u, sg * k.th), t1 = add(t0, td, 8.5 * H), td2 = rot(u, sg * (k.th + k.tc)), t2 = add(t1, td2, 7.5 * H);
     parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);
+    if (kind === 'grip' || kind === 'fist') parts.push([t1, 3.9 * H, tips[0][1], 3.7 * H], [t0, 4.2 * H, tips[0][1], 3.6 * H]);   // EP02: fills the dark wedge between thumb and curled fingers
     return { parts, lines, thumb: [t0, t1, t2], tips, n };
   }
 
@@ -265,7 +266,7 @@
         for (let i = 0; i < 3; i++) { const b0 = add(add(G.hp, t1, 15 + i * 5.2), nT, 11.6), b1 = add(add(b0, nT, -(5 + flexH * 3)), t1, 2.2); line(c, b0, b1, '#141722', 1, .18 + .35 * flexH); line(c, add(b0, t1, 1.6), add(b1, t1, 1.6), COL.pantsHi, 1, .2); } } }
     // hem pooling at the ankle (2 stacked folds)
     const nr = [-G.ds[1], G.ds[0]];
-    for (const [o, w, col, al, lw] of [[3.6, 8.0, COL.pantsSh, .7, 2.8], [-1.6, 8.6, COL.pantsHi, .55, 2.2]]) { const pt = add(G.hem, G.ds, o); line(c, add(pt, nr, w), add(pt, nr, -w), col, lw, al); }
+    for (const [o, w, col, al, lw] of [[3.4, 6.4, COL.pantsSh, .6, 2.4], [-1.4, 6.6, COL.pantsSh, .3, 1.7]]) { const pt = add(G.hem, G.ds, o); line(c, add(pt, nr, w), add(pt, nr, -w), col, lw, al); }
     { const nr2 = [-G.ds[1], G.ds[0]];   // 3 short wrinkles at the trouser hem edges
       for (let i = 0; i < 3; i++) { const sd = i % 2 ? 1 : -1, st0 = add(add(G.hem, G.ds, -5 + i * 3.4), nr2, sd * 8.1), st1 = add(add(st0, nr2, -sd * 4.6), G.ds, -1.2); line(c, st0, st1, '#141722', 1, .38); line(c, add(st0, G.ds, 1.4), add(st1, G.ds, 1.4), COL.pantsHi, 1, .24); } }
     c.restore();
@@ -473,8 +474,8 @@
     partingSmile:  { bl: [-12.8, -1.2, .9], br: [-12.8, -1.2, .9], lid: [.07, .22], look: [-.3, .05], pupil: 1.04, m: { w: 7, c: .5 }, blush: .5 }
   };
   Object.assign(EXPR, {   // Fah: stoic, held-in. Meena's smiles stay in the table but are not part of Fah's set.
-    neutral:     { bl: [-10.2, 2.4, .05], br: [-10.2, 2.4, .05], lid: [.27, .05], look: [0, 0], pupil: .95, m: { w: 5.2, c: -.03 }, tense: 1 },
-    watchful:    { bl: [-10.6, 1.4, .05], br: [-10.6, 1.4, .05], lid: [.24, .04], look: [.5, 0], pupil: .95, m: { w: 5, c: -.05 }, tense: 1 },
+    neutral:     { bl: [-10.4, .5, .1], br: [-10.4, .5, .1], lid: [.14, .04], look: [0, 0], pupil: 1, m: { w: 5, c: .02 }, tense: 0 },
+    watchful:    { bl: [-11.8, -1.2, .16], br: [-11.8, -1.2, .16], lid: [.06, .02], look: [.9, -.05], pupil: .86, m: { w: 4.2, c: -.1 }, tense: 1 },
     worried:     { bl: [-11.6, -1.6, .3], br: [-11.6, -1.6, .3], lid: [.2, .08], look: [-.3, .4], pupil: 1, m: { w: 4.8, c: -.16 }, tense: 1 },
     resolveQuiet:{ bl: [-9.4, 3, 0], br: [-9.4, 3, 0], lid: [.22, .06], look: [.1, 0], pupil: .92, m: { w: 5.6, c: -.04 }, tense: 1 }
   });
@@ -598,10 +599,13 @@
     sipCup:    t => ({ t, dir: .55, hNr: [62, 12], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
     holdGlass: t => ({ t, dir: .55, hNr: [38, 60], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
     sideTurn:  t => ({ t, dir: .95, fw: 1, hNr: [-3, 96], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
+    typing:    t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .45 }),
+    mouse:     t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [96, -154], hF: [44, -112], dir: .45 }),
+    deskLook:    t => ({ t, sit: 1, hipH: 80, lean: .02, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .5, pitch: -4, headDrop: 1.5, headFwd: -1.5, headTilt: -.05, look: [0, -.8] }),   // EP02: hands rest on keyboard, head up
     lookUp:    t => Object.assign({ t, dir: .55, pitch: -3, headTilt: -.05, look: [0, -.8] }, ST)
   });
   const TABLE_WALLET = [80, -174];   // where the wallet lies on the test table (rig units, x multiplied by facing)
-  const HANDS = { stand: ['relax', 'relax'], sitChair: ['relax', 'relax'], sipCup: ['grip', 'relax'], holdGlass: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], walkIn: ['pinch', 'relax'], walkBack: ['relax', 'relax'], placeWallet: ['relax', 'pinch'], lookDown: ['relax', 'relax'],
+  const HANDS = { stand: ['relax', 'relax'], sitChair: ['relax', 'relax'], sipCup: ['grip', 'relax'], holdGlass: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], typing: ['type', 'type'], mouse: ['mouse', 'type'], deskLook: ['type', 'type'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], walkIn: ['pinch', 'relax'], walkBack: ['relax', 'relax'], placeWallet: ['relax', 'pinch'], lookDown: ['relax', 'relax'],
     standBreathEx: ['relax', 'relax'], standBreathMid: ['relax', 'relax'], standBreathIn: ['relax', 'relax'], 
     walk8: ['relax', 'relax'], walk8Left: ['relax', 'relax'], holdWallet: ['pinch', 'relax'], placeStart: ['relax', 'pinch'], placeMid: ['relax', 'pinch'], placeDone: ['relax', 'flat'], turnAway: ['relax', 'relax'], handsEmpty: ['open', 'open'] };
 

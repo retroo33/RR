@@ -29,8 +29,8 @@ BROW = '''  function brow(c, x, y, inner, arch, os, w) {   // Fah: thick, nearly
   }
 '''
 EXPR = '''  Object.assign(EXPR, {   // Fah: stoic, held-in. Meena's smiles stay in the table but are not part of Fah's set.
-    neutral:     { bl: [-10.2, 2.4, .05], br: [-10.2, 2.4, .05], lid: [.27, .05], look: [0, 0], pupil: .95, m: { w: 5.2, c: -.03 }, tense: 1 },
-    watchful:    { bl: [-10.6, 1.4, .05], br: [-10.6, 1.4, .05], lid: [.24, .04], look: [.5, 0], pupil: .95, m: { w: 5, c: -.05 }, tense: 1 },
+    neutral:     { bl: [-10.4, .5, .1], br: [-10.4, .5, .1], lid: [.14, .04], look: [0, 0], pupil: 1, m: { w: 5, c: .02 }, tense: 0 },
+    watchful:    { bl: [-11.8, -1.2, .16], br: [-11.8, -1.2, .16], lid: [.06, .02], look: [.9, -.05], pupil: .86, m: { w: 4.2, c: -.1 }, tense: 1 },
     worried:     { bl: [-11.6, -1.6, .3], br: [-11.6, -1.6, .3], lid: [.2, .08], look: [-.3, .4], pupil: 1, m: { w: 4.8, c: -.16 }, tense: 1 },
     resolveQuiet:{ bl: [-9.4, 3, 0], br: [-9.4, 3, 0], lid: [.22, .06], look: [.1, 0], pupil: .92, m: { w: 5.6, c: -.04 }, tense: 1 }
   });
@@ -41,6 +41,9 @@ POSES = '''  Object.assign(POSE, {   // generic poses on the Meena rig (same joi
     sipCup:    t => ({ t, dir: .55, hNr: [62, 12], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
     holdGlass: t => ({ t, dir: .55, hNr: [38, 60], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
     sideTurn:  t => ({ t, dir: .95, fw: 1, hNr: [-3, 96], hFr: [3, 96], fN: [-7, -10], fF: [8, -10] }),
+    typing:    t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .45 }),
+    mouse:     t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [96, -154], hF: [44, -112], dir: .45 }),
+    deskLook:    t => ({ t, sit: 1, hipH: 80, lean: .02, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .5, pitch: -4, headDrop: 1.5, headFwd: -1.5, headTilt: -.05, look: [0, -.8] }),   // EP02: hands rest on keyboard, head up
     lookUp:    t => Object.assign({ t, dir: .55, pitch: -3, headTilt: -.05, look: [0, -.8] }, ST)
   });
   const TABLE_WALLET'''
@@ -59,6 +62,8 @@ s = re.sub(r"  const MID_BACK = [^\n]*\n", "  const MID_BACK = [[[-30, -24], [-4
 s = re.sub(r"  const HI_BACK = [^\n]*\n", "  const HI_BACK = [[[-34, -18], [-44, 6], [-44, 32], 1.8]];\n", s, count=1)
 s = sub1(s, "[22 + d * .2, -13], [14 + d, -19.6], [4 + d, -22.6], [-6 + d * .6, -23], [-14, -20.2], [-19.5, -13.6], [-22, -5]]", "[22 + d * .2, -14.5], [14 + d, -22], [4 + d, -25], [-6 + d * .6, -25.4], [-14, -22.4], [-19.5, -15], [-22, -6]]", 'hairline')
 s = sub1(s, "    c.restore(); c.restore();\n  }\n  function capShadow", "    c.save(); c.translate(-31, -19); c.rotate(.5); c.fillStyle = COL.tag; c.beginPath(); c.ellipse(0, 0, 2.6, 5.4, 0, 0, TAU); c.fill(); c.strokeStyle = COL.hairLn; c.lineWidth = .9; c.stroke(); c.restore();   // lavender hair tie\n    c.restore(); c.restore();\n  }\n  function capShadow", 'tie')
+s = sub1(s, "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n", "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n    if (kind === 'grip' || kind === 'fist') parts.push([t1, 3.9 * H, tips[0][1], 3.7 * H], [t0, 4.2 * H, tips[0][1], 3.6 * H]);   // EP02: fills the dark wedge between thumb and curled fingers\n", 'fist')
+s = sub1(s, '[[3.6, 8.0, COL.pantsSh, .7, 2.8], [-1.6, 8.6, COL.pantsHi, .55, 2.2]]', '[[3.4, 6.4, COL.pantsSh, .6, 2.4], [-1.4, 6.6, COL.pantsSh, .3, 1.7]]', 'hem')
 s = sub1(s, 'rx = 6.8 * ws * (E.wide || 1), ry = 7.9 * (E.wide || 1)', 'rx = 7.3 * ws * (E.wide || 1), ry = 5.9 * (E.wide || 1)', 'eyes')
 s = sub1(s, "    c.save(); c.translate(x, y);\n    c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry", "    c.save(); c.translate(x, y); c.rotate(-os * .12);\n    c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry", 'tilt')
 i = s.index('  function brow(c, x, y'); j = s.index('  function face(c, s, E)', i); s = s[:i] + BROW + s[j:]
@@ -66,7 +71,7 @@ s = sub1(s, '-sg, 12.6); brow(c, xf, ey - 3.5 + E.br[0], E.br[1], E.br[2], sg, 1
 s = sub1(s, ' ee: { w: 7.6, c: .05, o: 2.6, teeth: 1 },', '', 'ee')
 s = sub1(s, "  const EXPR_NAMES = ['neutral', 'softSmile', 'gentleConcern', 'smallSmile', 'partingSmile'];", EXPR, 'exprnames')
 s = sub1(s, "  const TABLE_WALLET", POSES, 'pose')
-s = sub1(s, "  const HANDS = {", "  const HANDS = { stand: ['relax', 'relax'], sitChair: ['relax', 'relax'], sipCup: ['grip', 'relax'], holdGlass: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'],", 'hands')
+s = sub1(s, "  const HANDS = {", "  const HANDS = { stand: ['relax', 'relax'], sitChair: ['relax', 'relax'], sipCup: ['grip', 'relax'], holdGlass: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], typing: ['type', 'type'], mouse: ['mouse', 'type'], deskLook: ['type', 'type'],", 'hands')
 i = s.index('  root.MEENA2 =')
 s = s[:i] + "  root.FAH2 = { SZ, SHK, OLK, FW, hairMask, MOUTH, MOUTH_SET: ['mm', 'ah', 'oh', 'ou'], draw, rig, ik2, COL, HC, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, footCycle, VERSION: 'fah-v2' };\n})(typeof window !== 'undefined' ? window : globalThis);\n"
 out = os.path.join(CH, 'fah'); os.makedirs(out, exist_ok=True)

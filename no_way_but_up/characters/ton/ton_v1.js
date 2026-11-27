@@ -152,6 +152,7 @@
     for (let i = 0; i < 3; i++) lines.push([add(tips[i][0], n, -1.6 * H), add(tips[i][1], n, -1.6 * H), add(tips[i + 1][0], n, 0)]);
     const t0 = P(6, 7.2), td = rot(u, sg * k.th), t1 = add(t0, td, 8.5 * H), td2 = rot(u, sg * (k.th + k.tc)), t2 = add(t1, td2, 7.5 * H);
     parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);
+    if (kind === 'grip' || kind === 'fist') parts.push([t1, 3.9 * H, tips[0][1], 3.7 * H], [t0, 4.2 * H, tips[0][1], 3.6 * H]);   // EP02: fills the dark wedge between thumb and curled fingers
     return { parts, lines, thumb: [t0, t1, t2], tips, n };
   }
 
@@ -272,7 +273,7 @@
         for (let i = 0; i < 3; i++) { const b0 = add(add(G.hp, t1, 15 + i * 5.2), nT, 13.2), b1 = add(add(b0, nT, -(5 + flexH * 3)), t1, 2.2); line(c, b0, b1, '#141722', 1, .18 + .35 * flexH); line(c, add(b0, t1, 1.6), add(b1, t1, 1.6), COL.pantsHi, 1, .2); } } }
     // hem pooling at the ankle (2 stacked folds)
     const nr = [-G.ds[1], G.ds[0]];
-    for (const [o, w, col, al, lw] of [[3.6, 9.2, COL.pantsSh, .8, 3.2], [-1.6, 9.9, COL.pantsHi, .65, 2.4]]) { const pt = add(G.hem, G.ds, o); line(c, add(pt, nr, w), add(pt, nr, -w), col, lw, al); }
+    for (const [o, w, col, al, lw] of [[3.4, 6.6, COL.pantsSh, .6, 2.6], [-1.4, 6.8, COL.pantsSh, .3, 1.8]]) { const pt = add(G.hem, G.ds, o); line(c, add(pt, nr, w), add(pt, nr, -w), col, lw, al); }
     { const nr2 = [-G.ds[1], G.ds[0]];   // 3 short wrinkles at the trouser hem edges
       for (let i = 0; i < 3; i++) { const sd = i % 2 ? 1 : -1, st0 = add(add(G.hem, G.ds, -5 + i * 3.4), nr2, sd * 9.3), st1 = add(add(st0, nr2, -sd * 4.6), G.ds, -1.2); line(c, st0, st1, '#141722', 1, .38); line(c, add(st0, G.ds, 1.4), add(st1, G.ds, 1.4), COL.pantsHi, 1, .24); } }
     c.restore();
@@ -635,6 +636,7 @@
     typing:      t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .45 }),
     mouse:       t => ({ t, sit: 1, hipH: 80, lean: .09, fN: [58, -10], fF: [76, -10], hN: [96, -154], hF: [44, -112], dir: .45 }),
     doc:         t => ({ t, hN: [28, -196], hF: [58, -208], dir: .5, fN: [-8, -10], fF: [9, -10] }),
+    deskLook:    t => ({ t, sit: 1, hipH: 80, lean: .02, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .5, pitch: -4, headDrop: 1.5, headFwd: -1.5, headTilt: -.05, look: [0, -.8] }),   // EP02: hands rest on keyboard, head up
     phone:       t => ({ t, hNr: [48, 8], hFr: [3, 98], dir: .55, fN: [-8, -10], fF: [9, -10] }),
     wallet:      t => ({ t, hN: [32, -168], hF: [60, -168], dir: .5, fN: [-8, -10], fF: [9, -10] }),
     // ---- v6b additions ----
@@ -648,7 +650,7 @@
     handsEmpty:  t => ({ t, dir: .55, hNr: [40, 52], hFr: [44, 56], fN: [-8, -10], fF: [9, -10] }),
     holdGlass:   t => ({ t, dir: .55, hNr: [38, 60], hFr: [3, 98], fN: [-8, -10], fF: [9, -10] })   // Pakin v1: glass held at chest height
   };
-  const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], holdGlass: ['grip', 'relax'], walk: ['relax', 'relax'], typing: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
+  const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], holdGlass: ['grip', 'relax'], walk: ['relax', 'relax'], typing: ['type', 'type'], deskLook: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
 
   root.TON1 = { EYE, SZ, OLK, hairMaskA, MOUTH, MOUTH_SET: ['mm', 'ah', 'oh', 'ou'], EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, footCycle, VERSION: "ton-v1", HAIR_NAMES: ['A'] };
 })(typeof window !== 'undefined' ? window : globalThis);

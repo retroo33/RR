@@ -266,6 +266,10 @@ def build(name, C):
     # exports
     i = s.index('  root.PAKIN2 ='); G = C['G']
     s = s[:i] + ("  root.%s = { EYE, SZ, OLK, hairMaskA, MOUTH, MOUTH_SET: ['mm', 'ah', 'oh', 'ou'], EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, footCycle, VERSION: %s, HAIR_NAMES: %s };\n})(typeof window !== 'undefined' ? window : globalThis);\n" % (G, js(C['ver']), C['hairNames']))
+    s = sub1(s, "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n", "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n    if (kind === 'grip' || kind === 'fist') parts.push([t1, 3.9 * H, tips[0][1], 3.7 * H], [t0, 4.2 * H, tips[0][1], 3.6 * H]);   // EP02: fills the dark wedge between thumb and curled fingers\n", 'fist')
+    s = sub1(s, '[[3.6, 9.2, COL.pantsSh, .8, 3.2], [-1.6, 9.9, COL.pantsHi, .65, 2.4]]', '[[3.4, 6.6, COL.pantsSh, .6, 2.6], [-1.4, 6.8, COL.pantsSh, .3, 1.8]]', 'hem')   # ankle folds stay inside the hem, no light translucent band
+    s = sub1(s, '    phone:       t =>', "    deskLook:    t => ({ t, sit: 1, hipH: 80, lean: .02, fN: [58, -10], fF: [76, -10], hN: [52, -154], hF: [72, -154], dir: .5, pitch: -4, headDrop: 1.5, headFwd: -1.5, headTilt: -.05, look: [0, -.8] }),   // EP02: hands rest on keyboard, head up\n    phone:       t =>", 'deskLook')
+    s = sub1(s, "typing: ['type', 'type']", "typing: ['type', 'type'], deskLook: ['type', 'type']", 'deskLookH')
     # leftover references
     s = s.replace('Pakin v1b hair', 'EP02 hair')
     out = os.path.join(CH, name); os.makedirs(out, exist_ok=True)
