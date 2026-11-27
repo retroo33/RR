@@ -271,11 +271,9 @@
     { const t1 = unit(G.hp, G.kn), hangT = t1[1], flexH = clamp((.8 - hangT) / .55, 0, 1);   // thigh creases near the hip when the thigh is flexed (sitting / swing leg)
       if (flexH > .05) { let nT = [-t1[1], t1[0]]; if (nT[1] > 0) nT = [-nT[0], -nT[1]];
         for (let i = 0; i < 3; i++) { const b0 = add(add(G.hp, t1, 15 + i * 5.2), nT, 13.2), b1 = add(add(b0, nT, -(5 + flexH * 3)), t1, 2.2); line(c, b0, b1, '#141722', 1, .18 + .35 * flexH); line(c, add(b0, t1, 1.6), add(b1, t1, 1.6), COL.pantsHi, 1, .2); } } }
-    // hem pooling at the ankle (2 stacked folds)
+    // hem folds (EP02): short SOLID creases inside the hem edges, no translucent bands
     const nr = [-G.ds[1], G.ds[0]];
-    for (const [o, w, col, al, lw] of [[3.4, 6.6, COL.pantsSh, .6, 2.6], [-1.4, 6.8, COL.pantsSh, .3, 1.8]]) { const pt = add(G.hem, G.ds, o); line(c, add(pt, nr, w), add(pt, nr, -w), col, lw, al); }
-    { const nr2 = [-G.ds[1], G.ds[0]];   // 3 short wrinkles at the trouser hem edges
-      for (let i = 0; i < 3; i++) { const sd = i % 2 ? 1 : -1, st0 = add(add(G.hem, G.ds, -5 + i * 3.4), nr2, sd * 9.3), st1 = add(add(st0, nr2, -sd * 4.6), G.ds, -1.2); line(c, st0, st1, '#141722', 1, .38); line(c, add(st0, G.ds, 1.4), add(st1, G.ds, 1.4), COL.pantsHi, 1, .24); } }
+    for (const sd of [-1, 1]) for (const [o, ln] of [[2.6, 4.4], [-1.6, 3.4]]) { const pt = add(G.hem, G.ds, o), e0 = add(pt, nr, sd * 7.4), e1 = add(add(e0, nr, -sd * ln), G.ds, -1.1); line(c, e0, e1, COL.pantsSh, 1.7, 1); }
     c.restore();
     // hip patch (erases thigh-start outline arc inside the pelvis => seamless hip)
     c.save(); unionPath(c, pelvisParts(s)); c.clip(); c.fillStyle = base; c.beginPath(); c.arc(G.hp[0], G.hp[1], 20.6, 0, TAU); c.fill(); c.restore();
@@ -369,7 +367,7 @@
       // vest opening edges: thin facing band
       for (const [d, x1] of [[-1, xv - 14], [1, xv + 14]]) { const x2 = kx + d * 1.6;
         c.strokeStyle = COL.shirtLn; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x1, -8); c.lineTo(x2, VY); c.stroke();
-        c.strokeStyle = d * sg < 0 ? COL.shirtHi : COL.shirtSh; c.globalAlpha = .7; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x1 - d * 2.4, -4); c.lineTo(x2 - d * 2.2, VY - 2); c.stroke(); c.globalAlpha = 1; }
+        c.strokeStyle = d * sg < 0 ? COL.shirtHi : COL.shirtSh; c.globalAlpha = 1; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x1 + d * 2.4, -4); c.lineTo(x2 + d * 2.2, VY - 2); c.stroke(); c.globalAlpha = 1; }
       softEllipse(c, kx - sg * 12, 84, 9, 12, 0, COL.shirtSh, .22);   // soft belly drape under the vest
     });
     c.restore();

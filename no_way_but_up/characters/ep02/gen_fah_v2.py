@@ -6,6 +6,16 @@ import os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); CH = os.path.dirname(HERE)
 s = open(os.path.join(CH, 'meena', 'meena_v2.js'), encoding='utf-8').read()
 
+NEWHEM = r'''    // hem folds (EP02): short SOLID creases inside the hem edges, no translucent bands
+    const nr = [-G.ds[1], G.ds[0]];
+    for (const sd of [-1, 1]) for (const [o, ln] of [[2.6, 4.4], [-1.6, 3.4]]) { const pt = add(G.hem, G.ds, o), e0 = add(pt, nr, sd * 7.4), e1 = add(add(e0, nr, -sd * ln), G.ds, -1.1); line(c, e0, e1, COL.pantsSh, 1.7, 1); }
+    c.restore();
+'''
+def hemfix(s):
+    a = s.index('    // hem pooling at the ankle'); b = s.index('    // hip patch', a)
+    j = s.rindex('    c.restore();\n', a, b)
+    return s[:a] + NEWHEM + s[j + len('    c.restore();\n'):]
+
 def sub1(s, old, new, label):
     assert s.count(old) == 1, 'pattern not unique/found (%s): %d' % (label, s.count(old))
     return s.replace(old, new)
@@ -63,7 +73,7 @@ s = re.sub(r"  const HI_BACK = [^\n]*\n", "  const HI_BACK = [[[-34, -18], [-44,
 s = sub1(s, "[22 + d * .2, -13], [14 + d, -19.6], [4 + d, -22.6], [-6 + d * .6, -23], [-14, -20.2], [-19.5, -13.6], [-22, -5]]", "[22 + d * .2, -14.5], [14 + d, -22], [4 + d, -25], [-6 + d * .6, -25.4], [-14, -22.4], [-19.5, -15], [-22, -6]]", 'hairline')
 s = sub1(s, "    c.restore(); c.restore();\n  }\n  function capShadow", "    c.save(); c.translate(-31, -19); c.rotate(.5); c.fillStyle = COL.tag; c.beginPath(); c.ellipse(0, 0, 2.6, 5.4, 0, 0, TAU); c.fill(); c.strokeStyle = COL.hairLn; c.lineWidth = .9; c.stroke(); c.restore();   // lavender hair tie\n    c.restore(); c.restore();\n  }\n  function capShadow", 'tie')
 s = sub1(s, "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n", "    parts.push([t0, 4.4 * H, t1, 3.8 * H], [t1, 3.8 * H, t2, 3.2 * H]);\n    if (kind === 'grip' || kind === 'fist') parts.push([t1, 3.9 * H, tips[0][1], 3.7 * H], [t0, 4.2 * H, tips[0][1], 3.6 * H]);   // EP02: fills the dark wedge between thumb and curled fingers\n", 'fist')
-s = sub1(s, '[[3.6, 8.0, COL.pantsSh, .7, 2.8], [-1.6, 8.6, COL.pantsHi, .55, 2.2]]', '[[3.4, 6.4, COL.pantsSh, .6, 2.4], [-1.4, 6.6, COL.pantsSh, .3, 1.7]]', 'hem')
+s = hemfix(s)
 s = sub1(s, 'rx = 6.8 * ws * (E.wide || 1), ry = 7.9 * (E.wide || 1)', 'rx = 7.3 * ws * (E.wide || 1), ry = 5.9 * (E.wide || 1)', 'eyes')
 s = sub1(s, "    c.save(); c.translate(x, y);\n    c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry", "    c.save(); c.translate(x, y); c.rotate(-os * .12);\n    c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry", 'tilt')
 i = s.index('  function brow(c, x, y'); j = s.index('  function face(c, s, E)', i); s = s[:i] + BROW + s[j:]
