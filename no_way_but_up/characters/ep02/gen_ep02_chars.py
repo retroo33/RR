@@ -274,5 +274,5 @@ def build(name, C):
 
 if __name__ == '__main__':
     for n, C in CHARS.items():
-        if len(sys.argv) > 1 and n not in sys.argv[1:]: continue
+        if n == 'fah' or (len(sys.argv) > 1 and n not in sys.argv[1:]): continue   # fah is built from Meena's head by gen_fah_v2.py
         build(n, C)
