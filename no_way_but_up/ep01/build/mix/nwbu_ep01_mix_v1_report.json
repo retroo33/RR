@@ -1,0 +1,268 @@
+{
+ "config": "ep01/mix/mix_config_ep01.json",
+ "total_s": 185.2,
+ "voice_ref_lufs_i": -20.7,
+ "mix_trim_db_for_peak": 0.0,
+ "pre_trim_mix_peak_dbfs": -5.03,
+ "files": {
+  "wav": "ep01/build/mix/nwbu_ep01_mix_v1.wav",
+  "mp3": "ep01/build/mix/nwbu_ep01_mix_v1.mp3",
+  "voice": "ep01/build/mix/nwbu_ep01_mix_v1_stem_voice.flac",
+  "music": "ep01/build/mix/nwbu_ep01_mix_v1_stem_music.flac",
+  "sfx": "ep01/build/mix/nwbu_ep01_mix_v1_stem_sfx.flac"
+ },
+ "stems": {
+  "voice": {
+   "lufs_i": -20.7,
+   "true_peak_dbtp": -4.8,
+   "sample_peak_dbfs": -4.82
+  },
+  "music": {
+   "lufs_i": -36.7,
+   "true_peak_dbtp": -16.6,
+   "sample_peak_dbfs": -16.59
+  },
+  "sfx": {
+   "lufs_i": null,
+   "true_peak_dbtp": null,
+   "sample_peak_dbfs": -999.0
+  },
+  "mix_wav": {
+   "lufs_i": -21.3,
+   "true_peak_dbtp": -5.0,
+   "sample_peak_dbfs": -5.03
+  },
+  "mix_mp3_decoded": {
+   "lufs_i": -21.3,
+   "true_peak_dbtp": -5.0,
+   "sample_peak_dbfs": -5.03
+  }
+ },
+ "mix_wav_sample_peak_dbfs": -5.03,
+ "mix_mp3_decoded_sample_peak_dbfs": -5.03,
+ "mix_peak_ceiling_ok": true,
+ "per_scene": [
+  {
+   "scene": "S01",
+   "voice_lufs": -22.1,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 14.6,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S02",
+   "voice_lufs": -19.8,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 16.9,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S03",
+   "voice_lufs": -20.0,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 16.7,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S04",
+   "voice_lufs": -20.1,
+   "music_lufs": -36.8,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 16.7,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S05",
+   "voice_lufs": -22.2,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 14.5,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S06",
+   "voice_lufs": -20.8,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 15.9,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S07",
+   "voice_lufs": -22.7,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 14.0,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S08",
+   "voice_lufs": -20.4,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 16.3,
+   "voice_minus_sfx_db": null
+  },
+  {
+   "scene": "S09",
+   "voice_lufs": -19.3,
+   "music_lufs": -36.7,
+   "sfx_lufs_scene_window": null,
+   "voice_minus_music_db": 17.4,
+   "voice_minus_sfx_db": null
+  }
+ ],
+ "sfx_events": [],
+ "music_pieces": [
+  {
+   "id": "M-01",
+   "gain_db": -21.3,
+   "file_len_s": 22.047,
+   "placed_from_s": 0.0,
+   "placed_to_s": 22.15,
+   "file_s_used": 22.047,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.103,
+   "fade_in_s": 0.05,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-02",
+   "gain_db": -21.6,
+   "file_len_s": 18.051,
+   "placed_from_s": 21.85,
+   "placed_to_s": 40.15,
+   "file_s_used": 18.051,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.249,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-03",
+   "gain_db": -20.7,
+   "file_len_s": 16.039,
+   "placed_from_s": 39.85,
+   "placed_to_s": 56.15,
+   "file_s_used": 16.039,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.261,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-04",
+   "gain_db": -7.1,
+   "file_len_s": 22.047,
+   "placed_from_s": 55.85,
+   "placed_to_s": 77.0,
+   "file_s_used": 21.15,
+   "trimmed_from_file_end_s": 0.897,
+   "padded_silence_s": 0.0,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.075,
+   "rms_dbfs_last100ms_before_cut_raw": -39.8
+  },
+  {
+   "id": "M-05",
+   "gain_db": -10.9,
+   "file_len_s": 19.043,
+   "placed_from_s": 77.45,
+   "placed_to_s": 96.75,
+   "file_s_used": 19.043,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.257,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-06",
+   "gain_db": -12.1,
+   "file_len_s": 24.033,
+   "placed_from_s": 96.45,
+   "placed_to_s": 120.75,
+   "file_s_used": 24.033,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.267,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-07",
+   "gain_db": -21.2,
+   "file_len_s": 22.047,
+   "placed_from_s": 120.45,
+   "placed_to_s": 142.75,
+   "file_s_used": 22.047,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.253,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-08",
+   "gain_db": -16.4,
+   "file_len_s": 22.047,
+   "placed_from_s": 142.45,
+   "placed_to_s": 164.75,
+   "file_s_used": 22.047,
+   "trimmed_from_file_end_s": 0.0,
+   "padded_silence_s": 0.253,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.3
+  },
+  {
+   "id": "M-09",
+   "gain_db": -15.0,
+   "file_len_s": 21.029,
+   "placed_from_s": 164.45,
+   "placed_to_s": 185.2,
+   "file_s_used": 20.75,
+   "trimmed_from_file_end_s": 0.279,
+   "padded_silence_s": 0.0,
+   "fade_in_s": 0.3,
+   "fade_out_s": 0.05,
+   "rms_dbfs_last100ms_before_cut_raw": -95.4
+  }
+ ],
+ "sfx_missing_files": [
+  "SFX-01",
+  "SFX-02",
+  "SFX-03",
+  "SFX-04",
+  "SFX-05",
+  "SFX-06",
+  "SFX-07",
+  "SFX-08",
+  "SFX-09",
+  "SFX-10",
+  "SFX-11",
+  "SFX-12",
+  "SFX-13",
+  "SFX-14",
+  "SFX-15",
+  "SFX-16",
+  "SFX-17",
+  "SFX-18",
+  "SFX-21",
+  "SFX-22",
+  "SFX-23",
+  "SFX-24",
+  "SFX-25",
+  "SFX-26",
+  "SFX-27",
+  "SFX-28",
+  "SFX-29"
+ ],
+ "sfx_skipped_no_time": [
+  "SFX-05"
+ ],
+ "sfx_excluded": [
+  "SFX-19",
+  "SFX-20"
+ ],
+ "sfx_overlap_check_note": "SFX-29 at 183.3 vs last cue end 183.02"
+}
