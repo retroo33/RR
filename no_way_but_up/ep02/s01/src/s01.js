@@ -188,7 +188,7 @@ const S01E2 = (() => {
     });
   }
   function mirrorSheen() {   // soft diagonal window-light sheen on top of the glass (per frame, 1 gradient fill)
-    ctx.save(); ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip();
+    ctx.save(); if (!ST.noclip) { ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip(); }
     const g = ctx.createLinearGradient(MR.x0, MR.y0, MR.x1, MR.y0 + 160); g.addColorStop(0, 'rgba(220,226,236,0)'); g.addColorStop(.42, 'rgba(220,226,236,.0)'); g.addColorStop(.52, 'rgba(220,226,236,.13)'); g.addColorStop(.60, 'rgba(220,226,236,0)'); g.addColorStop(1, 'rgba(220,226,236,0)');
     ctx.fillStyle = g; ctx.fillRect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.restore();
   }
@@ -200,7 +200,7 @@ const S01E2 = (() => {
     camera.x = cx; camera.y = cy; camera.zoom = z; camera.rotation = 0; camera.sx = 0; camera.sy = 0;
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
     ctx.drawImage(MIRRORL, MB.x0, MB.y0, MB.x1 - MB.x0, MB.y1 - MB.y0);
-    ctx.save(); ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip();   // the reflection = Natee drawn ONCE, clipped to the glass, NOT flipped
+    ctx.save(); if (!ST.noclip) { ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip(); }   // the reflection = Natee drawn ONCE, clipped to the glass, NOT flipped
     const st = natee3(t); const rig = N.draw(ctx, 0, GY, S, st); ctx.restore();
     mirrorSheen();
     ctx.restore();
@@ -257,14 +257,15 @@ const S01E2 = (() => {
   function steam(t, ix, iy) {   // 10 puffs rising from the soleplate tip, soft white-blue, time-based
     ctx.save(); for (let i = 0; i < 10; i++) { const life = 1.7, ph = ((t + i * .17) % life) / life, sx = ix + 16 + (hash(i * 3.3) - .5) * 14 + ph * (8 + hash(i) * 8), sy = iy - 6 - ph * 52, r = 3 + ph * 9; const a = Math.sin(ph * Math.PI) * .26; ctx.fillStyle = `rgba(222,232,246,${a})`; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.3); ctx.fill(); } ctx.restore();
   }
-  const I2 = { t0: 8.68, t1: 18.63, z: 3.4, cx: NX2 + 108 * S, cy: GY - 172 * S, clipX: 12 };
+  const XO2 = 24;   // props are shifted forward so the ironing sits mid-frame while the torso stays outside it
+  const I2 = { t0: 8.68, t1: 18.63, z: 3.4, cx: NX2 + 112 * S, cy: GY - 172 * S, clipX: 12 };
   function drawShot2(t) {
     if (!SLEEVEL || SLEEVEL.rs !== RS) buildSleeve();
     const k = pushK(t, I2.t0, I2.t1), z = I2.z * (1 + PUSH * k);
     begin(I2.cx, I2.cy, z);
     // room backdrop (predawn elevation), the desk set is NOT needed here: a plain dark wall + the table
     drawRoom('predawn');
-    ctx.save(); ctx.translate(NX2, GY - 80 * S); ctx.scale(S, S); ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(NX2 + XO2 * S, GY - 80 * S); ctx.scale(S, S); ctx.lineJoin = 'round';
     // table (wood) with a folded towel as the ironing surface
     ctx.fillStyle = '#6e5a47'; ctx.strokeStyle = OL; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(TAB.x0, TAB.yFar); ctx.lineTo(TAB.x1, TAB.yFar); ctx.lineTo(TAB.x1 + 8, TAB.yNear); ctx.lineTo(TAB.x0 - 8, TAB.yNear); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#5a4838'; ctx.fillRect(TAB.x0 - 8, TAB.yNear, TAB.x1 - TAB.x0 + 16, 10); ctx.strokeRect(TAB.x0 - 8, TAB.yNear, TAB.x1 - TAB.x0 + 16, 10);
@@ -279,9 +280,9 @@ const S01E2 = (() => {
     const iy = -86; ironProp(ctx, xi, iy, 1.5);
     ctx.restore();
     // Natee: only the near arm region is kept (the torso is outside the clip), hand follows the iron handle
-    const st = stN(t, { dir: 1, lean: .04, hNr: undefined, hFr: undefined }); st.E = 'tiredPolite'; st.blink = blinkK(t, 3); st.look = [.4, .8]; st.hN = [xi - 2, -196]; st.hF = [14, -200]; st.handN = 'grip'; st.handF = 'relax';
-    ctx.save(); ctx.beginPath(); ctx.rect(NX2 + I2.clipX * S, 0, 2000, 3000); ctx.clip(); const rig = N.draw(ctx, NX2, GY, S, st); ctx.restore();
-    steam(t, NX2 + xi * S, GY - 80 * S + iy * S); ctx.restore();
+    const st = stN(t, { dir: 1, lean: .04, hNr: undefined, hFr: undefined }); st.E = 'tiredPolite'; st.blink = blinkK(t, 3); st.look = [.4, .8]; st.hN = [xi + XO2 - 2, -196]; st.hF = [14, -200]; st.handN = 'grip'; st.handF = 'relax';
+    const rig = N.draw(ctx, NX2, GY, S, st);   // no clip: the macro framing alone keeps the torso out (a clip rect made a visible straight cut)
+    steam(t, NX2 + (xi + XO2) * S, GY - 80 * S + iy * S); ctx.restore();
     ST.t = t; ST.shot = 2; ST.rig = rig; ST.cam = { cx: I2.cx, cy: I2.cy, z }; ST.xi = xi;
   }
 
@@ -300,7 +301,7 @@ const S01E2 = (() => {
     const c = MIR[key], k = pushK(t, c.t0, c.t1), z = c.z * (1 + PUSH * k), cx = 0, cy = HEAD3 + (.5 - .43) * H / z;
     begin(cx, cy, z);
     ctx.drawImage(MIRRORL, MB.x0, MB.y0, MB.x1 - MB.x0, MB.y1 - MB.y0);
-    ctx.save(); ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip();
+    ctx.save(); if (!ST.noclip) { ctx.beginPath(); ctx.rect(MR.x0, MR.y0, MR.x1 - MR.x0, MR.y1 - MR.y0); ctx.clip(); }
     const st = stN(t, c.pose); st.E = nExpr(t, c.ex); st.blink = blinkK(t, 3);
     if (c.look) st.look = c.look.slice();
     if (c.glance) { const g = bump(c.glance[0], c.glance[1], t); st.look = [st.look[0], lerp(st.look[1], .85, g)]; st.pitch = (st.pitch || 0) + 3 * g; }
@@ -335,7 +336,7 @@ const S01E2 = (() => {
   const W_EX = [[0, 'tiredPolite'], [T6.soft, 'neutral', .9]];
   function natee6(t) {
     const st = stN(t, { dir: .55, hNr: undefined, hFr: undefined }); st.fN = [-8, -10]; st.fF = [9, -10]; st.hair = 'A';
-    const carry = { N: [34, -188], F: [58, -188] };
+    const carry = { N: [40, -212], F: [50, -212] };
     let hN = [-4, 98], hF = [3, 98];   // relaxed (module standStill targets)
     const r0 = N.rig(stN(.4, { dir: .55 })); const relaxN = r0.wrN.slice(), relaxF = r0.wrF.slice();
     const toPick = ss(T6.reach[0], T6.reach[1], t) , toChest = ss(T6.lift[0], T6.lift[1], t);
@@ -359,7 +360,7 @@ const S01E2 = (() => {
     if (!held) { ctx.save(); ctx.translate(WALLET_CX, (CAB_TOP - GY) / S - 12); walletClosed(ctx); ctx.restore(); }
     ctx.restore();
     const rig = N.draw(ctx, WX, GY, S, st);
-    if (held) { ctx.save(); ctx.translate(WX, GY); ctx.scale(S, S); const mx = (rig.wrN[0] + rig.wrF[0]) / 2, my = (rig.wrN[1] + rig.wrF[1]) / 2; ctx.translate(mx, my - 6); const ok = ss(T6.open[0], T6.open[1], t); ctx.scale(.9, .9); if (ok < .05) walletClosed(ctx); else walletOpen(ctx, ok); ctx.restore(); }
+    if (held) { ctx.save(); ctx.translate(WX, GY); ctx.scale(S, S); const mx = (rig.wrN[0] + rig.wrF[0]) / 2, my = (rig.wrN[1] + rig.wrF[1]) / 2; ctx.translate(mx, my - 6); const ok = ss(T6.open[0], T6.open[1], t); ctx.scale(.85, .85); if (ok < .05) walletClosed(ctx); else walletOpen(ctx, ok); ctx.restore(); }
     ctx.restore();
     ST.t = t; ST.shot = 'wallet'; ST.rig = rig; ST.cam = { cx, cy, z };
   }
@@ -380,7 +381,7 @@ const S01E2 = (() => {
     const st = u <= 0 ? { t, fw: -1, dir: -.55, fN: [-8, -10], fF: [9, -10], lean: -.02, hair: 'A' } : { t, walk: 1, ph: (u * cyc) % 1, stride: 28 * (u < 1 ? 1 : 0), lean: -.03, fw: -1, dir: -.5, hair: 'A' };
     st.E = 'tiredPolite'; st.blink = blinkK(t, 3); st.look = [-.5, .15];
     doorLeaf(open);
-    if (u < 1) { ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x1 - 6, 0, 4000, 4000); ctx.clip(); const rig = N.draw(ctx, x, GY, S, st); ctx.restore(); ST.rig = rig; }
+    if (u < 1) { ctx.save(); if (!ST.noclip) { ctx.beginPath(); ctx.rect(DOOR.x1 - 6, 0, 4000, 4000); ctx.clip(); } const rig = N.draw(ctx, x, GY, S, st); ctx.restore(); ST.rig = rig; }
     dust(t, 380, 330, 300, 500, 10, .16);
     ctx.restore();
     ST.t = t; ST.shot = '7a'; ST.cam = { cx, cy, z }; ST.nX = x;

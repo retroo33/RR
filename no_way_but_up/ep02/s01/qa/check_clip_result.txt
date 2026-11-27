@@ -1,0 +1,26 @@
+  0.0 1     ok
+  2.0 1     ok
+  4.0 1     ok
+  6.0 1     ok
+  8.0 1     ok
+ 10.0 2     CLIP-DIFF 202 px bbox 238,603,253,618
+ 12.0 2     ok
+ 14.0 2     CLIP-DIFF 216 px bbox 278,602,294,618
+ 16.0 2     ok
+ 18.0 2     CLIP-DIFF 232 px bbox 243,601,259,617
+ 20.0 mir3  CLIP-DIFF 27588 px bbox 274,1114,466,1279
+ 22.0 mir4a CLIP-DIFF 28869 px bbox 276,1100,464,1279
+ 24.0 mir4a CLIP-DIFF 27301 px bbox 273,1119,467,1279
+ 26.0 mir4b CLIP-DIFF 26164 px bbox 271,1132,470,1279
+ 28.0 mir4b CLIP-DIFF 23661 px bbox 269,1150,473,1279
+ 30.0 mir4c CLIP-DIFF 21211 px bbox 266,1169,477,1279
+ 32.0 mir4c CLIP-DIFF 18877 px bbox 264,1183,480,1279
+ 34.0 mir5  CLIP-DIFF 30175 px bbox 261,1113,483,1279
+ 36.0 mir5  CLIP-DIFF 26897 px bbox 273,1122,468,1279
+ 38.0 mir5  CLIP-DIFF 24952 px bbox 270,1139,471,1279
+ 40.0 mir5  CLIP-DIFF 23652 px bbox 269,1150,473,1279
+ 42.0 wallet ok
+ 44.0 wallet ok
+ 46.0 7a    CLIP-DIFF 37004 px bbox 143,349,326,954
+ 48.0 7b    ok
+ 49.9 7b    ok
