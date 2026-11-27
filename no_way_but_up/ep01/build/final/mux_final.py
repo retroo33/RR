@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """NWBU EP.01 — mux the final audio mix onto the picture master (NOT run yet; picture_v1.mp4 is never modified).
-  python3 mux_final.py <mix.wav|mix.mp3>                 -> nwbu_ep01_final_v1.mp4  (film grade B (no grain) + fade-out to black at 183.3, video x264 crf 18 veryfast yuv420p, AAC 192k)
+  python3 mux_final.py <mix.wav|mix.mp3>                 -> nwbu_ep01_final_v1.mp4  (film grade B-soft (no grain) + fade-out to black at 183.3, video x264 crf 18 veryfast yuv420p, AAC 192k)
   python3 mux_final.py <mix> --grade off                 -> same but the picture is stream-copied (no grade, no fade, no re-encode)
   GRAIN=on python3 mux_final.py <mix>  (or --grain on)   -> adds noise=alls=5:allf=t after the grade (large files)
   GRADE=off python3 mux_final.py <mix>                   -> same as --grade off
@@ -10,8 +10,8 @@ Options: --picture PATH  --out PATH
 import argparse, os, subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-# ---- film grade B (values live here; edit this one line to tune) ----
-GRADE_VF = "colorbalance=rs=-0.05:gs=0.02:bs=0.09:rh=0.09:gh=0.02:bh=-0.07,eq=contrast=1.08:saturation=0.95,vignette=PI/5"
+# ---- film grade B-soft (lighter than the first grade B; values live here; edit this one line to tune) ----
+GRADE_VF = "colorbalance=rs=-0.03:gs=0.01:bs=0.06:rh=0.06:gh=0.01:bh=-0.045,eq=contrast=1.04:saturation=0.97:brightness=0.015,vignette=PI/6"
 GRAIN_VF = "noise=alls=5:allf=t"                 # film grain, OFF by default (it pushes crf 17 to ~1.3 GB); GRAIN=on or --grain on enables it
 FADE_VF = "fade=t=out:st=183.3:d=1.0:color=black"  # last filter: true black from 184.3 to the end
 GRADE = os.environ.get('GRADE', 'on')            # 'on' | 'off'

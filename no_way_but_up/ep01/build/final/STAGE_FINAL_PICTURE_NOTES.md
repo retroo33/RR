@@ -28,3 +28,6 @@ One combined page, no ffmpeg dissolve: the engine's own dissolve (cutHalf7, 0.3 
 ## Update — mux_final.py (user decision 2026-11-27)
 Grade B without noise (`GRAIN=off` default; `GRAIN=on` / `--grain on` adds `noise=alls=5:allf=t` after the grade), `-crf 18`, and `fade=t=out:st=183.3:d=1.0:color=black` appended as the last filter (only when the grade is on; `GRADE=off` still stream-copies the untouched picture). `nwbu_ep01_picture_v1.mp4` not touched.
 Test on the last 10 s (175.2–185.2, same filters, fade start shifted to the clip time 8.1 s): fade starts 183.3 (YAVG 114), pure black (Y max 16 = limited-range black) from 184.33 to the last frame (YAVG 16.0, RGB max 2 in the last decoded frame). Size: 3.2–5.0 MB per 10 s over four samples (20, 100, 150, 175 s) -> about 71 MB video, about 75 MB with AAC 192k.
+
+## Update — grade B-soft (user decision 2026-11-27)
+`GRADE_VF` in mux_final.py is now B-soft: `colorbalance=rs=-0.03:gs=0.01:bs=0.06:rh=0.06:gh=0.01:bh=-0.045,eq=contrast=1.04:saturation=0.97:brightness=0.015,vignette=PI/6` (no grain; fade-out unchanged). Comparison sheet: `qa/grade_test_v3.png` (top before, bottom after; frames 10, 50, 85, 100, 150, 175 s). `qa/grade_test.png` / `grade_test_v2.png` show the earlier grade B.
