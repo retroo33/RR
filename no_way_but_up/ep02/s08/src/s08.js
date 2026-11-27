@@ -1,0 +1,323 @@
+/* =====================================================================
+   NO WAY BUT UP EP.02 — S08 "ข้อความตอนกลางคืน" · TEST-FRAME STAGE (s08_test_1). Whole scene code is here, but only the approved test frames are rendered.
+   Card: ep02/s08/S08_SCENE_PLAN_CARD.md (approved 27 Nov; decisions in section 11). Timing: ep02/s08/S08_SHOT_TIMING_v2.md (cue_table after the line_start change).
+   Character: locked NATEE6B (v6b) + NATEE_PROPS6B, drawn as-is, ONE N.draw per frame in every shot except shot 1, where he is a flat back-lit silhouette
+   drawn here (v6b has no back view; approved option A). The big wall shadow is a silhouette built from the N.rig joints at 1/4 resolution (technique 1).
+   Mouths: closed throughout (inner voice + narration only, no spoken cue in S08). No clip rect is ever applied to the character (S01 lesson); the only clip is the
+   wall-shadow layer (stops at the skirting). Engine helpers only (W, H, RS, ctx, camera, clamp, lerp, ss, hash, FONT), used lazily (they do not exist at load).
+   On-screen text: phone chat (real text from the storyboard patch), second typing = [พิมพ์ครั้งที่ 2], wall notes [GOAL n] labels, end-card [EP.03 TITLE].
+   Layers cached in offscreen canvases (k = 2 x RS): ROOM 'night', NOTES (wall of old notes), glow sprite. Per frame: Natee, shadow (1/4 res), phone/laptop, fan, light, dust.
+   ===================================================================== */
+const S08E2 = (() => {
+  const N = window.NATEE6B;
+  const GY = 1000, S = 1.3, OL = '#1c2232';
+  const DOOR = { x0: 24, x1: 128, y0: 430 }, WIN = { x0: 640, x1: 860, y0: 250, y1: 560 }, BED = { x0: 335, x1: 565 }, BT = GY - 78;
+  const NB_X = 205, BOX_PLACE = { N: [44, -150], F: [76, -150] };
+  const R_PLACE = N.rig({ t: 100.6, fw: 1, dir: .5, fN: [-8, -10], fF: [9, -10], lean: .18, hN: BOX_PLACE.N, hF: BOX_PLACE.F, hair: 'A' });   // EP.01 cabinet derivation (as S01)
+  const CAB_TOP = GY + Math.min(R_PLACE.wrN[1], R_PLACE.wrF[1]) * S, BOX_CX = NB_X + (R_PLACE.wrN[0] + R_PLACE.wrF[0]) / 2 * S, CAB = { x0: BOX_CX - 62, x1: BOX_CX + 62 };
+  const NX = 500, HIP = 68;   // hip x on the bed (world), hip height above the floor (rig units)
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  const blinkK = (t, seed) => { const per = 3.2 + hash(seed) * 1.5, ph = (t + hash(seed * 7.1) * per) % per; return ph < .07 ? ph / .07 : ph < .15 ? 1 - (ph - .07) / .08 : 0; };
+  const layer = (w, h, k, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const x = c.getContext('2d'); x.scale(k, k); x.lineJoin = 'round'; x.lineCap = 'round'; fn(x); return c; };
+  const stN = (t, extra) => Object.assign({ t, fw: 1, dir: 0, fN: [-8, -10], fF: [9, -10], lean: 0, hair: 'A', hNr: [-4, 98], hFr: [3, 98] }, extra || {});
+  const sitSt = (t, x) => stN(t, Object.assign({ sit: 1, hipH: HIP, lean: .04, fN: [58, -10], fF: [76, -10], dir: .55, hNr: [34, 90], hFr: [14, 92] }, x || {}));
+  const nowE = N.EXPR;
+  const L2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  const nExpr = (t, L) => { let i = 0; while (i + 1 < L.length && t >= L[i + 1][0]) i++; const cur = L[i][1], prev = i ? L[i - 1][1] : cur, k = i ? ss(L[i][0], L[i][0] + (L[i][2] || .5), t) : 1;
+    return k >= 1 ? (nowE[cur] ? cur : 'neutral') : N.exprMix(nowE[prev] || nowE.neutral, nowE[cur] || nowE.neutral, k); };
+  const setCam = (cx, cy, z) => { camera.x = cx; camera.y = cy; camera.zoom = z; camera.rotation = 0; camera.sx = 0; camera.sy = 0; };
+  const begin = (cx, cy, z) => { setCam(cx, cy, z); ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy); };
+  const pk = (t, t0, t1) => { const u = clamp((t - t0) / (t1 - t0)); return u * u * (3 - 2 * u); };
+  const W2 = (p) => [NX + p[0] * S, GY + p[1] * S];                  // rig point -> world (Natee drawn at NX, GY, scale S)
+  const T0 = 320.00;
+  const SHOTS_T = [   // [t0, t1, key]  (absolute episode seconds; ep02/s08/S08_SHOT_TIMING_v2.md)
+    [320.00, 326.10, 'back'], [326.10, 327.44, 'ping'], [327.44, 332.26, 'type'], [332.26, 339.82, 'send'], [339.82, 343.64, 'look'],
+    [343.64, 347.84, 'turn'], [347.84, 355.00, 'work'], [355.00, 362.80, 'wide'], [362.80, 366.00, 'card']];
+  const ST = (window.S08E2_STATE = {});
+  const CH = { blue: '122,168,236', amber: '214,152,72' };
+
+  /* ---------- glow sprite (cached radial) ---------- */
+  let GLOW = null;
+  const glow = (cx, cy, r, a, rgb) => {   // additive blue (or given colour) light, sprite cached once
+    if (!GLOW) { GLOW = {}; }
+    const key = rgb || CH.blue; if (!GLOW[key]) GLOW[key] = layer(256, 256, 1, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, `rgba(${key},1)`); g.addColorStop(.35, `rgba(${key},.42)`); g.addColorStop(1, `rgba(${key},0)`); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(GLOW[key], cx - r, cy - r, r * 2, r * 2); ctx.restore();
+  };
+
+  /* ---------- room: EP.01 rented room, mode 'night' 02:10 (geometry = buildBG of ep01/build/src/s06_s08.js, copied; palette dark; street-lamp amber through the window) ---------- */
+  const RM = { rs: 0, c: null, notes: null, x0: -120, y0: -80, w: 1120, h: 1500, k: 2 };
+  function buildRoom() {
+    const k = RM.k * RS, c = document.createElement('canvas'); c.width = Math.ceil(RM.w * k); c.height = Math.ceil(RM.h * k);
+    const x = c.getContext('2d'); x.scale(k, k); x.translate(-RM.x0, -RM.y0); x.lineJoin = 'round'; x.lineCap = 'round';
+    const X0 = RM.x0, X1 = RM.x0 + RM.w;
+    let g = x.createLinearGradient(0, -80, 0, GY); g.addColorStop(0, '#2b3141'); g.addColorStop(.7, '#262c3a'); g.addColorStop(1, '#222836');
+    x.fillStyle = g; x.fillRect(X0, RM.y0, RM.w, GY - RM.y0);
+    // street-lamp amber leaking through the window onto the wall (faint)
+    g = x.createRadialGradient((WIN.x0 + WIN.x1) / 2, (WIN.y0 + WIN.y1) / 2, 30, (WIN.x0 + WIN.x1) / 2, 420, 520);
+    g.addColorStop(0, 'rgba(214,152,72,.20)'); g.addColorStop(1, 'rgba(214,152,72,0)'); x.fillStyle = g; x.fillRect(X0, RM.y0, RM.w, GY - RM.y0);
+    x.fillStyle = 'rgba(10,12,20,.12)'; for (const [ex, ey, rx, ry] of [[190, 230, 60, 26], [470, 170, 80, 22], [930, 300, 50, 40]]) { x.beginPath(); x.ellipse(ex, ey, rx, ry, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#24222a'; x.fillRect(X0, GY - 16, RM.w, 16);
+    g = x.createLinearGradient(0, GY, 0, RM.y0 + RM.h); g.addColorStop(0, '#2a2429'); g.addColorStop(1, '#1d191e'); x.fillStyle = g; x.fillRect(X0, GY, RM.w, RM.y0 + RM.h - GY);
+    x.strokeStyle = 'rgba(10,8,12,.45)'; x.lineWidth = 2; for (let py = GY + 26, i = 0; py < RM.y0 + RM.h; py += 30 + i * 9, i++) { x.beginPath(); x.moveTo(X0, py); x.lineTo(X1, py); x.stroke(); }
+    x.fillStyle = 'rgba(214,152,72,.10)'; x.beginPath(); x.moveTo(WIN.x0 - 40, GY + 20); x.lineTo(WIN.x1 - 40, GY + 20); x.lineTo(WIN.x1 - 160, GY + 210); x.lineTo(WIN.x0 - 200, GY + 210); x.closePath(); x.fill();   // lamp light on the floor
+    const d = DOOR; g = x.createLinearGradient(d.x0, d.y0, d.x1, d.y0); g.addColorStop(0, '#0b0a09'); g.addColorStop(1, '#14120f'); x.fillStyle = g; x.fillRect(d.x0, d.y0, d.x1 - d.x0, GY - 16 - d.y0);
+    x.strokeStyle = '#38332d'; x.lineWidth = 12; x.beginPath(); x.moveTo(d.x0 - 6, GY - 16); x.lineTo(d.x0 - 6, d.y0 - 6); x.lineTo(d.x1 + 6, d.y0 - 6); x.lineTo(d.x1 + 6, GY - 16); x.stroke();
+    x.fillStyle = '#4a3f36'; x.strokeStyle = OL; x.lineWidth = 2.6; rr(x, CAB.x0, CAB_TOP, CAB.x1 - CAB.x0, 10, 2); x.fill(); x.stroke();
+    x.fillStyle = '#3d342c'; rr(x, CAB.x0 + 6, CAB_TOP + 10, CAB.x1 - CAB.x0 - 12, GY - CAB_TOP - 12, 2); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(10,14,24,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo((CAB.x0 + CAB.x1) / 2, CAB_TOP + 16); x.lineTo((CAB.x0 + CAB.x1) / 2, GY - 8); x.stroke();
+    x.fillStyle = '#8c8578'; for (const kx of [-8, 8]) { x.beginPath(); x.arc((CAB.x0 + CAB.x1) / 2 + kx, CAB_TOP + 60, 3, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#3a2f27'; x.strokeStyle = OL; x.lineWidth = 2.6; rr(x, BED.x0 - 8, BT - 70, 16, GY - BT + 70, 3); x.fill(); x.stroke();
+    rr(x, BED.x0, BT + 22, BED.x1 - BED.x0, GY - BT - 22, 3); x.fill(); x.stroke();
+    x.fillStyle = '#4a4d57'; rr(x, BED.x0 + 4, BT, BED.x1 - BED.x0 - 8, 26, 6); x.fill(); x.stroke();
+    x.fillStyle = '#6a6c74'; rr(x, BED.x0 + 12, BT - 16, 62, 20, 9); x.fill(); x.stroke();
+    x.fillStyle = '#3f4754'; rr(x, BED.x1 - 78, BT - 8, 70, 12, 4); x.fill(); x.stroke();
+    // window: night sky, dark blocks, a few lit windows, lamp glow low-left
+    g = x.createLinearGradient(0, WIN.y0, 0, WIN.y1); g.addColorStop(0, '#1b2036'); g.addColorStop(1, '#2a2f44');
+    x.fillStyle = g; x.fillRect(WIN.x0, WIN.y0, WIN.x1 - WIN.x0, WIN.y1 - WIN.y0);
+    x.fillStyle = '#0f121d'; for (const [bx, bw, bh] of [[WIN.x0 + 6, 60, 120], [WIN.x0 + 72, 48, 170], [WIN.x0 + 126, 52, 96], [WIN.x0 + 184, 34, 140]]) x.fillRect(bx, WIN.y1 - bh, bw, bh);
+    x.fillStyle = 'rgba(214,152,72,.75)'; for (const [bx, by] of [[WIN.x0 + 22, WIN.y1 - 70], [WIN.x0 + 86, WIN.y1 - 120], [WIN.x0 + 138, WIN.y1 - 60]]) x.fillRect(bx, by, 7, 9);
+    g = x.createRadialGradient(WIN.x0 + 20, WIN.y1 - 10, 4, WIN.x0 + 20, WIN.y1 - 10, 120); g.addColorStop(0, 'rgba(214,152,72,.45)'); g.addColorStop(1, 'rgba(214,152,72,0)'); x.fillStyle = g; x.fillRect(WIN.x0, WIN.y0, WIN.x1 - WIN.x0, WIN.y1 - WIN.y0);
+    x.strokeStyle = '#3a352f'; x.lineWidth = 12; x.strokeRect(WIN.x0, WIN.y0, WIN.x1 - WIN.x0, WIN.y1 - WIN.y0);
+    x.lineWidth = 7; x.beginPath(); x.moveTo((WIN.x0 + WIN.x1) / 2, WIN.y0); x.lineTo((WIN.x0 + WIN.x1) / 2, WIN.y1); x.stroke();
+    x.fillStyle = '#403a33'; x.fillRect(WIN.x0 - 14, WIN.y1 + 4, WIN.x1 - WIN.x0 + 28, 10);
+    x.fillStyle = 'rgba(6,5,8,.38)'; for (const [cx, rx] of [[(BED.x0 + BED.x1) / 2, (BED.x1 - BED.x0) / 2 + 14], [(CAB.x0 + CAB.x1) / 2, 70]]) { x.beginPath(); x.ellipse(cx, GY + 5, rx, 9, 0, 0, Math.PI * 2); x.fill(); }
+    RM.c = c;
+    // wall of old notes (placeholders): ~100 slips, tape, scribble lines, a handful labelled [GOAL n]; no readable content
+    RM.notes = layer(RM.w, RM.h, k, x => {
+      x.translate(-RM.x0, -RM.y0);
+      const PAP = ['#6b6849', '#66634f', '#6d6858', '#566259', '#6b564a'], no = (px, py, w, h) => !(px + w > WIN.x0 - 26 && px < WIN.x1 + 26 && py + h > WIN.y0 - 26 && py < WIN.y1 + 40) && !(px + w > DOOR.x0 - 10 && px < DOOR.x1 + 10 && py + h > DOOR.y0 - 20) && !(py + h > CAB_TOP - 8 && px + w > CAB.x0 - 10 && px < CAB.x1 + 10) && !(py + h > BT - 80 && px + w > BED.x0 - 20 && px < BED.x1 + 10);
+      let n = 0, lab = 0;
+      for (let row = 0; row < 15; row++) for (let col = 0; col < 24; col++) {
+        const i = row * 24 + col; if (hash(i * 3.17) > .66) continue;
+        const w = 34 + hash(i * 1.9) * 16, h = 40 + hash(i * 2.7) * 16, px = -50 + col * 48 + (hash(i * 5.1) - .5) * 20, py = 6 + row * 54 + (hash(i * 6.3) - .5) * 18;
+        if (px < RM.x0 + 20 || px + w > RM.x0 + RM.w - 20 || py + h > GY - 30 || !no(px, py, w, h)) continue;
+        x.save(); x.translate(px + w / 2, py + h / 2); x.rotate((hash(i * 8.3) - .5) * .34); x.fillStyle = PAP[(i * 7) % PAP.length]; x.strokeStyle = 'rgba(14,16,26,.6)'; x.lineWidth = 1.4;
+        x.beginPath(); x.moveTo(-w / 2, -h / 2); x.lineTo(w / 2, -h / 2); x.lineTo(w / 2, h / 2 - 7 * hash(i * 9)); x.lineTo(w / 2 - 8 - 6 * hash(i), h / 2); x.lineTo(-w / 2, h / 2); x.closePath(); x.fill(); x.stroke();   // curled lower corner
+        x.fillStyle = 'rgba(205,200,170,.55)'; x.fillRect(-9, -h / 2 - 3, 18, 7);   // tape
+        x.strokeStyle = 'rgba(20,20,26,.5)'; x.lineWidth = 1.1;
+        if (lab < 12 && hash(i * 4.4) > .55) { lab++; x.fillStyle = 'rgba(24,22,20,.8)'; x.font = '700 9.5px sans-serif'; x.textAlign = 'center'; x.fillText('[GOAL ' + lab + ']', 0, -h / 2 + 18); for (const yy of [2, 10]) { x.beginPath(); x.moveTo(-w / 2 + 6, yy); x.lineTo(w / 2 - 8 - hash(i + yy) * 8, yy); x.stroke(); } }
+        else for (let ln = 0, nl = 3 + (i % 3); ln < nl; ln++) { const yy = -h / 2 + 12 + ln * 7.5; x.beginPath(); x.moveTo(-w / 2 + 6, yy); x.lineTo(w / 2 - 6 - hash(i * 2 + ln) * 14, yy); x.stroke(); }
+        x.restore(); n++;
+      }
+    });
+    RM.rs = RS;
+  }
+  function drawRoom() { if (RM.rs !== RS || !RM.c) buildRoom(); ctx.drawImage(RM.c, RM.x0, RM.y0, RM.w, RM.h); ctx.drawImage(RM.notes, RM.x0, RM.y0, RM.w, RM.h); }
+
+  /* ---------- wall shadow of Natee: silhouette from N.rig joints at 1/4 resolution, scaled away from a point light (technique 1) ---------- */
+  let SHC = null;
+  function wallShadow(rig, Lw, mx, my, alpha) {
+    if (!SHC) { SHC = document.createElement('canvas'); SHC.width = Math.ceil(RM.w / 4); SHC.height = Math.ceil(RM.h / 4); }
+    const c = SHC.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SHC.width, SHC.height);
+    c.setTransform(.25 * mx, 0, 0, .25 * my, (Lw[0] - Lw[0] * mx - RM.x0) * .25, (Lw[1] - Lw[1] * my - RM.y0) * .25);
+    c.fillStyle = c.strokeStyle = '#04060c'; c.lineCap = c.lineJoin = 'round';
+    const P = W2, seg = (a, b, w) => { const A = P(a), B = P(b); c.lineWidth = w * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); };
+    const hd = P(rig.head); c.beginPath(); c.ellipse(hd[0], hd[1], 28 * S, 30 * S, 0, 0, 6.3); c.fill();
+    seg(rig.neck, rig.head, 20); seg(rig.neck, rig.hip, 58);
+    seg(rig.shN, rig.elN, 20); seg(rig.elN, rig.wrN, 17); seg(rig.shF, rig.elF, 18); seg(rig.elF, rig.wrF, 15);
+    seg(rig.hpN, rig.knN, 28); seg(rig.knN, rig.anN, 20); seg(rig.hpF, rig.knF, 26); seg(rig.knF, rig.anF, 18);
+    ctx.save(); ctx.beginPath(); ctx.rect(RM.x0, RM.y0, RM.w, GY - 16 - RM.y0); if (!ST.noclip) ctx.clip();   // the shadow lives on the wall only (stops at the skirting); never applied to the character
+    ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.drawImage(SHC, RM.x0, RM.y0, RM.w, RM.h); ctx.restore();
+  }
+
+  /* ---------- small props: fan, cold coffee, phone (chat UI), laptop (side view, opening lid) ---------- */
+  function fan(t) {
+    const fx = (CAB.x0 + CAB.x1) / 2 - 18, fy = CAB_TOP - 6;
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(S, S); ctx.lineJoin = 'round'; ctx.lineWidth = 1.8; ctx.strokeStyle = OL;
+    ctx.fillStyle = '#4b4d55'; rr(ctx, -14, -3, 28, 5, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#4b4d55'; ctx.fillRect(-2, -26, 4, 24);                                   // base + neck
+    ctx.fillStyle = 'rgba(70,74,84,.55)'; ctx.beginPath(); ctx.arc(0, -42, 22, 0, 6.3); ctx.fill(); ctx.stroke();                                                                  // guard
+    ctx.save(); ctx.translate(0, -42); ctx.rotate(t * 5.6); ctx.fillStyle = 'rgba(150,156,170,.8)'; for (let b = 0; b < 4; b++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, -10, 4.6, 10, 0, 0, 6.3); ctx.fill(); } ctx.restore();   // blades (slow, 0.9 rev/s)
+    ctx.fillStyle = '#2f3138'; ctx.beginPath(); ctx.arc(0, -42, 3.4, 0, 6.3); ctx.fill(); ctx.restore();
+  }
+  function cup() {
+    const cx = (CAB.x0 + CAB.x1) / 2 + 30, cy = CAB_TOP - 1;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S); ctx.lineJoin = 'round'; ctx.lineWidth = 1.8; ctx.strokeStyle = OL; ctx.fillStyle = '#c9c4b8'; ctx.beginPath(); ctx.moveTo(-8, -17); ctx.lineTo(8, -17); ctx.lineTo(6, 0); ctx.lineTo(-6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a2a22'; ctx.fillRect(-7, -16, 14, 3); ctx.restore();
+  }
+  const CHARS = (s) => s;   // text is cut by clusters in the timelines below, never char by char (Thai combining marks)
+  function typed(arr, k) { let o = ''; for (let i = 0; i < k; i++) o += arr[i]; return o; }
+  const T3 = ['ดี', 'มา', 'ก'], T3B = ['[', 'พิมพ์', 'ครั้งที่', ' 2]'], T4 = ['ปก', 'ติ', 'ดี', ' ', 'ขอ', 'บ', 'คุ', 'ณ', 'นะ'];
+  function text3(r) {   // r = seconds into shot 3
+    if (r < .3) return ''; if (r < 1.2) return typed(T3, Math.min(3, 1 + Math.floor((r - .3) / .3))); if (r < 1.7) return 'ดีมาก';
+    if (r < 2.3) return typed(T3, 3 - Math.min(3, Math.floor((r - 1.7) / .2) + 1)); if (r < 2.6) return '';
+    if (r < 3.8) return typed(T3B, Math.min(4, 1 + Math.floor((r - 2.6) / .3))); if (r < 4.2) return '[พิมพ์ครั้งที่ 2]';
+    if (r < 4.7) return typed(T3B, 4 - Math.min(4, Math.floor((r - 4.2) / .125) + 1)); return '';
+  }
+  function text4(r) { if (r < .8) return ''; if (r < 3.4) return typed(T4, Math.min(9, 1 + Math.floor((r - .8) / .29))); return 'ปกติดี ขอบคุณนะ'; }
+  // phone, drawn in its own units (about 52 x 98), centre at the origin; msgs: mina bubble always (after the ping), input text, sent bubble slides up at sent=0..1
+  function phoneUI(c, a) {
+    const w = 52, h = 98, sc = a.on;   // screen light 0..1
+    c.save(); c.lineJoin = 'round'; c.lineWidth = 2; c.strokeStyle = OL; c.fillStyle = '#0d1017'; rr(c, -w / 2, -h / 2, w, h, 7); c.fill(); c.stroke();
+    if (a.back) { c.fillStyle = '#171b25'; rr(c, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 5); c.fill(); c.fillStyle = '#0a0c11'; c.beginPath(); c.arc(-w / 2 + 12, -h / 2 + 12, 4.5, 0, 6.3); c.fill(); c.restore(); return; }
+    c.save(); rr(c, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 5); c.clip();
+    c.fillStyle = `rgb(${Math.round(18 + 8 * sc)},${Math.round(22 + 12 * sc)},${Math.round(32 + 18 * sc)})`; c.fillRect(-w / 2, -h / 2, w, h);
+    c.fillStyle = '#232b3c'; c.fillRect(-w / 2, -h / 2 + 3, w, 14);                           // header
+    c.fillStyle = '#5a6578'; c.beginPath(); c.arc(-w / 2 + 11, -h / 2 + 10, 4.6, 0, 6.3); c.fill();     // avatar: plain circle silhouette
+    c.fillStyle = '#9aa6bd'; c.beginPath(); c.arc(-w / 2 + 11, -h / 2 + 8.6, 1.7, 0, 6.3); c.fill(); c.beginPath(); c.ellipse(-w / 2 + 11, -h / 2 + 12.8, 3, 2, 0, Math.PI, 0); c.fill();
+    c.fillStyle = '#6b7690'; rr(c, -w / 2 + 19, -h / 2 + 8, 16, 3, 1.5); c.fill();               // name bar placeholder
+    c.font = `600 7px ${FONT}`; c.textBaseline = 'middle';
+    if (a.mina) { c.fillStyle = '#2f384c'; rr(c, -w / 2 + 5, -h / 2 + 22, 33, 11, 4); c.fill(); c.fillStyle = '#e8edf7'; c.textAlign = 'left'; c.fillText('วันนี้เป็นไงบ้าง', -w / 2 + 8, -h / 2 + 27.8); }
+    if (a.sent > 0) { const k = a.sent, yy = lerp(h / 2 - 22, -h / 2 + 38, k); c.fillStyle = '#3d6fb8'; rr(c, w / 2 - 47, yy, 42, 11, 4); c.fill(); c.fillStyle = '#f3f7ff'; c.textAlign = 'left'; c.font = `600 6.2px ${FONT}`; c.fillText('ปกติดี ขอบคุณนะ', w / 2 - 44, yy + 5.8); }
+    c.fillStyle = '#232b3c'; rr(c, -w / 2 + 4, h / 2 - 17, w - 8, 12, 5); c.fill();                  // input bar
+    if (a.text) { c.fillStyle = '#eef2fa'; c.textAlign = 'left'; c.font = `600 6px ${FONT}`; c.fillText(a.text, -w / 2 + 8, h / 2 - 10.6); }
+    if (a.caret) { const m = c.measureText(a.text || '').width; c.fillStyle = '#9ec3ff'; c.fillRect(-w / 2 + 8.5 + m, h / 2 - 14.5, .9, 7.4); }
+    c.fillStyle = '#3d6fb8'; c.beginPath(); c.arc(w / 2 - 9, h / 2 - 11, 4, 0, 6.3); c.fill();
+    c.restore(); c.restore();
+  }
+  function laptop(c, open) {   // side view, facing right: base slab on the lap, lid hinged at the back (left end); open 0..1 => 0..108 degrees
+    c.save(); c.lineJoin = 'round'; c.lineWidth = 1.8; c.strokeStyle = OL; c.fillStyle = '#4a5060'; rr(c, 0, -5.5, 80, 5.5, 1.5); c.fill(); c.stroke();
+    c.save(); c.translate(2, -5.5); c.rotate(-open * 1.88); c.fillStyle = '#566078'; rr(c, 0, -4.4, 78, 4.4, 1.4); c.fill(); c.stroke(); c.strokeStyle = 'rgba(' + CH.blue + ',' + (.25 + .5 * open) + ')'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(3, -4.4); c.lineTo(76, -4.4); c.stroke(); c.restore(); c.restore();
+  }
+
+  /* ---------- shot 1: back view, flat back-lit silhouette (option A) ---------- */
+  function silhouetteBack(t, A) {
+    const bx = A.x, hy = A.y + (A.slump || 0), br = Math.sin(t * 1.5) * 1.0;
+    // right half as points (x offset, y offset from head centre); mirrored for the left half
+    const R = [[11, 52], [14, 62], [30, 66 + br], [47, 78 + br], [54, 96], [53, 128], [48, 170], [42, 206]];
+    const path = () => {
+      ctx.beginPath(); ctx.ellipse(bx, hy, 31, 35, 0, 0, 6.3);                                                       // head
+      ctx.moveTo(bx - R[0][0], hy + R[0][1]);
+      for (const q of R.slice(1)) ctx.lineTo(bx - q[0], hy + q[1]);                                                  // left side down
+      ctx.lineTo(bx + R[7][0], hy + R[7][1]); for (let i = 6; i >= 0; i--) ctx.lineTo(bx + R[i][0], hy + R[i][1]);    // right side up
+      ctx.closePath(); ctx.moveTo(bx - 12, hy + 24); ctx.lineTo(bx + 12, hy + 24); ctx.lineTo(bx + 11, hy + 56); ctx.lineTo(bx - 11, hy + 56); ctx.closePath();   // neck
+    };
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) { ctx.strokeStyle = '#10131b'; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(bx + sd * 46, hy + 86); ctx.lineTo(bx + sd * 60, hy + 142); ctx.stroke(); }   // elbows out
+    ctx.fillStyle = ctx.strokeStyle = 'rgba(' + CH.blue + ',.5)'; ctx.lineWidth = 5; path(); ctx.stroke();                          // blue rim: phone light in front of him
+    ctx.save(); ctx.beginPath(); ctx.rect(bx + 4, hy - 60, 200, 400); ctx.clip(); ctx.strokeStyle = 'rgba(' + CH.amber + ',.5)'; ctx.lineWidth = 5; path(); ctx.stroke(); ctx.restore();   // amber rim: window side (right)
+    const g = ctx.createLinearGradient(0, hy - 40, 0, hy + 210); g.addColorStop(0, '#0d1018'); g.addColorStop(1, '#171b26'); ctx.fillStyle = g; path(); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,84,112,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx - 2, hy - 2, 33, Math.PI * 1.08, Math.PI * 1.5); ctx.stroke();   // hair highlight
+    ctx.restore();
+  }
+  function drawShot1(t) {
+    const r = t - 320.00, k = pk(t, 320.00, 326.10), z = 1.55 * (1 + .065 * k), cx = 470, cy = 700;
+    begin(cx, cy, z); drawRoom();
+    const fl = .93 + .07 * Math.sin(t * 7.3) * Math.sin(t * 2.1);
+    glow(470, 690, 360, .62 * fl, CH.blue);                                                    // phone light on the wall in front of him
+    const g = ctx.createLinearGradient(0, 860, 0, 1000); g.addColorStop(0, 'rgba(8,10,16,0)'); g.addColorStop(1, 'rgba(8,10,16,.85)'); ctx.fillStyle = g; ctx.fillRect(RM.x0, 820, RM.w, 200);   // the bed mass in front of the wall: dark
+    silhouetteBack(t, { x: 470, y: 722, slump: 6 });
+    // mattress edge in front of him
+    { const mg = ctx.createLinearGradient(0, 925, 0, 1100); mg.addColorStop(0, '#171b26'); mg.addColorStop(1, '#0a0c12'); ctx.fillStyle = mg; ctx.fillRect(RM.x0, 925, RM.w, 400); ctx.fillStyle = 'rgba(' + CH.blue + ',.22)'; ctx.fillRect(RM.x0, 925, RM.w, 2.4); }
+    dust(t, 280, 520, 380, 300, 8, .1);
+    ctx.restore(); ST.t = t; ST.shot = 1; ST.cam = { cx, cy, z };
+  }
+  function dust(t, x0, y0, w, h, n, a) { ctx.save(); ctx.fillStyle = `rgba(190,208,236,${a})`; for (let i = 0; i < n; i++) { const px = x0 + ((hash(i * 3.7) * w + t * (5 + hash(i) * 7)) % w), py = y0 + ((hash(i * 5.3) * h - t * (3 + hash(i * 2) * 5) + h * 4) % h), r = 1 + hash(i * 9.1) * 1.5; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.3); ctx.fill(); } ctx.restore(); }
+
+  /* ---------- shot 2: top-down macro of the phone lying on the sheet, buzzes, message lights up ---------- */
+  function drawShot2(t) {
+    const r = t - 326.10, on = ss(.16, .26, r), buzz = (r > .22 && r < 1.0) ? Math.sin(r * 140) * 3.2 * (1 - (r - .22) / .78) : 0;
+    ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2f3b'); g.addColorStop(1, '#1b1f29'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 3; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(-20, 120 + i * 190); ctx.bezierCurveTo(200, 80 + i * 190 + 36 * hash(i), 480, 190 + i * 190 - 40 * hash(i + 3), 760, 110 + i * 190); ctx.stroke(); }
+    glow(W / 2, 660, 520, .5 * on, CH.blue);
+    ctx.translate(W / 2 + buzz, 650); ctx.rotate(-.1); ctx.scale(5.4, 5.4);
+    phoneUI(ctx, { on, mina: on > .4, sent: 0, text: '', caret: false });
+    ctx.restore(); ST.t = t; ST.shot = 2;
+  }
+
+  /* ---------- sitting on the bed: shared pose + camera for shots 3..8 ---------- */
+  const HOLD = [66, -126];   // phone centre in rig units while held
+  function phoneWorld(c, p, ang, a) { const q = W2(p); c.save(); c.translate(q[0], q[1]); c.rotate(ang); c.scale(S, S); phoneUI(c, a); c.restore(); }
+  function holdHand(c, tip, tap) {   // fingers of the near hand on the phone's left edge + the far index finger floating over the screen (tip = rig point), drawn over the phone
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.scale(1, 1);
+    const q = W2([HOLD[0] - 27, HOLD[1]]); c.fillStyle = '#ecbb98'; c.strokeStyle = OL; c.lineWidth = 1.8 * S; for (const dy of [14, 24, 34]) { const p = [q[0], q[1] + dy * S]; c.beginPath(); c.ellipse(p[0] - 1, p[1], 4.4 * S, 3.4 * S, 0, 0, 6.3); c.fill(); c.stroke(); }
+    const A = W2([tip[0] + 9, tip[1] - 17]), B = W2(tip);
+    c.strokeStyle = OL; c.lineWidth = 7.6 * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.strokeStyle = '#ecbb98'; c.lineWidth = 4.6 * S; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+    c.restore();
+  }
+  function drawShot3(t) {
+    const r = t - 327.44, k = pk(t, 327.44, 332.26), z = 3.0 * (1 + .065 * k), cx = NX + 74 * S, cy = GY - 140 * S;
+    begin(cx, cy, z); drawRoom();
+    const txt = text3(r), kd = Math.max(0, Math.sin(r * 22)) * (txt ? 1 : 0);
+    const st = sitSt(t, { dir: .5, lean: .13, E: nExpr(t, [[327.44, 'hesitate']]), blink: blinkK(t, 5), look: [.5, .85], pitch: 4, headDrop: 2, headFwd: 2 });
+    st.hN = [HOLD[0] - 8, HOLD[1] + 34]; st.handN = 'grip'; st.hF = [HOLD[0] + 26, HOLD[1] - 50]; st.handF = 'type';   // both hands end behind the phone; the floating index finger is drawn over it
+    const rig = N.draw(ctx, NX, GY, S, st);
+    phoneWorld(ctx, HOLD, -.06, { on: 1, mina: true, sent: 0, text: txt, caret: ((r * 2.2) % 1) < .6 }); holdHand(ctx, [HOLD[0] + 6, HOLD[1] + 4 + kd * 5]);
+    glow(W2(HOLD)[0], W2(HOLD)[1] - 20, 210, .3 + .03 * Math.sin(t * 9), CH.blue);
+    ctx.restore(); ST.t = t; ST.shot = 3; ST.rig = rig; ST.cam = { cx, cy, z };
+  }
+  function drawShot4(t) {
+    const r = t - 332.26, k = pk(t, 332.26, 339.82);
+    // camera: macro on the phone while typing, pulling back as he puts it down
+    const back = ss(5.4, 7.2, r), z = lerp(2.8, 1.55, back) * (1 + .05 * k), cx = lerp(NX + 74 * S, NX + 20, back), cy = lerp(GY - 138 * S, GY - 150 * S, back);
+    begin(cx, cy, z); drawRoom();
+    const send = ss(4.6, 4.95, r), down = ss(5.7, 6.9, r), P = L2(HOLD, [-26, -72], down), ang = lerp(-.06, -Math.PI / 2 - .04, down);
+    const txt = text4(r), onScr = 1 - ss(6.3, 7.3, r), tapK = ss(4.4, 4.65, r) * (1 - ss(4.75, 5.0, r));
+    const st = sitSt(t, { dir: .5, lean: .13 - .1 * ss(5.4, 7.0, t - 332.26), E: nExpr(t - 332.26, [[0, 'sadStill']]), blink: blinkK(t, 7), look: [.5, .8], pitch: 4, headDrop: 2, headFwd: 2 });
+    if (down < .02) { st.hN = [HOLD[0] - 8, HOLD[1] + 34]; st.handN = 'grip'; st.hF = [HOLD[0] + 26, HOLD[1] - 50]; st.handF = 'type'; }
+    else { st.hN = L2([HOLD[0] - 8, HOLD[1] + 34], [P[0] + 12, P[1] - 14], Math.min(1, down * 1.3)); st.handN = 'flat'; st.hF = L2([HOLD[0] + 26, HOLD[1] - 50], [14, -92], down); st.handF = 'relax'; }
+    const rig = N.draw(ctx, NX, GY, S, st);
+    phoneWorld(ctx, P, ang, { on: onScr, mina: true, sent: send, text: send > 0 ? '' : txt, caret: send === 0 && txt.length > 0 && r < 4.55 && ((r * 2.2) % 1) < .6, back: down > .75 });
+    if (down < .02) { const bob = (txt && r < 3.5) ? Math.max(0, Math.sin(r * 20)) * 7 : 0; holdHand(ctx, L2([HOLD[0] + 6, HOLD[1] + 4 + bob * .7], [HOLD[0] + 17, HOLD[1] + 36], tapK)); }
+    const q = W2(P); glow(q[0], q[1] - 24, 230 * (1 - .55 * back), .32 * onScr, CH.blue);
+    if (down > .9) { ctx.save(); ctx.fillStyle = 'rgba(' + CH.blue + ',.4)'; ctx.fillRect(q[0] - 60, q[1] + 3, 120, 1.6); ctx.restore(); }   // a hair of light under the face-down phone
+    ctx.restore(); ST.t = t; ST.shot = 4; ST.rig = rig; ST.cam = { cx, cy, z };
+  }
+  // shots 5-6 camera: one continuous move (no cut), shadow from the face-down phone / lap light
+  const CAM56 = { t0: 339.82, t1: 347.84 };
+  function lapLight(t) { return [NX + 24 * S, GY - 92 * S]; }
+  function drawShot5(t, six) {
+    const k = pk(t, CAM56.t0, CAM56.t1), z = 1.28 * (1 + .075 * k), cx = 470, cy = 790;
+    begin(cx, cy, z); drawRoom();
+    const lookUp = ss(339.82, 340.5, t) * (1 - ss(345.9, 346.5, t));
+    const turn = ss(345.9, 346.8, t), reach = ss(346.3, 346.9, t), lo = ss(346.9, 347.7, t);   // silence of shot 6: head comes down, hands reach the lid, lid opens, light floods the face
+    const st = sitSt(t, { dir: lerp(.4, .8, turn), E: nExpr(t, [[339.82, 'exhausted'], [343.0, 'sadStill'], [346.3, 'resolute']]), blink: blinkK(t, 9), look: [0, lerp(.15, -.95, lookUp)], pitch: -5 * lookUp + 2 * turn, headDrop: 1.5 * lookUp, headFwd: -1.5 * lookUp, headTilt: -.04 * lookUp });
+    if (reach > 0) { const pre = N.rig(st); st.hN = L2(pre.wrN, [30, -99], reach); st.hF = L2(pre.wrF, [48, -99], reach); st.handN = st.handF = reach > .5 ? 'type' : 'relax'; }
+    const L = lapLight(t);
+    // shadow: face-down phone leaks light low on the lap; the shadow is already bigger than him; light of the laptop takes over in shot 6
+    const rigPre = N.rig(Object.assign({}, st));
+    const grow = 1.55 + .5 * pk(t, 339.82, 345.0) + .35 * lo;
+    wallShadow(rigPre, [NX + 6 * S, GY - 76 * S], grow * .95, grow * 1.25, .5 - .12 * lo);
+    fan(t); cup();
+    const q = W2([0, -78]); ctx.save(); ctx.translate(NX + 0 * S + 0, GY - 78 * S + 0); ctx.restore();
+    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, lo); ctx.restore();
+    const rig = N.draw(ctx, NX, GY, S, st);
+    // light: dim leak of the phone in shot 5, laptop flood on his face in shot 6
+    glow(NX + 12 * S, GY - 82 * S, 120, .16 * (1 - lo), CH.blue);
+    glow(NX + 40 * S, GY - 140 * S, 300, .62 * lo, CH.blue);
+    dust(t, 300, 480, 380, 380, 7, .09);
+    ctx.restore(); ST.t = t; ST.shot = six ? 6 : 5; ST.rig = rig; ST.cam = { cx, cy, z };
+  }
+  const drawShot6 = t => drawShot5(t, true);
+  function drawShot7(t) {
+    const r = t - 347.84, zin = ss(2.2, 5.0, r), z = lerp(1.7, 8.6, zin * zin * (3 - 2 * zin)) , tr = (1.5 * r + .35 * r * r) * Math.PI * 2;
+    // typing hands: key presses get faster
+    const st = sitSt(t, { dir: .8, E: nExpr(t, [[347.84, 'resolute']]), blink: blinkK(t, 11), look: [.55, .55], pitch: 2, headDrop: 1, headFwd: 1.5 });
+    st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
+    const rigPre = N.rig(st), hw = W2(rigPre.head), eye = [hw[0] + 9, hw[1] + 4];
+    const cx = lerp(NX + 50 * S, eye[0], zin), cy = lerp(GY - 130 * S, eye[1], zin);
+    begin(cx, cy, z); drawRoom();
+    wallShadow(rigPre, [NX + 12 * S, GY - 92 * S], 1.9 + .3 * pk(t, 347.84, 355.0), 2.35 + .45 * pk(t, 347.84, 355.0), .5);
+    fan(t); cup();
+    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
+    const rig = N.draw(ctx, NX, GY, S, st);
+    const fl = .9 + .1 * Math.sin(t * 11) * Math.sin(t * 3.1);
+    glow(NX + 44 * S, GY - 136 * S, 340, .62 * fl, CH.blue);
+    if (zin > .3) { glow(hw[0] + 10, hw[1] + 4, 90 * (1 + zin), .35 * zin, CH.blue); }   // screen light on the eyes
+    dust(t, 300, 480, 380, 380, 7, .09);
+    ctx.restore(); ST.t = t; ST.shot = 7; ST.rig = rig; ST.cam = { cx, cy, z };
+  }
+  function drawShot8(t) {
+    const r = t - 355.00, k = pk(t, 355.00, 362.80), z = .68 * (1 + .04 * k), cx = 440, cy = 560;
+    begin(cx, cy, z); drawRoom();
+    const st = sitSt(t, { dir: .8, E: nExpr(t, [[355.0, 'resolute']]), blink: blinkK(t, 13), look: [.55, .4], pitch: 2, headDrop: 1, headFwd: 1.5 });
+    const tr = (6.5 * r) * Math.PI * 2; st.hN = [30, -100 + Math.max(0, Math.sin(tr)) * 3.2]; st.hF = [48, -100 + Math.max(0, Math.sin(tr + 2.3)) * 3.2]; st.handN = st.handF = 'type';
+    const rigPre = N.rig(st), g = ss(0, 7.8, r);
+    wallShadow(rigPre, [NX + 12 * S, GY - 92 * S], lerp(2.2, 3.4, g), lerp(2.7, 8.6, g), .52);   // the shadow stretches until it overflows the top of the wall
+    fan(t); cup();
+    const lp = W2([8, -92]); ctx.save(); ctx.translate(lp[0], lp[1] + 1); ctx.scale(S, S); laptop(ctx, 1); ctx.restore();
+    const rig = N.draw(ctx, NX, GY, S, st);
+    glow(NX + 44 * S, GY - 120 * S, 300, .55 * (.92 + .08 * Math.sin(t * 9)), CH.blue);
+    ctx.restore(); ST.t = t; ST.shot = 8; ST.rig = rig; ST.cam = { cx, cy, z };
+  }
+  function drawCard(t) {
+    const r = t - 362.80, a = ss(.35, 1.0, r) * (1 - ss(2.95, 3.2, r));
+    ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a; ctx.fillStyle = '#e9edf5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 54px ${FONT}`; ctx.fillText('[EP.03 TITLE]', W / 2, H / 2); ctx.restore(); ST.t = t; ST.shot = 9;
+  }
+  const DRAW = { back: drawShot1, ping: drawShot2, type: drawShot3, send: drawShot4, look: drawShot5, turn: drawShot6, work: drawShot7, wide: drawShot8, card: drawCard };
+  function draw(t, i) { DRAW[SHOTS_T[i][2]](t); }
+  ST.layout = { GY, S, NX, HIP, CAB_TOP, CAB, DOOR, WIN, BED };
+  return { draw, SHOTS_T, ST };
+})();
+window.S08E2 = S08E2;
