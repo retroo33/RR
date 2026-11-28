@@ -23,3 +23,8 @@ Frames (local, not committed): S07-2 @277.5, S07-6 @289.4, S07-7 @298.0, S07-9 @
 - Hard cuts: the engine template dissolves every cut by default (cutHalf7); the build script now sets HARD8 for 285.55, 287.41, 301.67, 304.67 so the card's four hard cuts really are hard (frame at 285.45 no longer blends S07-5).
 - passer (corridor silhouette): cut (level C); function left in the source but not called.
 - Corner mismatch to know: the room is the oblique 2.5D layout, so S07-1 cannot show a "side of the table" camera with the near-side table hiding legs.
+
+## Round 4 (user review of frames)
+- S07-1: camera z 1.15, floor cut to the lower quarter; added a sixth shadow, two uneven empty chairs, Natee's own older brown chair, wall pillar with clock (no numerals) + air vent + notice plate, west-corner plant, bin kept, dust motes in the projector cone. Walk-cycle risk still open.
+- S07-3/8/10: cached blurred background (glass, film, pillar, three blurred staff shadows behind the glass) + soft cool wall light + slow shaft + denser dust; S07-10 cross-fades back to the sharp room during the pan. Light breathing in S07-8 is still 0.5 Hz / 5%.
+- S07-4: soft light wash and a faint shaft on the wall behind Oat (below the face, no flash).

@@ -125,7 +125,12 @@ const S07E2 = (() => {
     // baseboard shadow where the glass meets the floor
     g = c.createLinearGradient(0, BL, 0, BL + 60); g.addColorStop(0, 'rgba(14,22,38,.38)'); g.addColorStop(1, 'rgba(14,22,38,0)'); c.fillStyle = g; c.fillRect(-200, BL, XG + 200, 60);
     // plant (fake) in the far-east corner, bin by Natee's chair
-    O.plant(c, 1456, BL + 20, 1.5, 11); O.bin(c, 150, BL + 82, 1.3);
+    // solid pillar in the glass wall (west third): wall clock (no numerals), air vent, a notice plate; plant in the west corner
+    { const px0 = 596, px1 = 716; let g2 = c.createLinearGradient(px0, 0, px1, 0); g2.addColorStop(0, '#d2dae6'); g2.addColorStop(1, '#bcc7d6'); c.fillStyle = g2; c.fillRect(px0, GT, px1 - px0, BL - GT - 24); c.strokeStyle = OL; c.lineWidth = 3; c.strokeRect(px0, GT, px1 - px0, BL - GT - 24);
+      c.fillStyle = '#eef3f8'; c.beginPath(); c.arc(656, 330, 30, 0, 6.3); c.fill(); c.stroke(); c.lineWidth = 2.6; c.beginPath(); c.moveTo(656, 330); c.lineTo(659, 308); c.moveTo(656, 330); c.lineTo(670, 338); c.stroke();
+      c.fillStyle = '#e4eaf1'; c.fillRect(614, 232, 84, 22); c.strokeRect(614, 232, 84, 22); c.strokeStyle = 'rgba(70,86,108,.5)'; c.lineWidth = 2; for (let i = 1; i < 7; i++) { c.beginPath(); c.moveTo(614 + i * 12, 236); c.lineTo(614 + i * 12, 250); c.stroke(); }
+      c.fillStyle = '#f4f1e4'; c.strokeStyle = OL; c.lineWidth = 2; c.fillRect(630, 420, 52, 64); c.strokeRect(630, 420, 52, 64); c.fillStyle = '#9aa7bb'; for (let i = 0; i < 4; i++) c.fillRect(638, 430 + i * 12, 34 - (i % 2) * 8, 4); }
+    O.plant(c, 1456, BL + 20, 1.5, 11); O.plant(c, 52, BL + 22, 1.4, 4); O.bin(c, 150, BL + 82, 1.3);
     return [cvA, cvB];
   }
 
@@ -219,9 +224,19 @@ const S07E2 = (() => {
   }
   const shadowCast = (c, a) => { const g = c.createLinearGradient(LENS[0] - 80, 0, LENS[0] + 140, 0); g.addColorStop(0, `rgba(10,18,36,0)`); g.addColorStop(.3, `rgba(10,18,36,${a})`); g.addColorStop(.75, `rgba(10,18,36,${a})`); g.addColorStop(1, 'rgba(10,18,36,0)'); c.fillStyle = g; };
 
+  function buildBlur(k) {   // soft background for the close faces: the west end (glass, film, pillar, staff behind the glass) blurred once
+    const BW = 900, [cv, c] = mk(BW, RH, k * .5); c.filter = 'blur(4px)'; const sc = c; sc.save(); sc.setTransform(k * .5, 0, 0, k * .5, 0, 0);
+    sc.drawImage(CA.insideA, 0, 0, CA.insideA.width * BW / RW, CA.insideA.height, 0, 0, BW, RH);
+    for (const [kd, x, fw, hv] of [['lead', 440, -1, 'A'], ['fah', 250, 1, 'A'], ['ton', 560, -1, 'A']]) drawSil(sc, kd, x, BL - 6, { fw, pose: 'stand', hair: hv }, { scale: 1.12, alpha: .7 });
+    sc.drawImage(CA.insideB, 0, 0, CA.insideB.width * BW / RW, CA.insideB.height, 0, 0, BW, RH); sc.restore(); return cv;
+  }
+  function drawBlurBack(a) { ctx.save(); ctx.globalAlpha = a === undefined ? 1 : a; ctx.drawImage(CA.blur, 0, 0, CA.blur.width, CA.blur.height, 0, 0, 900, RH); ctx.restore(); }
+  // cool projector light as soft layers on the back wall + a slow shaft (screen blend; never over the face)
+  function wallLight(t, a, k) { ctx.save(); ctx.globalCompositeOperation = 'screen'; let g = ctx.createRadialGradient(760, 520, 30, 760, 520, 520); g.addColorStop(0, `rgba(226,240,255,${.42 * a})`); g.addColorStop(.55, `rgba(206,226,252,${.18 * a})`); g.addColorStop(1, 'rgba(206,226,252,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 900, RH);
+    const sh = .06 * a * (1 + (k || 0) * .05 * Math.sin(t * Math.PI)); ctx.fillStyle = `rgba(230,242,255,${sh})`; ctx.beginPath(); ctx.moveTo(560, 200); ctx.lineTo(700, 200); ctx.lineTo(430, 940); ctx.lineTo(250, 940); ctx.closePath(); ctx.fill(); ctx.restore(); }
   function ensure() {
     if (CA.rs === RS) return; CA.rs = RS; const t0 = performance.now(), k = RS * 1.25;
-    [CA.insideA, CA.insideB] = buildInside(k); CA.tback = buildTableBack(k); CA.tfront = buildTableFront(k); CA.slide = buildSlide(RS * 1.1, OPT.ghost !== 0); CA.slide0 = buildSlide(RS * 1.1, false);
+    [CA.insideA, CA.insideB] = buildInside(k); CA.tback = buildTableBack(k); CA.tfront = buildTableFront(k); CA.slide = buildSlide(RS * 1.1, OPT.ghost !== 0); CA.slide0 = buildSlide(RS * 1.1, false); CA.blur = buildBlur(k);
     ST.buildMs = Math.round(performance.now() - t0);
   }
   const viewRect = () => { if (!VIEW) return [0, 0, RW, RH]; const hw = 360 / VIEW.z + 90, hh2 = 640 / VIEW.z + 90, x0 = Math.max(0, VIEW.cx - hw), y0 = Math.max(0, VIEW.cy - hh2), x1 = Math.min(RW, VIEW.cx + hw), y1 = Math.min(RH, VIEW.cy + hh2); return [x0, y0, x1 - x0, y1 - y0]; };   // only the visible part of a big cache is blitted
@@ -256,10 +271,14 @@ const S07E2 = (() => {
   function passer(t, p) {   // a staff member walks along the corridor behind the glass: head + shoulders above the frosted band (real module, flattened, glides; the film hides the legs). p = [t0, t1, x0, x1]
     if (!p || t < p[0] || t > p[1]) return; const u = (t - p[0]) / (p[1] - p[0]); drawSil(ctx, 'lead', lerpf(p[2], p[3], u), BL - 4, { fw: p[3] > p[2] ? 1 : -1, pose: 'stand' }, { scale: .92, alpha: .5 });
   }
+  function motes(c, t) {   // slow dust in the projector cone (world coords, soft, no flicker)
+    const q = scrQuad(), p0 = [LENS[0] + 39, LENS[1] + 2], p1 = [(q.tl[0] + q.br[0]) / 2, (q.tl[1] + q.br[1]) / 2], dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    c.save(); for (let i = 0; i < 70; i++) { const u = (hh(i * 1.7) + t * .004 * (1 + hh(i))) % 1, sp = (hh(i * 3.1) - .5) * u * 300 + Math.sin(t * .3 + i) * 6, x = p0[0] + dx * u + nx * sp, y = p0[1] + dy * u + ny * sp + Math.sin(t * .22 + i * 2) * 8; c.fillStyle = `rgba(236,246,255,${.34 * (.6 + .4 * Math.sin(t * .6 + i))})`; c.beginPath(); c.arc(x, y, 1.6 + hh(i * 5) * 2, 0, 6.3); c.fill(); } c.restore();
+  }
   function drawInsideBase(t, o) {
     ensure(); drawCached(CA.insideA); passer(t, o && o.passer); drawCached(CA.insideB); const on = o && o.on !== undefined ? o.on : 1;
     // slide + glare
-    drawSlide(ctx, o && o.ghost); beam(ctx, t, on); projector(ctx, on);
+    drawSlide(ctx, o && o.ghost); beam(ctx, t, on); motes(ctx, t); projector(ctx, on);
     blit(CA.tback); tableItems(ctx);
   }
   function drawInsideFront(t) {
@@ -364,15 +383,17 @@ const S07E2 = (() => {
 
 
   /* ---------- S07-1, 3, 4, 8, 10 ---------- */
-  const standChair = (c, x, y) => { c.save(); c.strokeStyle = OL; c.lineWidth = 3; c.fillStyle = '#6a778a'; c.beginPath(); c.moveTo(x - 24, y); c.lineTo(x - 28, y - 82); c.moveTo(x + 24, y); c.lineTo(x + 28, y - 82); c.stroke(); rr(c, x - 38, y - 96, 78, 15, 5); c.fill(); c.stroke(); rr(c, x - 44, y - 200, 12, 108, 5); c.fill(); c.stroke(); c.restore(); };
+  const standChair = (c, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.translate(-x, -y); c.strokeStyle = OL; c.lineWidth = 3; c.fillStyle = col || '#6a778a'; c.beginPath(); c.moveTo(x - 24, y); c.lineTo(x - 28, y - 82); c.moveTo(x + 24, y); c.lineTo(x + 28, y - 82); c.stroke(); rr(c, x - 38, y - 96, 78, 15, 5); c.fill(); c.stroke(); rr(c, x - 44, y - 200, 12, 108, 5); c.fill(); c.stroke(); c.restore(); };
   const nat = (t, st, x, y) => N.draw(ctx, x, y === undefined ? NATEE_FY : y, 1, nBase(t, st));
   const bump = (t, a, b, c2, d) => sst(a, b, t) * (1 - sst(c2, d, t));
   /* S07-1  wide: Natee walks in with a coffee cup, stops beside the pulled-out chair; team (shadows) face the screen, nobody looks */
   function shot1(t) {
-    const k = pk(t, 268.0, 273.06), z = 1.0 * (1 + .05 * k), cx = lerpf(360, 440, sst(268, 272.5, t)), cy = 760;
+    const k = pk(t, 268.0, 273.06), z = 1.15 * (1 + .05 * k), cx = lerpf(318, 520, sst(268, 272.5, t)), cy = 640;
     begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: false }); farPeople(t);
+    drawSil(ctx, 'oat', 565, FY + 12, { fw: 1, hair: 'B' }, { scale: .98 });   // a sixth shadow at the west end of the table
+    standChair(ctx, 468, FY + 36, '#7c8798', .16); standChair(ctx, 1010, FY + 40, '#7c8798', -.10);   // chairs pushed back unevenly
     const p = cl((t - 268) / 4.3, 0, 1), x = -120 + 395 * Math.sin(p * Math.PI / 2), walking = p < .985, E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .5), N.EXPR.happy, .09);
-    standChair(ctx, 345, NATEE_FY + 4);
+    standChair(ctx, 345, NATEE_FY + 4, '#9a7b5c');   // his chair: older, brown, lower - clearly different
     const base = walking ? Object.assign(N.POSE.walkPass(t), { ph: (x / 100) % 1, fw: 1, dir: .6, stride: 20, hipH: 168 }) : Object.assign(N.POSE.standBreath(t), { fw: 1, dir: .55 });
     nat(t, Object.assign(base, { E, look: [.7, .1], mouth: 'mm', blink: blinkK(t, 3), hNr: [40, 74], handN: 'grip', props: { N: [NP.cup('N')] } }), x);
     drawInsideFront(t); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .16, 11); ST.t = t; ST.shot = 1; ST.cam = { cx, cy, z };
@@ -381,29 +402,30 @@ const S07E2 = (() => {
   function faceLight(t, a) { const q = scrQuad(); ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(SEAT.natee + 150, 0, SEAT.natee - 40, 0); g.addColorStop(0, `rgba(216,234,255,${a})`); g.addColorStop(1, 'rgba(216,234,255,0)'); ctx.fillStyle = g; ctx.fillRect(SEAT.natee - 120, NATEE_FY - 420, 300, 330); ctx.restore(); }
   function shot3(t) {
     const k = pk(t, 278.8, 281.62), z = 3.0 * (1 + .06 * k), head = NATEE_FY - 228, cx = SEAT.natee + 28, cy = zFor(head, z, .42);
-    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    begin(cx, cy, z); ensure(); drawBlurBack(); wallLight(t, 1, k);
     const sh = sst(278.85, 279.05, t), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.shock, .88 * sh), N.EXPR.betrayed, .25 * sst(279.6, 281.5, t));
     natee(t, { E, look: [.8, .05], mouth: 'mm', blink: 0, hNr: [34, 90] });
-    faceLight(t, .16); drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 31); ST.t = t; ST.shot = 3; ST.cam = { cx, cy, z };
+    faceLight(t, .2); ctx.restore(); dust(t, 16, 20, 300, 680, 700, .28, 31); ST.t = t; ST.shot = 3; ST.cam = { cx, cy, z };
   }
   function shot8(t) {   // 3.00 s of silence: nothing reacts; light breathes <= 0.6 Hz, depth <= 5%, no flicker
     const k = pk(t, 301.67, 304.67), z = 2.9 * (1 + .05 * k), head = NATEE_FY - 228, cx = SEAT.natee + 28, cy = zFor(head, z, .42);
-    begin(cx, cy, z); drawInsideBase(t, { on: 1 + .05 * Math.sin(t * 2 * Math.PI * .5), ghost: true });
+    begin(cx, cy, z); ensure(); drawBlurBack(); wallLight(t, 1 + .05 * Math.sin(t * 2 * Math.PI * .5), 0);
     const bl = Math.max(0, 1 - Math.abs(t - 303.25) / .14), E = N.exprMix(N.EXPR.sadStill, N.EXPR.betrayed, .55);
     natee(t, { E, look: [-.15, .7], mouth: 'mm', blink: bl, hNr: [34, 90] });
-    faceLight(t, .12 * (1 + .05 * Math.sin(t * 2 * Math.PI * .5))); drawInsideFront(t); ctx.restore(); dust(t, 14, 20, 300, 680, 700, .22, 81); ST.t = t; ST.shot = 8; ST.cam = { cx, cy, z };
+    faceLight(t, .16 * (1 + .05 * Math.sin(t * 2 * Math.PI * .5))); ctx.restore(); dust(t, 18, 20, 300, 680, 700, .30, 81); ST.t = t; ST.shot = 8; ST.cam = { cx, cy, z };
   }
   function shot10(t) {
     const k = pk(t, 311.12, 317.8), p = sst(317.8, 319.85, t), z = lerpf(2.9 * (1 + .07 * k), 1.75, p), head = NATEE_FY - 228, cx = lerpf(SEAT.natee + 28, SEAT.natee + 82, p), cy = zFor(head, z, lerpf(.42, .5, p));
-    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true }); drawBlurBack(1 - sst(317.5, 318.8, t)); wallLight(t, 1 - .6 * p, 0);
     const smile = .22 * bump(t, 312.9, 313.4, 313.5, 314.1), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, .35 + .3 * sst(313.5, 317, t)), N.EXPR.forcedSmile || N.EXPR.happy, smile);
     natee(t, { E, look: [lerpf(.25, .95, sst(317.8, 318.5, t)), lerpf(.55, .08, sst(317.8, 318.5, t))], mouth: 'mm', blink: blinkK(t, 9), hNr: [34, 90] });
-    faceLight(t, .14 * (1 - .5 * p)); drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 101); ST.t = t; ST.shot = 10; ST.cam = { cx, cy, z };
+    faceLight(t, .17 * (1 - .5 * p)); drawInsideFront(t); ctx.restore(); dust(t, 16, 20, 300, 680, 700, .26, 101); ST.t = t; ST.shot = 10; ST.cam = { cx, cy, z };
   }
   /* S07-4  Oat presents with confidence; the boss (shadow) nods twice at the right; shadows start clapping after 285.38 with different phases */
   function shot4(t) {
     const q = scrQuad(), ox = q.bl[0] - 215, oy = q.bl[1] + 255, k = pk(t, 281.62, 285.55), z = 1.8 * (1 + .05 * k), cx = ox + 20, cy = zFor(oy - 350, z, .42);
     begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; { const g = ctx.createRadialGradient(ox + 150, oy - 420, 30, ox + 150, oy - 420, 520); g.addColorStop(0, 'rgba(228,242,255,.34)'); g.addColorStop(.6, 'rgba(206,226,252,.12)'); g.addColorStop(1, 'rgba(206,226,252,0)'); ctx.fillStyle = g; ctx.fillRect(ox - 380, oy - 900, 900, 1000); ctx.fillStyle = 'rgba(232,244,255,.07)'; ctx.beginPath(); ctx.moveTo(ox - 100, oy - 900); ctx.lineTo(ox + 120, oy - 900); ctx.lineTo(ox + 40, oy - 120); ctx.lineTo(ox - 200, oy - 120); ctx.closePath(); ctx.fill(); } ctx.restore();
     const nod = Math.max(0, Math.sin((t - 283.0) * 5.2)) * (t > 283.0 && t < 284.2 ? 1 : 0), clap = t > 285.38;
     const sil = (kind, x, v, ph) => { const cph = Math.floor((t - 285.38 - ph) * 4.4) % 2 === 0; drawSil(ctx, kind, x, FY + 12, clap && t > 285.38 + ph ? Object.assign({}, v, cph ? { hN: [50, 50], hF: [30, 50] } : { hN: [70, 40], hF: [70, 40] }) : v, { scale: 1 }); };
     sil('lead', SEAT.oatSeat + 10, { fw: 1, pitch: nod > .5 ? 3 : 0 }, 0); 
