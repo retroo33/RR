@@ -3,7 +3,7 @@
    Approved card: ep02/s07/S07_SCENE_PLAN_CARD.md (decisions 1-4 = option ก). Timing: S07_SHOT_TIMING_v1.md.
    Coded here (skeleton + the 5 test shots): the glass meeting room seen from INSIDE (cached), the room seen from OUTSIDE the glass (S07-7),
    the projector beam + slide (with the owner chip + struck-through ghost chip), silhouettes = real modules flattened to one colour (never hand-drawn),
-   shots S07-2, S07-5, S07-6, S07-7, S07-9. Other shots are black in this stage. No SFX, no on-screen text (slide = placeholder blocks). No clip on any live character.
+   shots S07-2, S07-5, S07-6, S07-7, S07-9. Other shots are black in this stage. No SFX. Slide cover text = approved ('สรุปผลงานประจำไตรมาส', maker chip 'โอ๊ต' / 'ผู้จัดทำ'); the rest of the slide stays placeholder blocks. No clip on any live character.
    Projection: oblique "elevation". Depth axis (north) = (-0.80, -0.16) per world unit; the glass wall is the far (north) wall, the screen is on the EAST end wall (seen as a parallelogram on the right).
    Facing: everyone faces EAST (right) toward the screen; Natee sits apart at the WEST end facing right (fw 1). Ton turns LEFT (fw -1) to speak to him (S07-9).
    Reuses helpers of S02E2.H. Character modules are drawn as-is (NATEE6B, TON1, OAT1, FAH2, LEAD1); nothing edited.
@@ -48,8 +48,8 @@ const S07E2 = (() => {
     c.fillStyle = '#1f3b66'; c.fillRect(0, 0, 46, SHt); c.fillStyle = '#3f6ab0'; c.fillRect(46, 0, 8, SHt);
     // geometric logo block (not a real brand): circle + triangle
     c.fillStyle = '#3f6ab0'; c.beginPath(); c.arc(1170, 100, 34, 0, 6.3); c.fill(); c.fillStyle = '#e8eef8'; c.beginPath(); c.moveTo(1170, 78); c.lineTo(1192, 118); c.lineTo(1148, 118); c.closePath(); c.fill();
-    // title block (placeholder bars, not letters)
-    c.fillStyle = '#1f3b66'; rr(c, 110, 96, 760, 70, 12); c.fill(); c.fillStyle = 'rgba(255,255,255,.92)'; rr(c, 134, 118, 420, 26, 6); c.fill();
+    // title block: approved title text (cover slide); the lines under it stay placeholder bars
+    c.fillStyle = '#1f3b66'; rr(c, 110, 96, 760, 70, 12); c.fill(); c.fillStyle = '#fff'; c.font = `700 44px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('สรุปผลงานประจำไตรมาส', 134, 134);
     c.fillStyle = '#7d93b8'; rr(c, 110, 188, 520, 24, 6); c.fill(); c.fillStyle = '#aebcd6'; rr(c, 110, 226, 360, 18, 6); c.fill();
     // bullets
     for (let i = 0; i < 3; i++) { const y = 322 + i * 74; c.fillStyle = '#3f6ab0'; c.beginPath(); c.arc(128, y, 11, 0, 6.3); c.fill(); c.fillStyle = '#51668c'; rr(c, 160, y - 12, [430, 360, 300][i], 24, 6); c.fill(); c.fillStyle = '#9db0cf'; rr(c, 160, y + 20, [330, 260, 220][i], 14, 5); c.fill(); }
@@ -59,11 +59,11 @@ const S07E2 = (() => {
     const hs = [90, 150, 130, 215, 260]; hs.forEach((h, i) => { c.fillStyle = i === 4 ? '#e0a23a' : '#3f6ab0'; c.fillRect(750 + i * 90, 598 - h, 56, h); });
     c.strokeStyle = '#1f3b66'; c.lineWidth = 5; c.beginPath(); hs.forEach((h, i) => { const x = 778 + i * 90, y = 560 - h * .95; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.fillStyle = '#1f3b66'; hs.forEach((h, i) => { c.beginPath(); c.arc(778 + i * 90, 560 - h * .95, 8, 0, 6.3); c.fill(); });
     // footer: the owner chip. GHOST (Natee blue, offset, struck through) under the new Oat-green chip = "the name was replaced", readable without reading letters
-    const chip = (x, y, col, ink, al) => { c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x + 34, y + 34, 34, 0, 6.3); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(x + 34, y + 25, 11, 0, 6.3); c.fill(); c.beginPath(); c.ellipse(x + 34, y + 58, 20, 13, 0, Math.PI, 0); c.fill();
-      c.fillStyle = ink; rr(c, x + 86, y + 12, 230, 24, 7); c.fill(); c.globalAlpha = al * .55; rr(c, x + 86, y + 44, 150, 14, 5); c.fill(); c.restore(); };
+    const chip = (x, y, col, ink, al, lab) => { c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x + 34, y + 34, 34, 0, 6.3); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(x + 34, y + 25, 11, 0, 6.3); c.fill(); c.beginPath(); c.ellipse(x + 34, y + 58, 20, 13, 0, Math.PI, 0); c.fill();
+      c.fillStyle = ink; if (lab) { c.font = `700 34px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab[0], x + 86, y + 20); c.font = `700 20px ${FONT}`; c.globalAlpha = al * .75; c.fillText(lab[1], x + 88, y + 52); } else { rr(c, x + 86, y + 12, 230, 24, 7); c.fill(); c.globalAlpha = al * .55; rr(c, x + 86, y + 44, 150, 14, 5); c.fill(); } c.restore(); };
     const gx = 110, gy = 640;
     if (ghost) { chip(gx + 30, gy + 26, '#8fc9f2', '#4f7fae', .7); c.save(); c.strokeStyle = 'rgba(205,50,50,.92)'; c.lineWidth = 8; c.beginPath(); c.moveTo(gx + 30 + 70, gy + 26 + 46); c.lineTo(gx + 30 + 350, gy + 26 + 24); c.stroke(); c.restore(); }
-    chip(gx, gy, '#7bd08a', '#24553a', 1);
+    chip(gx, gy, '#7bd08a', '#24553a', 1, ['โอ๊ต', 'ผู้จัดทำ']);
     c.fillStyle = '#9db0cf'; c.beginPath(); c.arc(1170, 730, 7, 0, 6.3); c.fill();
     return cv;
   }

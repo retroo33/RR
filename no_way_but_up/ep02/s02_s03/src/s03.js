@@ -3,7 +3,7 @@
    Only the approved risky shots are drawn here: S03-4 (name-plate macro), S03-5 (coffee spill), S03-7 (glass wall + reflection sprite). Other S03 shots: not written yet.
    Reuses the S02 helpers (S02E2.H) and the shared office (OFFICE). Characters are drawn as-is (NATEE6B, OAT1, FAH2); no module edited; no clip on any live character.
    Reflection = a pre-rendered, flipped Natee sprite clipped by the glass pane ONLY (the metal frame is drawn over the clip edge).
-   On-screen text: none. Name-plate text [ชื่อสะกดผิด], meeting-room schedule [ตารางห้องประชุม] = placeholders drawn as strokes / blocks.
+   On-screen text: meeting-room schedule = approved text (S03-7). Name-plate text [ชื่อสะกดผิด] still a placeholder drawn as strokes.
    ===================================================================== */
 const S03E2 = (() => {
   const HX = S02E2.H, { N, NP, OA, FH, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, groundShadow, mouthKey, dust, stripBG, windowLight, CA, ensure, seatedSt, SG } = HX;
@@ -143,10 +143,11 @@ const S03E2 = (() => {
     let g = ctx.createLinearGradient(0, 0, 0, FY); g.addColorStop(0, '#c9d6d8'); g.addColorStop(1, '#b9c9cb'); ctx.fillStyle = g; ctx.fillRect(-40, -40, W + 80, FY + 40); ctx.fillStyle = '#8fa4a7'; ctx.fillRect(-40, FY - 22, W + 80, 22);
     g = ctx.createLinearGradient(0, FY, 0, 1320); g.addColorStop(0, '#a6b8ba'); g.addColorStop(1, '#8da1a4'); ctx.fillStyle = g; ctx.fillRect(-40, FY, W + 80, 340); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(30,55,60,.05)'; ctx.fillRect(-40, FY + i * 60, W + 80, 60); }
     ctx.fillStyle = 'rgba(30,55,62,.22)'; ctx.fillRect(-40, -40, W + 80, 120);
-    // wall screen beside the door: meeting schedule, placeholder blocks, no names
+    // wall screen beside the door: meeting schedule, approved text (10:00 ทีมต้น / 13:00 ทีมฟ้า / 15:00 ทีมโอ๊ต), no names
     { const sx = 36, sy = 430, sw = 150, sh = 230; ctx.fillStyle = '#26333b'; rr(ctx, sx - 8, sy - 8, sw + 16, sh + 16, 7); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = '#e9f1f4'; ctx.fillRect(sx, sy, sw, sh); ctx.fillStyle = '#2f77b0'; ctx.fillRect(sx, sy, sw, 26);
       ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(sx + 10, sy + 9, 70, 7);   // header placeholder
-      for (let j = 0; j < 5; j++) { const y = sy + 40 + j * 36; ctx.fillStyle = 'rgba(40,52,62,.55)'; ctx.fillRect(sx + 10, y, 30, 9); ctx.fillStyle = j < 3 ? 'rgba(40,52,62,.38)' : 'rgba(40,52,62,.0)'; ctx.fillRect(sx + 50, y, 40 + (j * 29) % 50, 9); ctx.fillStyle = 'rgba(40,52,62,.15)'; ctx.fillRect(sx + 6, y + 19, sw - 12, 1.6); } }
+      const ROWS = [['10:00', 'ทีมต้น'], ['13:00', 'ทีมฟ้า'], ['15:00', 'ทีมโอ๊ต']]; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ROWS.forEach((r, j) => { const y = sy + 40 + j * 62; ctx.fillStyle = '#26333b'; ctx.font = `700 24px ${FONT}`; ctx.fillText(r[0], sx + 12, y + 10); ctx.fillStyle = '#2f4f66'; ctx.font = `700 20px ${FONT}`; ctx.fillText(r[1], sx + 12, y + 38); ctx.fillStyle = 'rgba(40,52,62,.18)'; ctx.fillRect(sx + 6, y + 56, sw - 12, 1.5); }); }
     // glass pane: room behind, reflection over it (clip = the pane only), reflected ceiling strips; metal frame over the clip edge
     room(ctx, t);
     const R = reflection(S); ctx.save(); ctx.beginPath(); ctx.rect(PANE.x0, PANE.y0, PANE.x1 - PANE.x0, PANE.y1 - PANE.y0); ctx.clip();

@@ -2,7 +2,7 @@
    NO WAY BUT UP EP.02 — S06 "ทะลุเล็ก" (231.00–268.00) · TEST-FRAME STAGE (s05_s06_test_1).
    Approved card: ep02/s05_s06/S06_SCENE_PLAN_CARD.md (Bell: lift floor indicator = icons only, no numerals; option A = Natee stays in the lift to the end).
    Coded: dawn office (S06-1/2/3/4), the lift set (S06-5/6/7). Natee = NATEE6B (module untouched), head-of-team = LEAD1 flat silhouette (S06-4).
-   S06-1/2/4 UI = placeholder tokens only (no real text). S06-6 smallSmile = exprMix(neutral, happy, k) then blush/bags/lid tweaks (no module change).
+   S06-1/2/4 UI = approved real text (button 'อัปโหลด', toast 'อัปโหลดสำเร็จ ✓', header 'ชื่อไฟล์ / ผู้ส่ง / เวลา'; sender column empty). S06-6 smallSmile = exprMix(neutral, happy, k) then blush/bags/lid tweaks (no module change).
    Stage option: window.S06E2_OPT = { k: .26 } (query ?k=.22 .. .30) — strength of the small smile.
    Reuses S02E2.H helpers + the S05 desk geometry (NATEE_PROPS6B chair/desk/laptop). No clip on any live character (the metal panel of S06-6 fills the whole frame).
    ===================================================================== */
@@ -116,12 +116,12 @@ const S06E2 = (() => {
   function uiPanel(c, x, y, w, h, o) {
     c.save(); c.translate(x, y); c.fillStyle = '#eef1f6'; c.strokeStyle = OL; c.lineWidth = 3; rr(c, 0, 0, w, h, 12); c.fill(); c.stroke(); c.fillStyle = '#d5dae6'; rr(c, 0, 0, w, 44, [12, 12, 0, 0]); c.fill();
     for (let i = 0; i < 3; i++) { c.fillStyle = ['#d98a8a', '#d9c07a', '#8ac49a'][i]; c.beginPath(); c.arc(22 + i * 22, 22, 6, 0, 6.3); c.fill(); }
-    c.font = '600 15px sans-serif'; c.fillStyle = '#4a5368'; c.fillText('[COL_1]', 24, 82); c.fillText('[COL_2]', w * .42, 82); c.fillText('[COL_3]', w * .72, 82); c.strokeStyle = '#b8c0d0'; c.lineWidth = 2; c.beginPath(); c.moveTo(14, 94); c.lineTo(w - 14, 94); c.stroke();
+    c.font = `700 17px ${FONT}`; c.fillStyle = '#4a5368'; c.textBaseline = 'alphabetic'; c.fillText('ชื่อไฟล์', 24, 82); c.fillText('ผู้ส่ง', w * .42, 82); c.fillText('เวลา', w * .72, 82); c.strokeStyle = '#b8c0d0'; c.lineWidth = 2; c.beginPath(); c.moveTo(14, 94); c.lineTo(w - 14, 94); c.stroke();
     const rows = o.rows || 3; for (let i = 0; i < rows; i++) { const ry = 112 + i * 52, nw = i === 0 && o.fresh ? 1 : 1; c.fillStyle = i === 0 && o.fresh ? 'rgba(120,200,150,.22)' : 'rgba(0,0,0,0)'; c.fillRect(10, ry - 8, w - 20, 46);
-      c.fillStyle = '#7d9ac8'; rr(c, 24, ry, 22, 26, 3); c.fill(); c.fillStyle = '#9aa6bd'; rr(c, 58, ry + 6, 60 + hh(i) * 40, 12, 3); c.fill(); rr(c, w * .42, ry + 6, 46 + hh(i + 3) * 30, 12, 3); c.fill();
-      c.strokeStyle = '#c4ccdc'; c.lineWidth = 1.6; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(w * .72, ry + 22); c.lineTo(w * .72 + 96, ry + 22); c.stroke(); c.setLineDash([]); }       // sender cell = empty dashed line
-    if (o.ok) { c.fillStyle = '#2f8a5a'; c.font = '700 40px sans-serif'; c.fillText('✓', w - 64, 150); c.font = '600 14px sans-serif'; c.fillText('[UPLOAD_OK]', w - 118, 176); }
-    if (o.btn) { const bx = w * .5 - 120, by = h - 92; c.fillStyle = '#3f6fd6'; rr(c, bx, by, 240, 56, 14); c.fill(); c.strokeStyle = OL; c.stroke(); c.fillStyle = '#fff'; c.font = '700 18px sans-serif'; c.fillText('[UPLOAD_BTN]', bx + 52, by + 35); }
+      c.fillStyle = '#7d9ac8'; rr(c, 24, ry, 22, 26, 3); c.fill(); c.fillStyle = '#9aa6bd'; rr(c, 58, ry + 6, 60 + hh(i) * 40, 12, 3); c.fill(); rr(c, w * .72, ry + 6, 46 + hh(i + 3) * 30, 12, 3); c.fill();
+      c.strokeStyle = '#c4ccdc'; c.lineWidth = 1.6; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(w * .42, ry + 22); c.lineTo(w * .42 + 96, ry + 22); c.stroke(); c.setLineDash([]); }       // sender cell (col 2) = empty dashed line
+    // o.ok: confirmation is the toast drawn in shot_ui (real text)
+    if (o.btn) { const bx = w * .5 - 120, by = h - 92; c.fillStyle = '#3f6fd6'; rr(c, bx, by, 240, 56, 14); c.fill(); c.strokeStyle = OL; c.stroke(); c.fillStyle = '#fff'; c.font = `700 24px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('อัปโหลด', bx + 120, by + 30); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
     c.restore();
   }
 
@@ -170,14 +170,15 @@ const S06E2 = (() => {
     ctx.save(); uiPanel(ctx, 50, 50, 620, 440, { rows: i === 0 ? 2 : 3, ok: i === 1, fresh: i === 1, btn: i === 0 });
     const bx = 50 + 310, by = 50 + 440 - 64;
     if (i === 0) { const cxp = lerpf(560, bx, mv), cyp = lerpf(240, by, mv); if (cl > 0) { ctx.fillStyle = 'rgba(255,255,255,' + .3 * cl + ')'; rr(ctx, bx - 120, by - 28, 240, 56, 14); ctx.fill(); } cursor(ctx, cxp, cyp, cl); }
-    else { cursor(ctx, bx, by, 0); const tk = sst(235.8, 236.2, t); ctx.globalAlpha = tk; ctx.fillStyle = '#2f8a5a'; rr(ctx, 400, 8, 240, 36, 18); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(424, 26); ctx.lineTo(436, 37); ctx.lineTo(456, 16); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; rr(ctx, 468, 22, 130, 8, 4); ctx.fill(); }
+    else { cursor(ctx, bx, by, 0); const tk = sst(235.76, 235.98, t); ctx.globalAlpha = tk; ctx.fillStyle = '#2f8a5a'; rr(ctx, 190, 330, 340, 58, 29); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 28px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('อัปโหลดสำเร็จ', 218, 361);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(466, 362); ctx.lineTo(482, 377); ctx.lineTo(512, 343); ctx.stroke(); ctx.textBaseline = 'alphabetic'; }
     ctx.restore(); ST.cam = C; ST.rig = null;
   }
   function shot_boss(t, i) {   // S06-4: folder list with an EMPTY sender column + the head of the team as a flat silhouette
     const C = at(1.4, .5, 200); drawOffice(t, i, C, null);
     ctx.save(); ctx.fillStyle = 'rgba(28,22,38,.58)'; ctx.fillRect(0, 0, W, H); ctx.restore();
     ctx.save(); uiPanel(ctx, 60, 180, 600, 420, { rows: 4 });
-    const pul = .5 + .5 * Math.sin(t * 2.2); ctx.strokeStyle = 'rgba(240,170,90,' + (.45 + .35 * pul) + ')'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); rr(ctx, 60 + 600 * .72 - 14, 180 + 98, 120, 4 * 52 + 20, 10); ctx.stroke(); ctx.setLineDash([]); ctx.restore();   // empty sender column marked
+    const pul = .5 + .5 * Math.sin(t * 2.2); ctx.strokeStyle = 'rgba(240,170,90,' + (.45 + .35 * pul) + ')'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); rr(ctx, 60 + 600 * .42 - 14, 180 + 98, 120, 4 * 52 + 20, 10); ctx.stroke(); ctx.setLineDash([]); ctx.restore();   // empty sender column marked
     const k = pk(t, 244.6, 248.04), nod = Math.sin(clamp01((t - 245.4) / 1.6) * Math.PI) * .08, bx = 150, by = 940;   // silhouette: bust, bottom-left, one slow nod
     ctx.save(); ctx.translate(bx, by); ctx.fillStyle = '#1c2236'; ctx.strokeStyle = '#10141f'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-120, 0); ctx.bezierCurveTo(-118, -90, -80, -120, -34, -128); ctx.lineTo(-18, -150); ctx.lineTo(18, -150); ctx.lineTo(34, -128); ctx.bezierCurveTo(80, -120, 118, -90, 120, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
