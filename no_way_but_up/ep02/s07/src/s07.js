@@ -387,15 +387,14 @@ const S07E2 = (() => {
   const nat = (t, st, x, y) => N.draw(ctx, x, y === undefined ? NATEE_FY : y, 1, nBase(t, st));
   const bump = (t, a, b, c2, d) => sst(a, b, t) * (1 - sst(c2, d, t));
   /* S07-1  wide: Natee walks in with a coffee cup, stops beside the pulled-out chair; team (shadows) face the screen, nobody looks */
-  function shot1(t) {
-    const k = pk(t, 268.0, 273.06), z = 1.15 * (1 + .05 * k), cx = lerpf(318, 520, sst(268, 272.5, t)), cy = 640;
+  function shot1(t) {   // plan (a): the shot opens with Natee already standing beside his brown chair, cup in hand; a small weight shift, then he looks down at the chair
+    const k = pk(t, 268.0, 273.06), z = 1.15 * (1 + .05 * k), cx = 400, cy = 640;
     begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: false }); farPeople(t);
-    drawSil(ctx, 'oat', 565, FY + 12, { fw: 1, hair: 'B' }, { scale: .98 });   // a sixth shadow at the west end of the table
-    standChair(ctx, 468, FY + 36, '#7c8798', .16); standChair(ctx, 1010, FY + 40, '#7c8798', -.10);   // chairs pushed back unevenly
-    const p = cl((t - 268) / 4.3, 0, 1), x = -120 + 395 * Math.sin(p * Math.PI / 2), walking = p < .985, E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .5), N.EXPR.happy, .09);
-    standChair(ctx, 345, NATEE_FY + 4, '#9a7b5c');   // his chair: older, brown, lower - clearly different
-    const base = walking ? Object.assign(N.POSE.walkPass(t), { ph: (x / 100) % 1, fw: 1, dir: .6, stride: 20, hipH: 168 }) : Object.assign(N.POSE.standBreath(t), { fw: 1, dir: .55 });
-    nat(t, Object.assign(base, { E, look: [.7, .1], mouth: 'mm', blink: blinkK(t, 3), hNr: [40, 74], handN: 'grip', props: { N: [NP.cup('N')] } }), x);
+    drawSil(ctx, 'oat', 565, FY + 12, { fw: 1, hair: 'B' }, { scale: .98 });
+    standChair(ctx, 468, FY + 36, '#7c8798', .16); standChair(ctx, 1010, FY + 40, '#7c8798', -.10);
+    standChair(ctx, 392, NATEE_FY + 4, '#9a7b5c');
+    const E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .5), N.EXPR.happy, .09), dn = sst(270.4, 271.5, t) * (1 - sst(272.2, 272.9, t)), sway = Math.sin((t - 268) * 1.1);
+    nat(t, Object.assign(N.POSE.standBreath(t), { fw: 1, dir: .55, lean: .035 + .02 * sway, E, look: [lerpf(.7, .45, dn), lerpf(.1, .9, dn)], pitch: 3 * dn, mouth: 'mm', blink: blinkK(t, 3), hNr: [40, 74], handN: 'grip', props: { N: [NP.cup('N')] } }), 275);
     drawInsideFront(t); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .16, 11); ST.t = t; ST.shot = 1; ST.cam = { cx, cy, z };
   }
   /* S07-3 / S07-8 / S07-10 shared: Natee seated, face close (head at ~.42), screen light as a soft screen-blend wash from the right */

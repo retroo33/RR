@@ -28,3 +28,7 @@ Frames (local, not committed): S07-2 @277.5, S07-6 @289.4, S07-7 @298.0, S07-9 @
 - S07-1: camera z 1.15, floor cut to the lower quarter; added a sixth shadow, two uneven empty chairs, Natee's own older brown chair, wall pillar with clock (no numerals) + air vent + notice plate, west-corner plant, bin kept, dust motes in the projector cone. Walk-cycle risk still open.
 - S07-3/8/10: cached blurred background (glass, film, pillar, three blurred staff shadows behind the glass) + soft cool wall light + slow shaft + denser dust; S07-10 cross-fades back to the sharp room during the pan. Light breathing in S07-8 is still 0.5 Hz / 5%.
 - S07-4: soft light wash and a faint shaft on the wall behind Oat (below the face, no flash).
+
+## Round 5 - full silent render
+- S07-1 now follows plan (a): starts with Natee standing beside the brown chair (x about .3 of frame), cup in hand, small weight shift, then looks down at the chair; no walk shown.
+- Full render 268.00-320.00: 1560 frames, 30 fps, 1080x1920, RS 1.5, headless Chromium (software), 5 m 49 s wall time = about 224 ms per frame including JPEG grab and x264 encode. mp4 is 14.2 MB; not committed (project rule: no mp4 in PRs).
