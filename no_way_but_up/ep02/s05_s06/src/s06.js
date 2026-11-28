@@ -247,16 +247,17 @@ const S06E2 = (() => {
     N.draw(c, 0, 0, 1, nBase(.4, Object.assign(N.POSE.standBreath(.4), { dir: .55, E: N.EXPR.neutral, mouth: 'mm', look: [.5, 0], breath: 1, blink: 0 })));
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#241c2c'; c.fillRect(0, 0, cv.width, cv.height); CA.sil = cv; CA.silRs = RS; return cv;
   }
-  function shot_exit(t, i) {   // S06-7: Natee as a one-colour silhouette (real module pose) drifts slowly to the opening and out into the dawn; closes on gold light, no flicker
-    const k = pk(t, SHOTS_T[i][0], SHOTS_T[i][1]), mv = sst(259.4, 265.0, t), z = lerpf(1.45, 1.2, k), C = { z, cx: lerpf(520, 600, mv), cy: lerpf(GY - 311 + (.5 - .42) * 1280 / z, GY - 330, mv * .6) };
+  function shot_exit(t, i) {   // S06-7: Natee stands still at the opening (real module, standBreath, 3/4), slow breath, gold light on face/shoulder, floating dust, slow push-in; closes on gold light (no flicker)
+    const k = pk(t, SHOTS_T[i][0], SHOTS_T[i][1]), LX = 380, hw = [LX, GY - 311], z = 2.0 * (1 + .065 * k), C = { z, cx: 455, cy: hw[1] + (.5 - .42) * 1280 / z };
     begin(C.cx, C.cy, C.z); wallScene(t, 1);
-    const sp = silSprite(), x = lerpf(400, 655, mv), sc = lerpf(1, .5, mv), y = GY - 70 * mv, sway = Math.sin((t - 259.4) * 1.6 * 6.2832) * .018 * sst(259.4, 260.2, t) * (1 - sst(264.2, 265.0, t)), bob = Math.abs(Math.sin((t - 259.4) * 1.6 * 3.1416)) * 4 * sc * sst(259.4, 260.2, t) * (1 - sst(264.2, 265.0, t));
-    ctx.save(); ctx.fillStyle = 'rgba(20,24,34,' + .25 * (1 - mv * .6) + ')'; ctx.beginPath(); ctx.ellipse(x + 10 * sc, y + 4, 70 * sc, 9 * sc, 0, 0, 6.3); ctx.fill();
-    ctx.translate(x, y - bob); ctx.rotate(sway); ctx.scale(sc, sc); ctx.drawImage(sp, 0, 0, sp.width, sp.height, -210, -500, 420, 560); ctx.restore();
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(HOLE.x, 0, 160, 0); g.addColorStop(0, 'rgba(255,205,130,.22)'); g.addColorStop(1, 'rgba(255,205,130,.03)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY); ctx.restore();
-    ctx.restore(); dust(t, 10, 120, 420, 520, 520, .22, 83);
-    const fl = sst(264.8, 267.7, t); if (fl > 0) { ctx.save(); ctx.fillStyle = 'rgba(255,226,160,' + fl + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
-    ST.rig = null; ST.cam = C;
+    const E = N.exprMix(N.exprMix(N.EXPR.neutral, N.EXPR.happy, OPT.k * (1 - sst(259, 263, t))), N.EXPR.resolute, .3 * sst(259, 264, t));
+    const st = nBase(t, Object.assign(N.POSE.standBreath(t), { dir: .55, E, mouth: 'mm', look: [.7, -.05], breath: 1, blink: (t % 4.2) < .14 ? Math.sin((t % 4.2) / .14 * Math.PI) : 0 }));
+    const rig = N.draw(ctx, LX, GY, 1, st);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(HOLE.x, 0, 220, 0); g.addColorStop(0, 'rgba(255,205,130,.34)'); g.addColorStop(1, 'rgba(255,205,130,.06)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY);   // gold on face and shoulder
+    for (let q = 0; q < 26; q++) { const ph = hh(q * 3.7), x = 300 + hh(q * 1.9) * 420 + Math.sin(t * .3 + q) * 14, y = GY - 80 - ((hh(q * 5.3) * 420 + t * (6 + 8 * ph)) % 420), a = .5 * Math.sin(((y - (GY - 500)) / 420) * 3.14159) * (.3 + .7 * hh(q)); ctx.fillStyle = 'rgba(255,236,190,' + Math.max(0, a) + ')'; ctx.beginPath(); ctx.arc(x, y, 1.6 + 2.2 * ph, 0, 6.3); ctx.fill(); }   // dust drifting in the light
+    ctx.restore(); ctx.restore();
+    const fl = sst(265.4, 267.9, t); if (fl > 0) { ctx.save(); ctx.fillStyle = 'rgba(255,226,160,' + fl + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    ST.rig = rig; ST.cam = C; return rig;
   }
   function draw(t, i) {
     ensure(); ST.t = t; ST.shot = i + 1;

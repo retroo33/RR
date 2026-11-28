@@ -15,3 +15,6 @@
 - S06-5 = concrete wall breaks open in 3 pulses (249.0/249.9/250.9), person-sized hole, rebar, debris away from Natee, dust, gold light. S06-6 = quiet small smile facing the opening (no reflection). S06-7 = one-colour silhouette flattened from the real Natee module pose (standBreath), slow drift + small sway toward/through the hole, shrinking, closes on a smooth gold light fade (264.8–267.7). Lift code removed from the build path (no reflection anywhere).
 - Re-rendered 248–268 and spliced → `nwbu_ep02_s05_s06_silent_v3.mp4` (82.00 s, 2460 frames; project files only). Coffee levels per cup are included (round 3).
 - Not re-benched after the concept change.
+
+## Round 5
+- S06-7 changed again: Natee stands still at the opening (real module, standBreath 3/4, waist-up, head y≈.40), slow breath, gold light on face/shoulder, dust motes drifting in the light, slow push-in 6.5 %, closing gold-light fade 265.40–267.90 (monotonic, no flicker). No silhouette, no walking. Re-rendered 255–268 and spliced → `nwbu_ep02_s05_s06_silent_v4.mp4` (82.00 s, 2460 frames; project files only).
