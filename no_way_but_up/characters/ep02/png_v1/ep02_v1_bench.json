@@ -1,0 +1,192 @@
+{
+ "TON stand @3.2": [
+  9.89,
+  10.13,
+  10.51
+ ],
+ "TON walk @3.2": [
+  10.65,
+  10.42,
+  11.83
+ ],
+ "TON half-body @5.5": [
+  14.96,
+  14.14,
+  14.74
+ ],
+ "TON sit @3.2": [
+  9.34,
+  9.12,
+  9.26
+ ],
+ "OAT stand @3.2": [
+  10.6,
+  10.82,
+  10.53
+ ],
+ "OAT walk @3.2": [
+  10.38,
+  11.09,
+  10.58
+ ],
+ "OAT half-body @5.5": [
+  15.1,
+  17.11,
+  15.13
+ ],
+ "OAT sit @3.2": [
+  9.47,
+  9.91,
+  9.48
+ ],
+ "FAH stand @3.2": [
+  11.6,
+  8.8,
+  8.54
+ ],
+ "FAH walk @3.2": [
+  9.24,
+  8.75,
+  8.62
+ ],
+ "FAH half-body @5.5": [
+  12.39,
+  12.04,
+  11.71
+ ],
+ "FAH sit @3.2": [
+  7.55,
+  7.96,
+  7.75
+ ],
+ "LEAD stand @3.2": [
+  10,
+  9.75,
+  8.93
+ ],
+ "LEAD walk @3.2": [
+  10.03,
+  9.5,
+  10.23
+ ],
+ "LEAD half-body @5.5": [
+  13.89,
+  13.47,
+  14.45
+ ],
+ "LEAD sit @3.2": [
+  8.42,
+  8.09,
+  8.19
+ ],
+ "4 STAND in one frame @3.2": [
+  38.03,
+  38.69,
+  37.68
+ ],
+ "4 WALK in one frame @3.2": [
+  40.08,
+  39.28,
+  41.04
+ ],
+ "4 MIXED (TON sit, OAT walk, FAH stand, LEAD stand)": [
+  38.61,
+  39.96,
+  37.05
+ ],
+ "4 + half-body speaker @5.5 (TON bust + 3 behind)": [
+  47.58,
+  45.56,
+  42.38
+ ],
+ "TON desk typing @3.2": [
+  9.42,
+  9.19,
+  9.84
+ ],
+ "TON desk mouse @3.2": [
+  10.06,
+  10.74,
+  9.5
+ ],
+ "TON desk look-up @3.2": [
+  9.04,
+  10.03,
+  9.5
+ ],
+ "OAT desk typing @3.2": [
+  9.69,
+  9.55,
+  9.65
+ ],
+ "OAT desk mouse @3.2": [
+  9.35,
+  10.05,
+  12.28
+ ],
+ "OAT desk look-up @3.2": [
+  10.18,
+  9.12,
+  9
+ ],
+ "FAH desk typing @3.2": [
+  8.48,
+  9.69,
+  9.46
+ ],
+ "FAH desk mouse @3.2": [
+  8.35,
+  7.93,
+  8.5
+ ],
+ "FAH desk look-up @3.2": [
+  8.68,
+  8,
+  7.96
+ ],
+ "LEAD desk typing @3.2": [
+  8.24,
+  8.24,
+  8.31
+ ],
+ "LEAD desk mouse @3.2": [
+  8.06,
+  8.22,
+  8.22
+ ],
+ "LEAD desk look-up @3.2": [
+  8.35,
+  8.19,
+  9.27
+ ],
+ "GAZE base (typing, eyes down) TON @3.2": [
+  10.38,
+  10.72,
+  9.86
+ ],
+ "GAZE to screen (look .85,.1 pitch 1) TON @3.2": [
+  10.13,
+  9.82,
+  10.06
+ ],
+ "GAZE look-up (look 0,-.8 pitch -4) TON @3.2": [
+  10.1,
+  9.58,
+  9.22
+ ],
+ "4 DESKS (typing/mouse/look/typing) @2.2": [
+  24.2,
+  25.04,
+  25.45
+ ],
+ "4 DESKS @3.2 (overlapping = worst-case fill)": [
+  32.93,
+  32.01,
+  33.4
+ ],
+ "2 DESKS @3.2 (TON typing + FAH look-up)": [
+  17.46,
+  17.17,
+  19.56
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "_comment": "Config read by scripts/build_audio.py and scripts/mk_cue_table.py. Every value is a placeholder; EP10 values are in the _ep10 fields for reference only.",
+  "slug": "mystory_ep01",
+  "title": "MYSTORY EP01 — TITLE",
+  "version": 1,
+  "voice_dir": "ep01/audio/voice",
+  "audio_report": "ep01/audio/audio_report.json",
+  "text_table": "ep01/docs/VOICE_PACK.md",
+  "out_dir": "ep01/out",
+  "end_tail": 8.5,
+  "tape_files": [],
+  "reaction_files": [],
+  "scene_names": ["scene 1", "scene 2", "scene 3"],
+  "speakers": { "alice": ["ชื่อบนซับ", "#7FD1FF", "A"], "bob": ["ชื่อบนซับ", "#C9A7F0", "B"] },
+  "note": "free text stored in captions json (versions, placeholder colours, what is not captioned)",
+  "_ep10": { "total": 252.14, "end_tail": 8.5, "scene_starts": [0.0, 23.9, 51.48, 81.03, 111.61, 135.25, 159.01, 189.38, 212.89], "voice_end": 243.64, "gap_between_lines": 0.45 }
+}
