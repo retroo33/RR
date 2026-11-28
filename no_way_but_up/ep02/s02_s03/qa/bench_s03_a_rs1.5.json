@@ -1,0 +1,32 @@
+{
+ "all": {
+  "n": 120,
+  "avg": 89.2,
+  "p95": 121.1,
+  "max": 345.5,
+  "over33": 120
+ },
+ "perShot": {
+  "4": {
+   "n": 37,
+   "avg": 102.1,
+   "p95": 122,
+   "max": 345.5,
+   "over33": 37
+  },
+  "5": {
+   "n": 83,
+   "avg": 83.5,
+   "p95": 120.4,
+   "max": 122,
+   "over33": 83
+  }
+ },
+ "rs": 1.5,
+ "canvas": [
+  1080,
+  1920
+ ],
+ "note": "ms = renderAt(t) + 1px getImageData (forces the GPU/raster flush); headless Chromium on the cloud container CPU",
+ "errors": []
+}

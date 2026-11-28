@@ -91,27 +91,40 @@ const S02E2 = (() => {
   }
 
   /* ---------- S02-5  Natee walks past the high partitions; the walls close in; typists stop as he passes ---------- */
-  const WALK = { t0: 72.11, t1: 79.63, x0: 330, cyc: .9, stride: 26, gap: 1.5 };
+  const WALK = { t0: 72.11, t1: 79.63, x0: 330, cyc: .8, stride: 26, gap: 1.5 };
   function nWalk(t, x, extra) {
     const u = t - WALK.t0, st = nBase(t, Object.assign({ walk: 1, ph: (u * WALK.cyc) % 1, stride: WALK.stride, lift: 38, lean: .02, dir: .55, E: 'tiredPolite', look: [.35, .05], headTilt: .01 }, extra));
     return st;
   }
-  function nxAt(t) { const u = clamp((t - WALK.t0) / (WALK.t1 - WALK.t0)); return WALK.x0 + (t - WALK.t0) * WALK.cyc * 120 * (1 - .0); }
+  /* v2 (Bell): tight waist-up framing (legs never visible), slow far parallax, mid-ground partitions sliding past BEHIND him, a foreground desk-edge band sliding fastest
+     (it hides everything below the waist, so the walk reads through the bob, the shoulders and the passing layers). Face / hands stay clear of the subtitle band (~y 855-955). */
+  const SQ = { z: 2.6, cyUp: 235, ledge: 815, farV: 38, midV: 120, fgV: 260 };
   function drawSqueeze(t) {
-    ensure(); const k = pk(t, WALK.t0, WALK.t1), z = 1.3 * (1 + .07 * k), nx = nxAt(t), cx = nx, cy = 745;
+    ensure(); const u = t - WALK.t0, k = pk(t, WALK.t0, WALK.t1), z = SQ.z * (1 + .05 * k), cy = SG - SQ.cyUp, cxb = 900 + u * SQ.farV, cx = cxb - 20 / z;
     stripBG(cx, cy, z);
-    O.drawPeople(ctx, CA.strip, t, { x0: cx - 420, x1: cx + 420, nx });
+    O.drawPeople(ctx, CA.strip, t, { x0: cx - 330, x1: cx + 330, nx: cxb });
     windowLight(t, cx, cy);
-    groundShadow(nx, SG, 78, .22);
-    const st = nWalk(t, nx); const rig = N.draw(ctx, nx, SG, 1, st);
     ctx.restore();
-    // foreground slabs close in (screen space, nearest layer)
-    const e = pk(t, 72.5, 76.0), GAP = (ST.shoulderPx || 130) * WALK.gap / 2, xl = lerpf(-8, 360 - GAP, e), xr = lerpf(728, 360 + GAP, e);
-    ctx.save(); ctx.drawImage(CA.slab, xl - 170, 0, 170, 1280); ctx.save(); ctx.translate(xr, 0); ctx.scale(-1, 1); ctx.drawImage(CA.slab, -170, 0, 170, 1280); ctx.restore();
-    const gl = ctx.createLinearGradient(xl, 0, xl + 70, 0); gl.addColorStop(0, 'rgba(35,60,66,.30)'); gl.addColorStop(1, 'rgba(35,60,66,0)'); ctx.fillStyle = gl; ctx.fillRect(xl, 0, 70, 1280);
-    const gr = ctx.createLinearGradient(xr, 0, xr + 70, 0); gr.addColorStop(0, 'rgba(35,60,66,.30)'); gr.addColorStop(1, 'rgba(35,60,66,0)'); ctx.fillStyle = gr; ctx.fillRect(xr, 0, 70, 1280); ctx.restore();
-    ST.t = t; ST.shot = 5; ST.rig = rig; ST.cam = { cx, cy, z, e, nx }; { const a = ST.toScreen(...rig.world(rig.shN)), b = ST.toScreen(...rig.world(rig.shF)); ST.shoulderPx = Math.abs(a[0] - b[0]) + 30 * z; ST.gapPx = xr - xl; }
+    // mid-ground tall partitions (behind him): irregular spacing, they slide right -> left, some taller notes / papers
+    { const PER = 1150, M = [[0, 1.0], [340, 1.35], [610, .85], [880, 1.2]];
+      for (const [p0, wf] of M) { const w = 170 * wf, x = ((p0 - u * SQ.midV) % PER + PER) % PER - 260; if (x > 740 || x + w < -20) continue; ctx.drawImage(CA.slab, x, 0, w, 1280); const gsh = ctx.createLinearGradient(x, 0, x + w, 0); gsh.addColorStop(0, 'rgba(24,44,50,.22)'); gsh.addColorStop(.2, 'rgba(24,44,50,0)'); gsh.addColorStop(1, 'rgba(24,44,50,.18)'); ctx.fillStyle = gsh; ctx.fillRect(x, 0, w, 1280); } }
+    // Natee (drawn in the same camera as the strip; origin at his floor point; always at the same screen spot)
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
+    const st = nWalk(t, cxb, { bob: 0 }); const rig = N.draw(ctx, cxb, SG, 1, st); ctx.restore();
+    // foreground desk-edge band (fastest layer): fabric front, bright top edge, seams, a few low things; hides the body below the waist
+    { const Y0 = SQ.ledge, PER = 1500, ox = ((u * SQ.fgV) % PER + PER) % PER;
+      ctx.save(); const g = ctx.createLinearGradient(0, Y0, 0, 1280); g.addColorStop(0, '#8aa0a2'); g.addColorStop(1, '#6a8184'); ctx.fillStyle = g; ctx.fillRect(0, Y0, 720, 1280 - Y0);
+      ctx.fillStyle = '#dbe7e5'; ctx.fillRect(0, Y0 - 14, 720, 14); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, Y0 - 14, 720, 3); ctx.fillStyle = 'rgba(30,52,58,.35)'; ctx.fillRect(0, Y0, 720, 12);
+      for (let i = -1; i < 4; i++) { const x = i * 520 - ox % 520; ctx.fillStyle = 'rgba(40,64,70,.45)'; ctx.fillRect(x, Y0 - 14, 7, 1280 - Y0 + 14); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x + 7, Y0, 3, 1280 - Y0); }
+      const IT = [[130, 'mug'], [380, 'doc'], [690, 'plant'], [930, 'doc'], [1180, 'mug'], [1380, 'plant']];
+      for (const [p0, kd] of IT) { const x = ((p0 - ox) % PER + PER) % PER - 80; if (x > 760 || x < -90) continue; const y = Y0 - 14;
+        if (kd === 'mug') { ctx.fillStyle = '#f6f1e6'; ctx.fillRect(x, y - 30, 26, 30); ctx.strokeStyle = '#1c2c34'; ctx.lineWidth = 2; ctx.strokeRect(x, y - 30, 26, 30); ctx.beginPath(); ctx.arc(x + 29, y - 17, 8, -1.5, 1.5); ctx.stroke(); }
+        else if (kd === 'doc') { ctx.fillStyle = '#f7fbfa'; ctx.save(); ctx.translate(x + 30, y - 4); ctx.rotate(-.04); ctx.fillRect(-34, -8, 68, 8); ctx.restore(); ctx.fillStyle = '#8fbfd9'; ctx.fillRect(x + 4, y - 18, 40, 10); }
+        else O.plant(ctx, x + 20, y, .55, 3); }
+      const dg = ctx.createLinearGradient(0, Y0 + 12, 0, 1280); dg.addColorStop(0, 'rgba(20,36,42,.0)'); dg.addColorStop(1, 'rgba(20,36,42,.22)'); ctx.fillStyle = dg; ctx.fillRect(0, Y0 + 12, 720, 1280 - Y0 - 12); ctx.restore(); }
+    ST.t = t; ST.shot = 5; ST.rig = rig; ST.cam = { cx, cy, z, nx: cxb };
   }
+
 
   /* ---------- S02-2  Natee smiles hello (N4 55.80-58.54); heads in the cubicles look up, then down ---------- */
   const bump = (a, b, t) => sst(a, a + .22, t) * (1 - sst(b - .3, b, t));
@@ -230,6 +243,6 @@ const S02E2 = (() => {
   const DRAW = { door: drawDoorShot, greet: drawGreet, whisper: drawWhisper, point: drawPoint, squeeze: drawSqueeze, sit: drawSit, wide: drawWide };
   const missing = (t) => { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, W, H); };
   function draw(t, i) { (DRAW[SHOTS_T[i][2]] || missing)(t); }
-  return { draw, SHOTS_T, ST };
+  return { draw, SHOTS_T, ST, H: { N, NP, T, OA, FH, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, groundShadow, mouthKey, dust, stripBG, windowLight, CA, ensure, seatedSt, CL, badge, SG } };
 })();
 window.S02E2 = S02E2;
