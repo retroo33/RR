@@ -110,7 +110,7 @@ const S06E2 = (() => {
       c.strokeStyle = 'rgba(40,46,60,.5)'; c.lineWidth = 2; c.strokeRect(x + 14, 560, w - 28, 180); c.strokeRect(x + 14, 770, w - 28, 190); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x + 14, 560, w - 28, 5);
       c.fillStyle = 'rgba(255,214,150,' + (.22 * over) + ')'; c.fillRect(x + 20, 540, 30, GY - 600); c.restore(); }
   };
-  function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.lift = buildLift(RS * 1.4); ST.buildMs = Math.round(performance.now() - t0); } }
+  function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.lift = buildLift(RS * 1.4); CA.wall = buildWall(RS * 1.3); ST.buildMs = Math.round(performance.now() - t0); } }
 
   /* ---------- placeholder UI (tokens only; sender column left EMPTY on purpose) ---------- */
   function uiPanel(c, x, y, w, h, o) {
@@ -184,10 +184,60 @@ const S06E2 = (() => {
     ctx.save(); ctx.translate(0, -150); ctx.rotate(nod); ctx.beginPath(); ctx.ellipse(0, -44, 38, 46, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.restore();
     ST.cam = C; ST.rig = null;
   }
+  /* ---------- S06-5 (concept change): the solid concrete wall breaks open — raw, rough; three pulses of debris, never a full collapse ---------- */
+  const HOLE = { x: 640, y: GY - 215, rx: 118, ry: 215 }, PULSE = [249.0, 249.9, 250.9];
+  const holeOpen = t => .34 * sst(PULSE[0], PULSE[0] + .16, t) + .30 * sst(PULSE[1], PULSE[1] + .16, t) + .36 * sst(PULSE[2], PULSE[2] + .16, t);
+  function buildWall(k) {
+    return layer(SW, SH, k, c => {
+      let g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#6a6f78'); g.addColorStop(.55, '#8a8f96'); g.addColorStop(1, '#7a7f87'); c.fillStyle = g; c.fillRect(0, 0, SW, GY);
+      for (let i = 0; i < 2800; i++) { const x = hh(i * 3.1) * SW, y = hh(i * 7.7 + 1) * GY, r = 1 + hh(i * 1.9) * 3.4, a = .05 + hh(i * 5.3) * .09; c.fillStyle = hh(i * 2.3) > .5 ? 'rgba(30,34,40,' + a + ')' : 'rgba(205,210,216,' + a * .8 + ')'; c.beginPath(); c.ellipse(x, y, r * 1.6, r, 0, 0, 6.3); c.fill(); }
+      c.strokeStyle = 'rgba(40,44,52,.28)'; c.lineWidth = 2; for (const y of [300, 640]) { c.beginPath(); c.moveTo(0, y); c.lineTo(SW, y + 4); c.stroke(); } for (const x of [180, 520, 900, 1260]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 3, GY); c.stroke(); }
+      for (const [x, y, w, h] of [[430, 120, 36, 520], [820, 260, 28, 380], [260, 600, 90, 60]]) { g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(36,40,46,0)'); g.addColorStop(.3, 'rgba(36,40,46,.20)'); g.addColorStop(1, 'rgba(36,40,46,0)'); c.fillStyle = g; c.fillRect(x, y, w, h); }
+      g = c.createLinearGradient(0, GY, 0, SH); g.addColorStop(0, '#5a5e66'); g.addColorStop(1, '#33363e'); c.fillStyle = g; c.fillRect(0, GY, SW, SH - GY); c.fillStyle = '#4a4e57'; c.fillRect(0, GY - 14, SW, 14); c.strokeStyle = '#2f323a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, GY); c.lineTo(SW, GY); c.stroke();
+    });
+  }
+  const holePath = (c, o) => { const n = 22; c.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, R = .8 + .32 * hh(i * 3.3 + 2), d = hh(i * 7.1) * .3, f = sst(d, d + .5, o); const x = HOLE.x + Math.cos(a) * HOLE.rx * R * f, y = Math.min(GY, HOLE.y + Math.sin(a) * HOLE.ry * R * f); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); };
+  function drawHoleView(c, t, o) {   // what lies beyond: pre-dawn gold horizon, soft far skyline, sun glow; clipped to the broken opening
+    c.save(); holePath(c, o); c.clip();
+    let g = c.createLinearGradient(0, HOLE.y - HOLE.ry, 0, GY); g.addColorStop(0, '#d98f58'); g.addColorStop(.55, '#f3bf7c'); g.addColorStop(1, '#f6d092'); c.fillStyle = g; c.fillRect(HOLE.x - 200, HOLE.y - 280, 400, 560);
+    c.fillStyle = 'rgba(96,66,78,.62)'; for (let i = 0; i < 8; i++) { const bw = 24 + hh(i) * 30, bh = 40 + hh(i + 4) * 90; c.fillRect(HOLE.x - 190 + i * 48, GY - 90 - bh, bw, bh); }
+    g = c.createRadialGradient(HOLE.x + 20, HOLE.y + 90, 4, HOLE.x + 20, HOLE.y + 90, 120); g.addColorStop(0, 'rgba(255,244,214,.9)'); g.addColorStop(1, 'rgba(255,225,160,0)'); c.fillStyle = g; c.fillRect(HOLE.x - 200, HOLE.y - 280, 400, 560); c.restore();
+  }
+  const CHUNKS = Array.from({ length: 24 }, (_, i) => ({ p: Math.floor(i / 8), a: hh(i * 2.7) * 6.28, r: .85 + hh(i * 4.1) * .2, vx: (hh(i * 5.9) - .15) * 90, w: 22 + hh(i * 8.3) * 44, rot: hh(i * 9.7) * 6, sp: (hh(i * 1.3) - .5) * 6, lx: 520 + hh(i * 6.1) * 270 }));
+  function drawChunk(c, x, y, w, rot, lit) { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = lit ? '#a29a92' : '#8d8780'; c.strokeStyle = '#2a2433'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w * .5, w * .1); c.lineTo(-w * .2, -w * .45); c.lineTo(w * .35, -w * .35); c.lineTo(w * .55, w * .15); c.lineTo(w * .1, w * .4); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,214,150,.35)'; c.fillRect(-w * .2, -w * .42, w * .5, 3); c.restore(); }
+  function wallScene(t, o) {   // everything of the wall + hole + debris + dust in world coords (call inside begin())
+    ctx.drawImage(CA.wall, 0, 0, CA.wall.width, CA.wall.height, 0, 0, SW, SH);
+    if (o > .01) {
+      drawHoleView(ctx, t, o);
+      ctx.save(); holePath(ctx, o); ctx.lineJoin = 'round'; ctx.strokeStyle = '#3d3a40'; ctx.lineWidth = 34; ctx.stroke(); ctx.strokeStyle = '#8f877e'; ctx.lineWidth = 16; ctx.stroke(); ctx.strokeStyle = '#2a2433'; ctx.lineWidth = 3.4; ctx.stroke(); ctx.restore();
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + .2, R = 1.05, sx = HOLE.x + Math.cos(a) * HOLE.rx * R, sy = Math.min(GY - 10, HOLE.y + Math.sin(a) * HOLE.ry * R), f = sst(.2, .9, o); ctx.save(); ctx.strokeStyle = 'rgba(34,32,40,.7)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(sx, sy); let px = sx, py = sy; for (let q = 1; q <= 4; q++) { px += Math.cos(a + (hh(i * 7 + q) - .5) * 1.1) * 24 * f; py = Math.min(GY - 6, py + Math.sin(a + (hh(i * 5 + q) - .5) * 1.1) * 24 * f); ctx.lineTo(px, py); } ctx.stroke(); ctx.restore(); }   // fracture lines in the wall around the opening
+      if (o > .45) for (let i = 0; i < 7; i++) { const a = (.5 + i) / 7 * 6.28 + .3, R = .86 + .2 * hh(i * 3.3 + 2), len = 70 + hh(i + 12) * 90, ex = HOLE.x + Math.cos(a) * HOLE.rx * R, ey = Math.min(GY - 20, HOLE.y + Math.sin(a) * HOLE.ry * R), ang = a + 3.14 + (hh(i + 3) - .5) * .7; const al = sst(.45, .8, o); ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = '#2a2433'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(ang) * len * .6, ey + Math.sin(ang) * len * .6); ctx.lineTo(ex + Math.cos(ang + .5) * len, ey + Math.sin(ang + .5) * len); ctx.stroke(); ctx.strokeStyle = '#8a766a'; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }   // bent rebar stubs
+    }
+    for (const ch of CHUNKS) {   // chunks fall from the rim in three pulses, land away from Natee, then rest
+      const t0 = PULSE[ch.p] + .05; if (t < t0) continue; const sx = HOLE.x + Math.cos(ch.a) * HOLE.rx * ch.r, sy = Math.min(GY - 30, HOLE.y + Math.sin(ch.a) * HOLE.ry * ch.r), tau = t - t0, gr = 1500;
+      const fy = GY - 6 - ch.w * .3, tl = Math.sqrt(Math.max(0, 2 * (fy - sy) / gr)), tt = Math.min(tau, tl), x = Math.max(ch.lx - 60, sx + ch.vx * tt), y = sy + .5 * gr * tt * tt, land = tau >= tl; drawChunk(ctx, land ? x + (hh(ch.a) - .5) * 0 : x, land ? fy : y, ch.w, ch.rot + ch.sp * Math.min(tau, tl), true);
+    }
+    // dust: soft puffs rise from each pulse, fade slowly (lit gold from the opening)
+    for (let p = 0; p < 3; p++) { const tau = t - PULSE[p]; if (tau < 0 || tau > 5.5) continue; for (let i = 0; i < 9; i++) { const sd = p * 9 + i, rise = tau * (14 + hh(sd) * 22), spread = 30 + tau * (24 + hh(sd + 5) * 30), x = HOLE.x + (hh(sd + 2) - .5) * 220 - tau * 10 * hh(sd + 7) * 4, y = GY - 80 - hh(sd + 9) * 280 - rise, r = 36 + spread * .9, a = .26 * Math.min(1, tau / .25) * (1 - sst(1.2, 5.4, tau)); const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, 'rgba(196,172,140,' + a * 1.5 + ')'); g.addColorStop(1, 'rgba(196,172,140,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); } }
+  }
+  function shot_wall(t, i) {
+    const o = holeOpen(t), k = pk(t, SHOTS_T[i][0], SHOTS_T[i][1]), LX = 380, hw = [LX, GY - 311], z = 1.5 * (1 + .04 * k);
+    const sh = Math.max(0, 1 - (t - PULSE[0]) / .35) * (t >= PULSE[0] ? 1 : 0) * 3 + Math.max(0, 1 - (t - PULSE[1]) / .3) * (t >= PULSE[1] ? 1 : 0) * 2 + Math.max(0, 1 - (t - PULSE[2]) / .3) * (t >= PULSE[2] ? 1 : 0) * 2.5;
+    const C = { z, cx: 560 + Math.sin(t * 37) * sh * .6, cy: hw[1] + (.5 - .42) * 1280 / z + Math.cos(t * 29) * sh * .6 };
+    begin(C.cx, C.cy, C.z); wallScene(t, o);
+    const look = sst(249.5, 250.2, t), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .3 + .5 * look), N.EXPR.shock, .1 * sst(248.9, 249.1, t) * (1 - sst(249.6, 250.4, t)));
+    const st = nBase(t, Object.assign(N.POSE.standBreath(t), { dir: .55, E, mouth: 'mm', look: [lerpf(.1, .8, look), lerpf(0, -.12, look)], breath: 1, blink: (t % 3.6) < .13 ? Math.sin((t % 3.6) / .13 * Math.PI) : 0 }));
+    ctx.save(); ctx.fillStyle = 'rgba(20,24,34,.25)'; ctx.beginPath(); ctx.ellipse(LX + 10, GY + 4, 70, 9, 0, 0, 6.3); ctx.fill(); ctx.restore();
+    const rig = N.draw(ctx, LX, GY, 1, st);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; let g = ctx.createLinearGradient(HOLE.x, 0, 120, 0); g.addColorStop(0, 'rgba(255,205,130,' + .2 * Math.min(1, o * 1.4) + ')'); g.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY);
+    g = ctx.createLinearGradient(HOLE.x, GY - 40, HOLE.x - 560, GY + 20); g.addColorStop(0, 'rgba(255,215,150,' + .2 * Math.min(1, o * 1.3) + ')'); g.addColorStop(1, 'rgba(255,215,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(HOLE.x - 90, GY - 30); ctx.lineTo(HOLE.x + 120, GY - 30); ctx.lineTo(HOLE.x - 200, GY + 120); ctx.lineTo(HOLE.x - 700, GY + 60); ctx.closePath(); ctx.fill();   // gold spill on the floor
+    ctx.restore(); ctx.restore(); dust(t, 12, 120, 420, 520, 520, .2, 61); ST.rig = rig; ST.cam = C; return rig;
+  }
   function draw(t, i) {
     ensure(); ST.t = t; ST.shot = i + 1;
     if (i === 2) { const C = at(1.9 * (1 + .05 * pk(t, 236.91, 244.6)), .46); const rig = drawOffice(t, i, C, slumpState(t)); ST.rig = rig; ST.cam = C; return; }
-    if (i >= 4) return shot_lift(t, i);
+    if (i === 4) return shot_wall(t, i);
+    if (i >= 5) return shot_lift(t, i);
     if (i === 3) return shot_boss(t, i);
     return shot_ui(t, i);
   }
