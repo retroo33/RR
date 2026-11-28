@@ -44,11 +44,11 @@ sub('<script>window.CAPTIONS_EMB={};</script>', mods + '<script>\n' + SCENE.read
 sub('<script>window.AUDIO_B64="";</script>', '<script>window.AUDIO_B64="%s";</script>' % base64.b64encode(mp3).decode(), 'audio')
 sub("const MP3_MD5_ATTACHED = '438cc7643e32a0a5ba4147a6173dbbc5';", "const MP3_MD5_ATTACHED = '%s';" % md5, 'md5')
 
-ST3 = [(135.00, 142.07, 'room', 'S04-1 break room (not written, black)'), (142.07, 148.31, 'eat', 'S04-2 eats on the step'), (148.31, 151.20, 'freeze', 'S04-3 door ajar, shadows, he freezes'), (151.20, 162.71, 'listen', 'S04-4 face close, voices through the door'),
+ST3 = [(135.00, 142.07, 'room', 'S04-1 break room'), (142.07, 148.31, 'eat', 'S04-2 eats on the step'), (148.31, 151.20, 'freeze', 'S04-3 door ajar, shadows, he freezes'), (151.20, 162.71, 'listen', 'S04-4 face close, voices through the door'),
        (162.71, 169.25, 'spoon', 'S04-5 spoon down, hands tremble'), (169.25, 174.34, 'tears', 'S04-6 red eyes, no tear falls'), (174.34, 178.24, 'inner', 'S04-7 inner voice'), (178.24, 186.00, 'last', 'S04-8 last bite, cut to wall')]
 BLACK = "f: t => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }"
 rows = ["  { t0: 0.0, t1: 135.0, n: 'placeholder: S01-S03 not in this stage (plain black)', %s }," % BLACK]
-rows += ["  { t0: %s, t1: %s, n: '%s', %s }," % (a_, b_, n_, BLACK if i == 0 else "f: t => S04E2.draw(t, %d)" % i) for i, (a_, b_, k_, n_) in enumerate(ST3)]
+rows += ["  { t0: %s, t1: %s, n: '%s', %s }," % (a_, b_, n_, "f: t => S04E2.draw(t, %d)" % i) for i, (a_, b_, k_, n_) in enumerate(ST3)]
 rows.append("  { t0: 186.0, t1: %s, n: 'placeholder: S05 .. S08 not in this stage (plain black)', %s }," % (TOTAL, BLACK))
 SHOTS = "const SHOTS = [   // NWBU EP.02 S02 (stage s02_test_1), times from cue_table (S02_SHOT_TIMING_v1.md)\n" + "\n".join(rows) + "\n];"
 sub_block('const SHOTS = [', '\n];', SHOTS, 'SHOTS')

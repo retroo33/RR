@@ -55,24 +55,31 @@ const S04E2 = (() => {
 
   /* ---------- door gap + hand-drawn silhouettes (decision 1 = A) ---------- */
   const env = (t, a, b, f) => sst(a, a + f, t) * (1 - sst(b - f, b, t));
-  function sil(c, x, base, s, kind, act, ph) {   // standing silhouette (no face, no hands, nothing held): smooth head+neck, sloped shoulders, tapered torso, legs; act 0..1 = leans toward the next one
+  function sil(c, x, base, s, kind, act, ph, bl) {   // standing silhouette (no face, no hands, nothing held): smooth head+neck, sloped shoulders, tapered torso, legs; act 0..1 = leans toward the next one
     const lean = act * 5 * Math.sin(ph), sh = (kind === 'ton' ? 30 : kind === 'fah' ? 23 : 26) * s, hd = (kind === 'ton' ? 20 : kind === 'fah' ? 18 : 19) * s, ht = (kind === 'ton' ? 322 : kind === 'fah' ? 296 : 282) * s, slump = kind === 'oat' ? 14 : 0;
     const hy = -ht + hd + slump * .4, sy = -ht * .84 + slump, wy = -ht * .52, hw = sh * .78;
-    c.save(); c.translate(x, base); c.fillStyle = kind === 'ton' ? '#1a2130' : kind === 'fah' ? '#212836' : '#272f3d';   // opaque, a slightly different shade each (no overlap seams)
-    c.beginPath(); c.moveTo(-hw * .8, 0); c.lineTo(-hw * .72, wy); c.lineTo(hw * .72, wy); c.lineTo(hw * .8, 0); c.lineTo(hw * .08, 0); c.lineTo(0, wy + 40); c.lineTo(-hw * .08, 0); c.closePath(); c.fill();          // legs (a small gap between)
+    c.save(); c.translate(x, base); c.filter = 'blur(' + (bl || 1.3) + 'px)'; c.fillStyle = kind === 'ton' ? '#1a2130' : kind === 'fah' ? '#212836' : '#272f3d';   // opaque, a slightly different shade each (no overlap seams)
+    c.save(); c.filter = 'blur(' + (bl || 1.3) + 'px)'; c.strokeStyle = c.fillStyle; c.lineCap = 'round'; c.lineJoin = 'round'; const lw = 11 * s, kb = 6 * s * (1 + .6 * act);
+    for (const sx of [-1, 1]) { c.lineWidth = lw; c.beginPath(); c.moveTo(sx * hw * .34, wy + 4); c.lineTo(sx * hw * .30 + kb * (sx > 0 ? 1 : .6), wy * .5); c.lineTo(sx * hw * .36, -3); c.stroke(); }   // two slim legs, knees eased forward
+    c.fillRect(-hw * .62, wy - 2, hw * 1.24, 16 * s); c.restore();                                                          // hips
     c.beginPath(); c.moveTo(-hw * .72, wy + 4); c.quadraticCurveTo(-sh * 1.05 + lean * .5, sy + 26, -sh * 1.02 + lean, sy + 6); c.quadraticCurveTo(-sh * .7 + lean, sy - 6, -hd * .5 + lean, sy - 14);
     c.lineTo(hd * .5 + lean, sy - 14); c.quadraticCurveTo(sh * .7 + lean, sy - 6, sh * 1.02 + lean, sy + 6); c.quadraticCurveTo(sh * 1.05 + lean * .5, sy + 26, hw * .72, wy + 4); c.closePath(); c.fill();   // torso + shoulders
     c.fillRect(-hd * .32 + lean, hy + hd * .6, hd * .64, sy - 12 - hy);                                    // neck
     c.save(); c.translate(lean + 3 * act, hy); c.rotate((kind === 'fah' ? .08 : kind === 'oat' ? .12 : 0) * (.4 + act)); c.beginPath(); c.ellipse(0, 0, hd * .86, hd * 1.06, 0, 0, 6.3); c.fill();
     if (kind === 'fah') { c.beginPath(); c.moveTo(-hd * .7, -hd * .2); c.quadraticCurveTo(-hd * 1.5, hd * 2.2, -hd * .4, hd * 3.1); c.lineTo(hd * .1, hd * 1.4); c.closePath(); c.fill(); }   // fah: long hair mass at the back
-    if (kind === 'ton') { c.beginPath(); c.ellipse(hd * .1, -hd * .55, hd * .95, hd * .62, 0, Math.PI, 2 * Math.PI); c.fill(); }
     c.restore(); c.restore();
+  }
+  const SPR = {};   // pre-blurred silhouette sprites (a per-frame canvas blur filter cost ~250 ms/frame in the first full render); built once per kind, then drawn with a small lean
+  function silSpr(c, x, base, s, kind, act, ph) {
+    const K = 3, key = kind + s; let sp = SPR[key];
+    if (!sp) { const cv = document.createElement('canvas'); cv.width = 180 * K; cv.height = 400 * K; const g = cv.getContext('2d'); g.scale(K, K); sil(g, 90, 396, s, kind, 0, 0, 1.3 * K); sp = SPR[key] = cv; }
+    const lean = act * 5 * Math.sin(ph); c.save(); c.translate(x, base); c.rotate(lean * .008); c.translate(lean * .5, 0); c.drawImage(sp, -90, -396, 180, 400); c.restore();
   }
   function door(t, k, shadows) {   // k = how far the heavy leaf has swung open (0 closed … 1 ajar); drawn in world coords inside begin()
     const gx0 = 340 - 6 - 90 * k, gx1 = 340 - 6, L = ctx;
     // room interior seen through the gap: cold white, no yellow (card §4); a vertical gradient + a far line
     if (k > 0) { let g = L.createLinearGradient(0, DOOR.top, 0, LY); g.addColorStop(0, '#dfe9f1'); g.addColorStop(1, '#bfcdda'); L.fillStyle = g; L.fillRect(gx0, DOOR.top, gx1 - gx0, LY - DOOR.top);
-      if (shadows) for (const sd of shadows) sil(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph);
+      if (shadows) for (const sd of shadows) silSpr(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph);
       L.fillStyle = 'rgba(255,255,255,.18)'; L.fillRect(gx0, DOOR.top, 5, LY - DOOR.top); }
     // heavy steel leaf (dull green-grey, dents, edge guard, push bar, hinges) over the closed part: painter's order, no clip
     L.fillStyle = '#58645f'; L.strokeStyle = OL; L.lineWidth = 3; L.fillRect(DOOR.x0, DOOR.top, gx0 - DOOR.x0, LY - DOOR.top); L.strokeRect(DOOR.x0, DOOR.top, gx0 - DOOR.x0, LY - DOOR.top);
@@ -91,12 +98,15 @@ const S04E2 = (() => {
   const doorK = t => sst(148.5, 149.7, t) * 1;   // heavy: ~1.2 s to swing ajar; it then stays ajar (S04-5…7 keep the thin light strip)
 
   /* ---------- props: lunch box (cold rice, no steam) + spoon ---------- */
-  function lunchProp(spoonTo) {
-    return (c, s) => { const a = s.wrN, b = s.wrF; if (!a || !b) return;
-      const cx = (a[0] + b[0]) / 2 + 6, cy = Math.max(a[1], b[1]) - 4;
-      c.save(); c.translate(cx, cy); c.scale(1.3, 1.3); c.lineWidth = 2.2; c.strokeStyle = OL; c.fillStyle = '#d9d4c4'; c.beginPath(); c.roundRect(-26, -22, 52, 24, 5); c.fill(); c.stroke();    // box body
-      c.fillStyle = '#eceae0'; c.beginPath(); c.ellipse(0, -21, 23, 5, 0, 0, 6.3); c.fill(); c.stroke(); c.fillStyle = '#f4f2ea'; for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(-14 + i * 4.6, -23 + (i % 2), 3, 2.2, 0, 0, 6.3); c.fill(); }   // cold rice
-      c.fillStyle = '#9b8f7c'; c.beginPath(); c.ellipse(10, -22, 8, 3.4, 0, 0, 6.3); c.fill(); c.restore(); };
+  function lunchProp() {   // rectangular lunch box on the lap (fixed local position; layer N = in front of the leg, behind the near hand so the hand stays visible on its rim)
+    return (c, s) => {
+      c.save(); c.translate(46, -70); c.lineWidth = 2.4; c.strokeStyle = OL; c.lineJoin = 'round';
+      c.fillStyle = '#cfcab9'; c.beginPath(); c.roundRect(-33, -16, 66, 32, 4); c.fill(); c.stroke();                 // body
+      c.fillStyle = '#e4e1d4'; c.beginPath(); c.roundRect(-33, -16, 66, 10, [4, 4, 0, 0]); c.fill(); c.stroke();       // rim / lid edge
+      c.fillStyle = '#f4f2ea'; for (let i = 0; i < 8; i++) { c.beginPath(); c.ellipse(-24 + i * 6.6, -17.5 + (i % 2) * .8, 3.4, 2.4, 0, 0, 6.3); c.fill(); }   // cold rice heaped over the rim
+      c.fillStyle = '#9b8f7c'; c.beginPath(); c.ellipse(12, -17, 9, 3, 0, 0, 6.3); c.fill();                           // a little side dish
+      c.strokeStyle = 'rgba(28,34,50,.4)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-33, 4); c.lineTo(33, 4); c.stroke();   // lid seam
+      c.restore(); };
   }
   function spoonProp() {   // the spoon follows the far hand; handle in the fist, bowl pointing up/forward
     return (c, s) => { const w = s.wrF; if (!w) return; c.save(); c.translate(w[0], w[1]); c.rotate(1.05); c.lineWidth = 2; c.strokeStyle = OL; c.fillStyle = '#c9ced6';
@@ -115,9 +125,63 @@ const S04E2 = (() => {
     return nBase(t, Object.assign(N.POSE.sitChair(t), { hipH: HIP, lean: .06, fN: [58, -10], fF: [76, -10], dir: .5, handN: 'grip', handF: 'grip', blink: blinkK(t, 5), E: 'exhausted', look: [.45, .75], mouth: 'mm' }, o));
   }
   const eatCycle = (t, t0, per) => { const u = (((t - t0) % per) + per) % per / per; return u < .38 ? sst(0, .38, u) : u < .5 ? 1 : 1 - sst(.5, .86, u); };   // 0 = spoon in the box, 1 = spoon at chin level (never in front of the eyes / nose)
-  const BOX = [44, -82], CHIN = [24, -172];
+  const BOX = [38, -94], CHIN = [24, -172];
   function handsEat(t, k) {   // far hand = spoon, near hand = box; targets inside arm reach
     return { hN: [BOX[0] - 8, BOX[1] - 4], hF: [lerpf(BOX[0] + 6, CHIN[0], k), lerpf(BOX[1] - 12, CHIN[1], k)] };
+  }
+
+  /* ---------- S04-1  break room (cached background) + Natee crossing it with the lunch box ---------- */
+  const FL = 980;
+  function seatSil(c, x, y, s, kind) {   // seated diner seen from the side, no face / hands (head, neck, shoulders, back); drawn behind the table so the lap is hidden
+    const hd = 18 * s, lean = kind === 1 ? 10 : kind === 2 ? -5 : 4; c.save(); c.translate(x, y); c.filter = 'blur(1px)'; c.fillStyle = ['#2b3341', '#313a49', '#262e3c'][kind % 3];
+    c.beginPath(); c.moveTo(-26 * s, 0); c.quadraticCurveTo(-30 * s + lean, -64 * s, -10 * s + lean, -92 * s); c.lineTo(12 * s + lean, -92 * s); c.quadraticCurveTo(30 * s + lean, -66 * s, 26 * s, 0); c.closePath(); c.fill();
+    c.fillRect(-5 * s + lean, -108 * s, 10 * s, 20 * s); c.beginPath(); c.ellipse(lean + 2, -118 * s, hd * .88, hd * 1.08, kind === 2 ? .15 : 0, 0, 6.3); c.fill(); c.restore();
+  }
+  function buildRoom(k) {
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(SW * k); cv.height = Math.ceil(SH * k); const c = cv.getContext('2d'); c.scale(k, k);
+    let g = c.createLinearGradient(0, 0, 0, FL); g.addColorStop(0, '#8b9199'); g.addColorStop(1, '#7d838b'); c.fillStyle = g; c.fillRect(0, 0, SW, FL);                       // wall
+    for (let i = 0; i < 900; i++) { c.fillStyle = hh(i * 2.7) > .5 ? 'rgba(30,34,40,.05)' : 'rgba(210,214,220,.05)'; c.beginPath(); c.ellipse(hh(i * 3.1) * SW, hh(i * 7.7 + 1) * FL, 2 + hh(i) * 4, 1.5 + hh(i + 4) * 3, 0, 0, 6.3); c.fill(); }
+    g = c.createLinearGradient(0, FL, 0, SH); g.addColorStop(0, '#6e737b'); g.addColorStop(1, '#5d626a'); c.fillStyle = g; c.fillRect(0, FL, SW, SH - FL);                   // floor (vinyl)
+    c.strokeStyle = 'rgba(20,24,30,.22)'; c.lineWidth = 2; for (let x = 0; x < SW; x += 150) { c.beginPath(); c.moveTo(x, FL); c.lineTo(x - 40, SH); c.stroke(); }
+    c.fillStyle = 'rgba(214,220,228,.4)'; c.fillRect(0, FL, SW, 3); c.fillStyle = 'rgba(24,28,34,.25)'; c.fillRect(0, FL - 26, SW, 26);                              // skirting
+    for (const x of [60, 480, 900, 1320]) { c.fillStyle = 'rgba(214,226,236,.55)'; c.fillRect(x, 0, 220, 24); c.fillStyle = 'rgba(214,226,236,.12)'; c.beginPath(); c.moveTo(x - 20, 24); c.lineTo(x + 240, 24); c.lineTo(x + 380, 760); c.lineTo(x - 160, 760); c.closePath(); c.fill(); }   // ceiling panels + a faint light fall
+    // kitchenette counter + cabinets, microwave (window, no digits), fridge, water cooler
+    c.fillStyle = '#9aa0a6'; c.strokeStyle = OL; c.lineWidth = 2.6; c.fillRect(40, 890, 330, FL - 890); c.strokeRect(40, 890, 330, FL - 890); c.fillStyle = '#c8ccd0'; c.fillRect(34, 880, 342, 14); c.strokeRect(34, 880, 342, 14);
+    c.strokeStyle = 'rgba(28,34,50,.5)'; c.lineWidth = 2; for (const x of [150, 260]) { c.beginPath(); c.moveTo(x, 894); c.lineTo(x, FL); c.stroke(); }
+    c.fillStyle = '#d4d8da'; c.strokeStyle = OL; c.lineWidth = 2.6; c.fillRect(70, 796, 150, 84); c.strokeRect(70, 796, 150, 84); c.fillStyle = '#24303a'; c.fillRect(80, 806, 88, 64); c.fillStyle = 'rgba(190,210,220,.3)'; c.fillRect(84, 810, 26, 56);                         // microwave
+    c.fillStyle = '#aab0b6'; c.fillRect(176, 806, 36, 64); c.fillStyle = '#6c747c'; for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(194, 822 + j * 18, 5, 0, 6.3); c.fill(); }   // dials, no digits
+    c.fillStyle = '#d7d2c4'; c.strokeStyle = OL; c.lineWidth = 2.2; c.beginPath(); c.roundRect(270, 846, 52, 34, 4); c.fill(); c.stroke(); c.beginPath(); c.roundRect(330, 856, 34, 24, 4); c.fill(); c.stroke();   // somebody's lunch boxes on the counter
+    c.fillStyle = '#cdd1d4'; c.strokeStyle = OL; c.lineWidth = 2.8; c.fillRect(392, 560, 110, FL - 560); c.strokeRect(392, 560, 110, FL - 560); c.beginPath(); c.moveTo(392, 700); c.lineTo(502, 700); c.stroke(); c.fillStyle = '#7e868e'; c.fillRect(480, 600, 8, 70); c.fillRect(480, 730, 8, 100);   // fridge
+    O_.cooler(c, 560, FL, 1.0); O_.plant(c, 1060, FL, 1.0, 21);
+    // seated diners (far side of the long table) + chairs, then the table in front of them
+    const TX0 = 640, TX1 = 1030, TT = 880; c.lineWidth = 2.4; c.strokeStyle = OL;
+    for (const [x, sc, kd] of [[730, 1.0, 0], [810, .98, 1], [890, 1.02, 2], [970, 1.0, 0]]) { c.fillStyle = '#4b5361'; c.fillRect(x - 36, 896, 8, 84); c.fillRect(x - 36, 906, 56, 12); seatSil(c, x, 930, sc, kd); }
+    c.fillStyle = '#9b8e7a'; c.strokeStyle = OL; c.lineWidth = 2.6; c.fillRect(TX0, TT, TX1 - TX0, 14); c.strokeRect(TX0, TT, TX1 - TX0, 14); c.fillStyle = '#b3a692'; c.fillRect(TX0 + 4, TT - 8, TX1 - TX0 - 8, 9); c.fillStyle = '#6d6455'; c.fillRect(TX0 + 20, TT + 14, 12, FL - TT - 14); c.fillRect(TX1 - 32, TT + 14, 12, FL - TT - 14);
+    for (const [x, w, col] of [[690, 50, '#d9d4c4'], [770, 44, '#c8d2c4'], [850, 54, '#d6c8b8'], [940, 46, '#cfd4dc']]) { c.fillStyle = col; c.strokeStyle = OL; c.lineWidth = 2; c.beginPath(); c.roundRect(x, TT - 30, w, 24, 4); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 4, TT - 30, w - 8, 6); }   // other people's lunch boxes
+    // the one empty chair at the near end of the table, a grey bag on its seat (nobody tells him to sit, nobody tells him to go)
+    c.fillStyle = '#505968'; c.strokeStyle = OL; c.lineWidth = 2.6; c.fillRect(556, 900, 8, 80); c.fillRect(556 + 52, 900, 8, 80); c.beginPath(); c.roundRect(552, 884, 66, 16, 4); c.fill(); c.stroke(); c.beginPath(); c.roundRect(546, 780, 12, 108, 4); c.fill(); c.stroke();
+    c.fillStyle = '#7d858f'; c.beginPath(); c.roundRect(566, 828, 44, 58, 8); c.fill(); c.stroke(); c.fillStyle = '#6a727c'; c.beginPath(); c.roundRect(572, 858, 32, 20, 4); c.fill(); c.stroke(); c.strokeStyle = '#3b424d'; c.lineWidth = 3; c.beginPath(); c.arc(588, 828, 9, Math.PI, 2 * Math.PI); c.stroke();
+    // steel door to the fire stair (closed) at the right + the exit pictogram
+    c.fillStyle = '#58645f'; c.strokeStyle = OL; c.lineWidth = 3; c.fillRect(1120, 500, 130, FL - 500); c.strokeRect(1120, 500, 130, FL - 500); c.fillStyle = '#4a515b'; c.fillRect(1104, 484, 162, 16); c.fillRect(1104, 500, 16, FL - 500); c.fillRect(1250, 500, 16, FL - 500); c.fillStyle = '#2f3733'; c.fillRect(1128, 760, 18, 110);
+    c.fillStyle = 'rgba(70,150,112,.78)'; c.fillRect(1156, 410, 56, 56); c.fillStyle = 'rgba(230,246,236,.9)'; c.beginPath(); c.arc(1172, 425, 5, 0, 6.3); c.fill(); c.strokeStyle = 'rgba(230,246,236,.9)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(1172, 431); c.lineTo(1184, 442); c.lineTo(1194, 438); c.moveTo(1178, 436); c.lineTo(1166, 454); c.moveTo(1184, 442); c.lineTo(1180, 458); c.stroke();
+    return cv;
+  }
+  const O_ = window.OFFICE;
+  const ROOM = { x0: 230, x1: 470, x2: 700, tA: 135.0, tB: 137.4, tC: 140.0, tD: 142.07 };
+  const roomX = t => t < ROOM.tB ? lerpf(ROOM.x0, ROOM.x1, cl((t - ROOM.tA) / (ROOM.tB - ROOM.tA), 0, 1)) : t < ROOM.tC ? ROOM.x1 : lerpf(ROOM.x1, ROOM.x2, cl((t - ROOM.tC) / (ROOM.tD - ROOM.tC), 0, 1));
+  const roomDist = t => t < ROOM.tB ? roomX(t) - ROOM.x0 : t < ROOM.tC ? ROOM.x1 - ROOM.x0 : ROOM.x1 - ROOM.x0 + roomX(t) - ROOM.x1;
+  function lunchHeld() { return (c, s) => { const a = s.wrN, b = s.wrF; if (!a || !b) return; c.save(); c.translate((a[0] + b[0]) / 2 + 4, Math.min(a[1], b[1]) - 14); c.lineWidth = 2.4; c.strokeStyle = OL; c.fillStyle = '#cfcab9'; c.beginPath(); c.roundRect(-30, -14, 60, 28, 4); c.fill(); c.stroke(); c.fillStyle = '#e4e1d4'; c.beginPath(); c.roundRect(-30, -14, 60, 9, [4, 4, 0, 0]); c.fill(); c.stroke(); c.restore(); }; }
+  function drawRoom(t) {
+    if (!CA.room || CA.roomRs !== RS) { CA.roomRs = RS; CA.room = buildRoom(RS * 1.4); }
+    const nx = roomX(t), moving = (t > ROOM.tA && t < ROOM.tB) || t > ROOM.tC, ph = (roomDist(t) / 112) % 1, kk = pk(t, 135.0, 142.07);
+    const cx = cl(nx + 90, 300, 840), cy = 760, z = 1.6 * (1 + .06 * kk); begin(cx, cy, z); ctx.drawImage(CA.room, 0, 0, CA.room.width, CA.room.height, 0, 0, SW, SH);
+    const look = t < 137.6 ? [.55, .1] : t < 139.6 ? [.85, .35] : [.4, .75], E = t < 137.6 ? 'tiredPolite' : 'sadStill';
+    const base = N.POSE.walkBox(t), st = nBase(t, Object.assign(base, moving ? { walk: 1, ph, stride: 26, lean: .02 } : { walk: 0, ph: 0, lean: 0 }, { dir: .55, E, look, mouth: 'mm', props: { top: [lunchHeld()] } }));
+    ctx.save(); ctx.fillStyle = 'rgba(20,26,34,.22)'; ctx.beginPath(); ctx.ellipse(nx + 8, FL + 4, 62, 8, 0, 0, 6.3); ctx.fill(); ctx.restore();
+    const rig = N.draw(ctx, nx, FL, 1, st);
+    // foreground bench (near side of the room): its front panel hides everything below the hips, so the v6b walk (crossed legs in some phases) never shows; drawn as a layer over him, no clip
+    ctx.fillStyle = '#6c727a'; ctx.fillRect(cx - 420, 888, 840, 440); ctx.fillStyle = "#9aa0a8"; ctx.fillRect(cx - 420, 878, 840, 12); ctx.fillStyle = "rgba(20,24,30,.25)"; ctx.fillRect(cx - 420, 896, 840, 14); ctx.strokeStyle = OL; ctx.lineWidth = 2.6; ctx.strokeRect(cx - 420, 878, 840, 12);
+    ctx.restore(); dust(t, 8, 20, 300, 680, 700, .16, 83); ST.t = t; ST.shot = 1; ST.rig = rig; ST.cam = { cx, cy, z };
   }
 
   /* ---------- camera (per shot) + draw ---------- */
@@ -127,7 +191,7 @@ const S04E2 = (() => {
     switch (i) {
       case 1: return { z: 1.35 * (1 + .06 * kk), cx: 520, cy: 790 };                                  // S04-2 medium, Natee low-right, lots of wall + stair
       case 2: return { z: 1.12 * (1 + .05 * kk), cx: 340, cy: 740 };                                  // S04-3 door + Natee in one frame
-      case 3: return { z: 2.5 * (1 + .07 * kk), cx: hw[0] - 58, cy: hw[1] + (.5 - .43) * 1280 / (2.5 * (1 + .07 * kk)) };   // S04-4 face close, head on the 3/4 line, gap at the left edge
+      case 3: return { z: 2.3 * (1 + .07 * kk), cx: hw[0] - 6, cy: hw[1] + (.5 - .43) * 1280 / (2.3 * (1 + .07 * kk)) };   // S04-4 face close, head on the 3/4 line, gap at the left edge
       case 4: return { z: 2.1 * (1 + .06 * kk), cx: 478, cy: 842 };                                   // S04-5 hands + face
       case 5: return { z: 3.4 * (1 + .07 * kk), cx: hw[0] + 4, cy: hw[1] + (.5 - .43) * 1280 / (3.4 * (1 + .07 * kk)) };   // S04-6 closest
       case 6: return { z: 3.0 * (1 + .05 * kk), cx: hw[0] + 4, cy: hw[1] + (.5 - .43) * 1280 / (3.0 * (1 + .05 * kk)) };   // S04-7
@@ -137,26 +201,26 @@ const S04E2 = (() => {
   function nState(i, t) {
     const hear = t => Math.max(0, Math.min(1, (t - 148.5) / .2));      // eyes flick back to the door within 0.2 s of the sound
     switch (i) {
-      case 1: { const k = eatCycle(t, 142.4, 4.6); return { st: sitStep(t, Object.assign(handsEat(t, k), { E: 'exhausted', look: [lerpf(.45, .1, sst(144.5, 146.5, t)), lerpf(.75, .2, sst(144.5, 146.5, t))], pitch: 3 - 2 * k, props: { top: [lunchProp(), spoonProp()] } })) }; }
+      case 1: { const k = eatCycle(t, 142.4, 4.6); return { st: sitStep(t, Object.assign(handsEat(t, k), { E: 'exhausted', look: [lerpf(.45, .1, sst(144.5, 146.5, t)), lerpf(.75, .2, sst(144.5, 146.5, t))], pitch: 3 - 2 * k, props: { N: [lunchProp()], top: [spoonProp()] } })) }; }
       case 2: { const frz = sst(148.5, 148.7, t), E = Object.assign({}, N.exprMix(N.EXPR.neutral, N.EXPR.shock, .30), { pale: .3 });
-        const still = { E, mouth: 'mm', breath: lerpf(1, .3, frz), blink: t > 148.4 && t < 149.9 ? 0 : blinkK(t, 5), look: [lerpf(.45, -.9, hear(t)), lerpf(.75, -.05, hear(t))], hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 6, BOX[1] - 12], props: { top: [lunchProp(), spoonProp()] } };
+        const still = { E, mouth: 'mm', breath: lerpf(1, .3, frz), blink: t > 148.4 && t < 149.9 ? 0 : blinkK(t, 5), look: [lerpf(.45, -.9, hear(t)), lerpf(.75, -.05, hear(t))], hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 6, BOX[1] - 12], props: { N: [lunchProp()], top: [spoonProp()] } };
         return { st: sitStep(t, still) }; }
       case 3: { const pk4 = sst(159.8, 162.3, t), E = Object.assign(N.exprMix(N.exprMix(N.EXPR.neutral, N.EXPR.painHold, .55), N.EXPR.sadStill, pk4), { sweat: 0 });
         const lk = t < 151.6 ? [-.9, -.05] : t < 154.95 ? [lerpf(-.9, .15, sst(153.0, 154.0, t)), lerpf(-.05, .7, sst(153.0, 154.0, t))] : [lerpf(.15, -.4, sst(155.7, 155.9, t)) * (t < 159 ? 1 : 1), .7];
-        return { st: sitStep(t, { E, look: lk, mouth: 'mm', breath: .5, blink: (t % 4.6) < .12 ? 1 : 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 6, BOX[1] - 12], props: { top: [lunchProp(), spoonProp()] } }) }; }
+        return { st: sitStep(t, { E, look: lk, mouth: 'mm', breath: .5, blink: (t % 4.6) < .12 ? 1 : 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 6, BOX[1] - 12], props: { N: [lunchProp()], top: [spoonProp()] } }) }; }
       case 4: { const hp = Math.sin(t * 2 * Math.PI * 8.6) * .8 + Math.sin(t * 2 * Math.PI * 12.3) * .6, trem = sst(164.2, 164.6, t) * (1 - sst(166.8, 167.6, t));
         const putDown = sst(163.2, 164.2, t), tx = lerpf(CHIN[0], BOX[0] + 2, putDown), ty = lerpf(CHIN[1] + 20, BOX[1] - 14, putDown);
-        return { st: sitStep(t, { E: 'sadStill', look: [.3, .95], mouth: 'mm', hN: [BOX[0] - 8 + hp * trem, BOX[1] - 4 + hp * .6 * trem], hF: [tx + hp * trem, ty + hp * .8 * trem], props: { top: [lunchProp(), spoonProp()] }, pitch: 3 }) }; }
+        return { st: sitStep(t, { E: 'sadStill', look: [.3, .95], mouth: 'mm', hN: [BOX[0] - 8 + hp * trem, BOX[1] - 4 + hp * .6 * trem], hF: [tx + hp * trem, ty + hp * .8 * trem], props: { N: [lunchProp()], top: [spoonProp()] }, pitch: 3 }) }; }
       case 5: { const k = sst(169.4, 171.2, t), E = Object.assign(N.exprMix(N.EXPR.sadStill, N.EXPR.teary, k), { tear: .45 * k, bags: 1 });
-        ST.pitch = E.pitch || 0; return { st: sitStep(t, { E, look: [.2, .8], mouth: 'mm', breath: .7, blink: (t > 171.6 && t < 171.9) ? Math.sin((t - 171.6) / .3 * Math.PI) : 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 2, BOX[1] - 14], props: { top: [lunchProp(), spoonProp(), redRim(OPT.red * k)] } }) }; }
+        ST.pitch = E.pitch || 0; return { st: sitStep(t, { E, look: [.2, .8], mouth: 'mm', breath: .7, blink: (t > 171.6 && t < 171.9) ? Math.sin((t - 171.6) / .3 * Math.PI) : 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 2, BOX[1] - 14], props: { N: [lunchProp()], top: [spoonProp(), redRim(OPT.red * k)] } }) }; }
       case 6: { const k = 1 - .6 * sst(176.8, 177.8, t), E = Object.assign(N.exprMix(N.EXPR.sadStill, N.EXPR.teary, k), { tear: .45 * k, bags: 1 });
-        ST.pitch = E.pitch || 0; return { st: sitStep(t, { E, look: [.2, .8], mouth: 'mm', breath: .7, blink: 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 2, BOX[1] - 14], props: { top: [lunchProp(), spoonProp(), redRim(OPT.red * k)] } }) }; }
-      default: { const k = eatCycle(t, 178.0, 3.4), ch = sst(179.2, 179.5, t) * (1 - sst(183.0, 183.2, t)), chew = Math.sin((t - 179.2) * 2 * Math.PI * 1.1) * .6 * ch;
-        return { st: sitStep(t, Object.assign(handsEat(t, k < .5 ? 0 : k), { E: 'exhausted', look: [.4, .6], mouth: 'mm', pitch: 3 + chew, props: { top: [lunchProp(), spoonProp()] } })) }; }
+        ST.pitch = E.pitch || 0; return { st: sitStep(t, { E, look: [.2, .8], mouth: 'mm', breath: .7, blink: 0, hN: [BOX[0] - 8, BOX[1] - 4], hF: [BOX[0] + 2, BOX[1] - 14], props: { N: [lunchProp()], top: [spoonProp(), redRim(OPT.red * k)] } }) }; }
+      default: { const k = t < 181.0 ? eatCycle(t, 178.0, 3.4) : 0, ch = sst(180.3, 180.6, t) * (1 - sst(183.0, 183.2, t)), chew = Math.sin((t - 180.3) * 2 * Math.PI * 1.1) * .6 * ch;   // last bite 179.3-179.7, spoon back in the box by 181.0, then he chews with nothing near his face
+        return { st: sitStep(t, Object.assign(handsEat(t, k < .5 ? 0 : k), { E: 'exhausted', look: [.4, .6], mouth: 'mm', pitch: 3 + chew, props: { N: [lunchProp()], top: [spoonProp()] } })) }; }
     }
   }
   function drawShot(t, i) {
-    ensure(); const C = cam(i, t); begin(C.cx, C.cy, C.z);
+    ensure(); if (i === 0) return drawRoom(t); const C = (i === 7 && t >= T_CUT) ? { cx: 1000, cy: 480, z: 2.0 } : cam(i, t); begin(C.cx, C.cy, C.z);
     if (i === 7 && t >= T_CUT) {   // bare concrete wall (the cut when he starts to rise): crop of the cached wall, right of the door, a little light strip
       ctx.drawImage(CA.bg, 0, 0, CA.bg.width, CA.bg.height, 0, 0, SW, SH); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .2, 71); ST.t = t; ST.shot = 8; ST.cam = { cx: C.cx, cy: C.cy, z: C.z }; ST.rig = null; return;
     }
