@@ -51,6 +51,7 @@ rows = ["  { t0: 0.0, t1: 268.0, n: 'placeholder: S01-S06 not in this stage (pla
 rows += ["  { t0: %s, t1: %s, n: '%s', %s }," % (a_, b_, n_, "f: t => S07E2.draw(t, %d)" % i) for i, (a_, b_, n_) in enumerate(ST3)]
 rows.append("  { t0: 320.0, t1: %s, n: 'placeholder: S08 not in this stage (plain black)', %s }," % (TOTAL, BLACK))
 SHOTS = "const SHOTS = [   // NWBU EP.02 S07 (stage s07_test_1), times from cue_table (S07_SHOT_TIMING_v1.md)\n" + "\n".join(rows) + "\n];"
+sub("const CUT_H7 = {}, HARD8 = {};", "const CUT_H7 = {}, HARD8 = {285.55: 1, 287.41: 1, 301.67: 1, 304.67: 1};", 'hard cuts')
 sub_block('const SHOTS = [', '\n];', SHOTS, 'SHOTS')
 
 # LOOKS: Cold Blue, projector-bright (card section 4); fields: sat mul tint ta lift cap vig con haze hz grain bloom

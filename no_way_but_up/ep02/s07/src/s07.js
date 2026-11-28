@@ -183,7 +183,7 @@ const S07E2 = (() => {
     return st;
   }
   function silSprite(kind, v, scale) {
-    const key = [kind, v.fw, v.pitch || 0, v.hair || '', v.pose || '', scale].join('|') + '@' + RS, K = Math.max(2, RS * 1.6); let sp = SPR[key]; if (sp) return sp;
+    const key = [kind, v.fw, v.pitch || 0, v.hair || '', v.pose || '', v.hN ? v.hN.join(',') + (v.hF || []).join(',') : '', scale].join('|') + '@' + RS, K = Math.max(2, RS * 1.6); let sp = SPR[key]; if (sp) return sp;
     const Wc = 320, Hc = 460, [cv, g] = mk(Wc, Hc, K), M = MODS[kind]();
     g.save(); M.draw(g, Wc / 2, Hc - 20, scale, seatedState(kind, v)); g.restore();
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = SIL_COL; g.fillRect(0, 0, Wc * K, Hc * K);
@@ -253,11 +253,11 @@ const S07E2 = (() => {
   const zFor = (head, zoom, frac) => head + (.5 - frac) * 1280 / zoom;   // cy so that world y 'head' lands at frame fraction 'frac' (0 top .. 1 bottom)
   function lights(t, a) { screenGlow(ctx, a); }
 
-  function passer(t) {   // a staff member walks along the corridor behind the glass: head + shoulders above the frosted band (real module, flattened, glides; the film hides legs)
-    const u = ((t - 262) % 44) / 44, x = lerpf(-120, 1620, u); drawSil(ctx, 'lead', x, BL - 4, { fw: 1, pose: 'stand' }, { scale: .92, alpha: .5 });
+  function passer(t, p) {   // a staff member walks along the corridor behind the glass: head + shoulders above the frosted band (real module, flattened, glides; the film hides the legs). p = [t0, t1, x0, x1]
+    if (!p || t < p[0] || t > p[1]) return; const u = (t - p[0]) / (p[1] - p[0]); drawSil(ctx, 'lead', lerpf(p[2], p[3], u), BL - 4, { fw: p[3] > p[2] ? 1 : -1, pose: 'stand' }, { scale: .92, alpha: .5 });
   }
   function drawInsideBase(t, o) {
-    ensure(); drawCached(CA.insideA); passer(t); drawCached(CA.insideB); const on = o && o.on !== undefined ? o.on : 1;
+    ensure(); drawCached(CA.insideA); passer(t, o && o.passer); drawCached(CA.insideB); const on = o && o.on !== undefined ? o.on : 1;
     // slide + glare
     drawSlide(ctx, o && o.ghost); beam(ctx, t, on); projector(ctx, on);
     blit(CA.tback); tableItems(ctx);
@@ -362,7 +362,56 @@ const S07E2 = (() => {
   }
   function projector7(c, L) { c.save(); c.translate(L[0], L[1]); c.strokeStyle = '#6f7d90'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -60); c.lineTo(0, -14); c.stroke(); c.fillStyle = '#e9eef4'; c.strokeStyle = OL; c.lineWidth = 2.6; rr(c, -44, -14, 88, 30, 9); c.fill(); c.stroke(); c.fillStyle = '#1b2230'; c.beginPath(); c.arc(-30, 0, 9, 0, 6.3); c.fill(); c.fillStyle = 'rgba(236,246,255,.95)'; c.beginPath(); c.arc(-30, 0, 5.4, 0, 6.3); c.fill(); c.fillStyle = '#52c97e'; c.beginPath(); c.arc(34, 8, 2.6, 0, 6.3); c.fill(); c.restore(); }
 
-  const DRAWS = { 1: shot2, 4: shot5, 5: shot6, 6: shot7, 8: shot9 };
+
+  /* ---------- S07-1, 3, 4, 8, 10 ---------- */
+  const standChair = (c, x, y) => { c.save(); c.strokeStyle = OL; c.lineWidth = 3; c.fillStyle = '#6a778a'; c.beginPath(); c.moveTo(x - 24, y); c.lineTo(x - 28, y - 82); c.moveTo(x + 24, y); c.lineTo(x + 28, y - 82); c.stroke(); rr(c, x - 38, y - 96, 78, 15, 5); c.fill(); c.stroke(); rr(c, x - 44, y - 200, 12, 108, 5); c.fill(); c.stroke(); c.restore(); };
+  const nat = (t, st, x, y) => N.draw(ctx, x, y === undefined ? NATEE_FY : y, 1, nBase(t, st));
+  const bump = (t, a, b, c2, d) => sst(a, b, t) * (1 - sst(c2, d, t));
+  /* S07-1  wide: Natee walks in with a coffee cup, stops beside the pulled-out chair; team (shadows) face the screen, nobody looks */
+  function shot1(t) {
+    const k = pk(t, 268.0, 273.06), z = 1.0 * (1 + .05 * k), cx = lerpf(360, 440, sst(268, 272.5, t)), cy = 760;
+    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: false }); farPeople(t);
+    const p = cl((t - 268) / 4.3, 0, 1), x = -120 + 395 * Math.sin(p * Math.PI / 2), walking = p < .985, E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .5), N.EXPR.happy, .09);
+    standChair(ctx, 345, NATEE_FY + 4);
+    const base = walking ? Object.assign(N.POSE.walkPass(t), { ph: (x / 100) % 1, fw: 1, dir: .6, stride: 20, hipH: 168 }) : Object.assign(N.POSE.standBreath(t), { fw: 1, dir: .55 });
+    nat(t, Object.assign(base, { E, look: [.7, .1], mouth: 'mm', blink: blinkK(t, 3), hNr: [40, 74], handN: 'grip', props: { N: [NP.cup('N')] } }), x);
+    drawInsideFront(t); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .16, 11); ST.t = t; ST.shot = 1; ST.cam = { cx, cy, z };
+  }
+  /* S07-3 / S07-8 / S07-10 shared: Natee seated, face close (head at ~.42), screen light as a soft screen-blend wash from the right */
+  function faceLight(t, a) { const q = scrQuad(); ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(SEAT.natee + 150, 0, SEAT.natee - 40, 0); g.addColorStop(0, `rgba(216,234,255,${a})`); g.addColorStop(1, 'rgba(216,234,255,0)'); ctx.fillStyle = g; ctx.fillRect(SEAT.natee - 120, NATEE_FY - 420, 300, 330); ctx.restore(); }
+  function shot3(t) {
+    const k = pk(t, 278.8, 281.62), z = 3.0 * (1 + .06 * k), head = NATEE_FY - 228, cx = SEAT.natee + 28, cy = zFor(head, z, .42);
+    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    const sh = sst(278.85, 279.05, t), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.shock, .88 * sh), N.EXPR.betrayed, .25 * sst(279.6, 281.5, t));
+    natee(t, { E, look: [.8, .05], mouth: 'mm', blink: 0, hNr: [34, 90] });
+    faceLight(t, .16); drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 31); ST.t = t; ST.shot = 3; ST.cam = { cx, cy, z };
+  }
+  function shot8(t) {   // 3.00 s of silence: nothing reacts; light breathes <= 0.6 Hz, depth <= 5%, no flicker
+    const k = pk(t, 301.67, 304.67), z = 2.9 * (1 + .05 * k), head = NATEE_FY - 228, cx = SEAT.natee + 28, cy = zFor(head, z, .42);
+    begin(cx, cy, z); drawInsideBase(t, { on: 1 + .05 * Math.sin(t * 2 * Math.PI * .5), ghost: true });
+    const bl = Math.max(0, 1 - Math.abs(t - 303.25) / .14), E = N.exprMix(N.EXPR.sadStill, N.EXPR.betrayed, .55);
+    natee(t, { E, look: [-.15, .7], mouth: 'mm', blink: bl, hNr: [34, 90] });
+    faceLight(t, .12 * (1 + .05 * Math.sin(t * 2 * Math.PI * .5))); drawInsideFront(t); ctx.restore(); dust(t, 14, 20, 300, 680, 700, .22, 81); ST.t = t; ST.shot = 8; ST.cam = { cx, cy, z };
+  }
+  function shot10(t) {
+    const k = pk(t, 311.12, 317.8), p = sst(317.8, 319.85, t), z = lerpf(2.9 * (1 + .07 * k), 1.75, p), head = NATEE_FY - 228, cx = lerpf(SEAT.natee + 28, SEAT.natee + 82, p), cy = zFor(head, z, lerpf(.42, .5, p));
+    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    const smile = .22 * bump(t, 312.9, 313.4, 313.5, 314.1), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, .35 + .3 * sst(313.5, 317, t)), N.EXPR.forcedSmile || N.EXPR.happy, smile);
+    natee(t, { E, look: [lerpf(.25, .95, sst(317.8, 318.5, t)), lerpf(.55, .08, sst(317.8, 318.5, t))], mouth: 'mm', blink: blinkK(t, 9), hNr: [34, 90] });
+    faceLight(t, .14 * (1 - .5 * p)); drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 101); ST.t = t; ST.shot = 10; ST.cam = { cx, cy, z };
+  }
+  /* S07-4  Oat presents with confidence; the boss (shadow) nods twice at the right; shadows start clapping after 285.38 with different phases */
+  function shot4(t) {
+    const q = scrQuad(), ox = q.bl[0] - 215, oy = q.bl[1] + 255, k = pk(t, 281.62, 285.55), z = 1.8 * (1 + .05 * k), cx = ox + 20, cy = zFor(oy - 350, z, .42);
+    begin(cx, cy, z); drawInsideBase(t, { on: 1, ghost: true });
+    const nod = Math.max(0, Math.sin((t - 283.0) * 5.2)) * (t > 283.0 && t < 284.2 ? 1 : 0), clap = t > 285.38;
+    const sil = (kind, x, v, ph) => { const cph = Math.floor((t - 285.38 - ph) * 4.4) % 2 === 0; drawSil(ctx, kind, x, FY + 12, clap && t > 285.38 + ph ? Object.assign({}, v, cph ? { hN: [50, 50], hF: [30, 50] } : { hN: [70, 40], hF: [70, 40] }) : v, { scale: 1 }); };
+    sil('lead', SEAT.oatSeat + 10, { fw: 1, pitch: nod > .5 ? 3 : 0 }, 0); 
+    const mo = mouthKey(t, 'โอ๊ต'), so = nBase(t, Object.assign(OA.POSE.standBreath(t), { fw: 1, dir: .5, E: OA.exprMix(OA.EXPR.neutral, OA.EXPR.smug, .6), look: [.7, -.05], mouth: mo || 'mm', blink: blinkK(t, 8), hair: 'A', hFr: [86, 52], handF: 'open' }));
+    OA.draw(ctx, ox, oy, 1, so); drawInsideFront(t); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .18, 41); ST.t = t; ST.shot = 4; ST.cam = { cx, cy, z };
+  }
+
+  const DRAWS = { 0: shot1, 1: shot2, 2: shot3, 3: shot4, 4: shot5, 5: shot6, 6: shot7, 7: shot8, 8: shot9, 9: shot10 };
   function draw(t, i) {
     const f = DRAWS[i]; if (f) return f(t); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ST.t = t; ST.shot = i + 1;
   }

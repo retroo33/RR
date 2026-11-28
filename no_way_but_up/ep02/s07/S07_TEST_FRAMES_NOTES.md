@@ -12,4 +12,14 @@ Frames (local, not committed): S07-2 @277.5, S07-6 @289.4, S07-7 @298.0, S07-9 @
 ## Not done / known
 - ms shot 9 (RS 1.5, software Chromium): avg ~129, p95 ~161 (target <=80). Sprite plan (a) + visible-rect blit did not move it; the cost is elsewhere (engine post-process / LOOKS bloom or live-character draw) and is not found yet.
 - passer() (corridor silhouette) only visible when it is in the crop; not confirmed in any frame yet.
-- S07-1/3/4/8/10 are black placeholders.
+
+
+## Round 3: shots 1, 3, 4, 8, 10 written (all 10 shots now coded)
+- S07-1: Natee walks in with a cup (real module walk cycle, hand fixed at the cup) and stops beside a pulled-out chair; team = silhouettes. RISK: the module's walk cycle reads stiff / knee-high in 3 sampled phases (card risk "leg crossing"); no near-side object hides the legs. Fallback if the user rejects it: start the shot with him already standing.
+- S07-3: face close (z 3.0, head .42), shock up 278.85-279.05, mouth closed, no blink; hands sit below the subtitle band.
+- S07-4: Oat (live) presents with the far hand open toward the screen; boss silhouette nods twice; clap sprites (hands apart/together, alternating) only from 285.38 so barely visible.
+- S07-8: face close, 3.00 s silent, one slow blink at ~303.25, light breathing 0.5 Hz at 5% depth, dust; no other motion.
+- S07-10: face close with a 0.22 forced-smile bump at ~313.4, then at 317.8-319.85 the camera eases right/back while his eyes turn to the glass; last frame: head fully in frame at about x .25, y .5, glass + frame fill the rest.
+- Hard cuts: the engine template dissolves every cut by default (cutHalf7); the build script now sets HARD8 for 285.55, 287.41, 301.67, 304.67 so the card's four hard cuts really are hard (frame at 285.45 no longer blends S07-5).
+- passer (corridor silhouette): cut (level C); function left in the source but not called.
+- Corner mismatch to know: the room is the oblique 2.5D layout, so S07-1 cannot show a "side of the table" camera with the near-side table hiding legs.
