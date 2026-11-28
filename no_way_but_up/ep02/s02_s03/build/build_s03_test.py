@@ -44,10 +44,10 @@ sub('<script>window.CAPTIONS_EMB={};</script>', mods + '<script>\n' + SCENE.read
 sub('<script>window.AUDIO_B64="";</script>', '<script>window.AUDIO_B64="%s";</script>' % base64.b64encode(mp3).decode(), 'audio')
 sub("const MP3_MD5_ATTACHED = '438cc7643e32a0a5ba4147a6173dbbc5';", "const MP3_MD5_ATTACHED = '%s';" % md5, 'md5')
 
-# (t0, t1, key, name) — S03_SHOT_TIMING_v1.md (only shots 4, 5, 7 are coded in this stage; the others are plain black)
-ST3 = [(93.00, 97.93, 'tbd', 'S03-1 not written'), (97.93, 100.46, 'tbd', 'S03-2 not written'), (100.46, 110.34, 'tbd', 'S03-3 not written'),
-       (110.34, 111.69, 'plate', 'S03-4 name-plate macro'), (111.69, 114.34, 'spill', 'S03-5 coffee spill'), (114.34, 118.18, 'tbd', 'S03-6 not written'),
-       (118.18, 125.98, 'glass', 'S03-7 glass wall + reflection'), (125.98, 135.00, 'tbd', 'S03-8 not written')]
+# (t0, t1, key, name) — S03_SHOT_TIMING_v1.md (all 8 shots coded)
+ST3 = [(93.00, 97.93, 'bring', 'S03-1 Ton puts the folders down'), (97.93, 100.46, 'receive', 'S03-2 Natee takes them, smiles'), (100.46, 110.34, 'pile', 'S03-3 the pile hides his lower face'),
+       (110.34, 111.69, 'plate', 'S03-4 name-plate macro'), (111.69, 114.34, 'spill', 'S03-5 coffee spill'), (114.34, 118.18, 'wipe', 'S03-6 wipes the sheet'),
+       (118.18, 125.98, 'glass', 'S03-7 glass wall + reflection'), (125.98, 135.00, 'ret', 'S03-8 walks back, sits, opens the first folder')]
 BLACK = "f: t => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }"
 rows = ["  { t0: 0.0, t1: 93.0, n: 'placeholder: S01-S02 not in this stage (plain black)', %s }," % BLACK]
 rows += ["  { t0: %s, t1: %s, n: '%s', f: t => S03E2.draw(t, %d) }," % (a_, b_, n_, i) for i, (a_, b_, k_, n_) in enumerate(ST3)]

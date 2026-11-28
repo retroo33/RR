@@ -8,9 +8,14 @@
 const S03E2 = (() => {
   const HX = S02E2.H, { N, NP, OA, FH, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, groundShadow, mouthKey, dust, stripBG, windowLight, CA, ensure, seatedSt, SG } = HX;
   const ST = (window.S03E2_STATE = {});
-  const SHOTS_T = [[93.00, 97.93, 'tbd1'], [97.93, 100.46, 'tbd2'], [100.46, 110.34, 'tbd3'], [110.34, 111.69, 'plate'], [111.69, 114.34, 'spill'], [114.34, 118.18, 'tbd6'], [118.18, 125.98, 'glass'], [125.98, 135.00, 'tbd8']];
+  ST.toScreen = (x, y) => [W / 2 + (x - ST.cam.cx) * ST.cam.z, H / 2 + (y - ST.cam.cy) * ST.cam.z];   // world -> frame (joint-zoom QA)
+  const SHOTS_T = [[93.00, 97.93, 'bring'], [97.93, 100.46, 'receive'], [100.46, 110.34, 'pile'], [110.34, 111.69, 'plate'], [111.69, 114.34, 'spill'], [114.34, 118.18, 'wipe'], [118.18, 125.98, 'glass'], [125.98, 135.00, 'ret']];
   const OL = O.OL, rr = O.rr, poly = O.poly;
-  const NX = O.NATEE_ZONE.nx;
+  const NX = O.NATEE_ZONE.nx, T = HX.T, STK = { x: NX + 140, s: .85, n: 10 };
+  const staticDesk = c => { c.save(); c.translate(NX, SG); const f = { fw: 1 }; NP.chair()(c, f); NP.desk()(c, f); NP.laptop()(c, f); c.restore(); };   // the same prop art as the rig props, drawn behind Natee (no clip)
+  const drawStack = (c, dx, n) => folders(c, STK.x + (dx || 0), SG - 142, STK.s, n == null ? STK.n : n, 7);
+  const nSeat = (t, o) => nBase(t, Object.assign(N.POSE.typing(t), { dir: .5, blink: blinkK(t, 5) }, o));
+  const tapY = (t, i) => -154 + Math.max(0, Math.sin(t * 6.28 * 1.7 + i)) * 3;
 
   /* ---------- props ---------- */
   function folders(c, x, y, s, n, seed) {   // a tall stack of folders, base-centre at (x, y)
@@ -52,12 +57,22 @@ const S03E2 = (() => {
     c.strokeStyle = 'rgba(40,52,62,.55)'; c.lineWidth = 8; c.beginPath(); c.moveTo(-190, -78); c.lineTo(-20, -78); c.stroke();                                // title (placeholder)
     c.restore();
   }
+  function wallStuff(c, cx, cy) {   // upper half of the S03-4 macro: ceiling light panels, a cork board with notes, a white board, a clock (no numerals) — in the soft layer
+    c.save(); c.translate(cx - 360 / 1.55, cy - 640 / 1.55); c.scale(1 / 1.55, 1 / 1.55);
+    c.fillStyle = '#f2f8fb'; for (const x of [30, 300, 560, 820]) { c.fillRect(x, -6, 220, 34); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x, -6, 220, 8); c.fillStyle = '#f2f8fb'; }
+    c.fillStyle = '#b8a07a'; rr(c, 70, 300, 290, 190, 6); c.fill(); c.strokeStyle = '#8a7656'; c.lineWidth = 6; c.stroke();     // cork board
+    for (let i = 0; i < 7; i++) { const x = 92 + hh(i * 3.1) * 230, y = 322 + hh(i * 5.3) * 130; c.save(); c.translate(x, y); c.rotate((hh(i) - .5) * .3); c.fillStyle = ['#f2d36b', '#f4f7f6', '#8fc7e8', '#f08a8a', '#f4f7f6', '#9fd6a8', '#f2d36b'][i]; c.fillRect(-24, -20, 48, 40); c.fillStyle = 'rgba(60,80,90,.35)'; c.fillRect(-16, -9, 30, 3); c.fillRect(-16, 0, 22, 3); c.restore(); }
+    c.fillStyle = '#f7fbfb'; rr(c, 430, 290, 300, 200, 6); c.fill(); c.strokeStyle = '#9fb0b6'; c.lineWidth = 8; c.stroke(); c.strokeStyle = 'rgba(70,110,175,.55)'; c.lineWidth = 6; c.lineCap = 'round';
+    for (const [x0, y0, x1, y1] of [[460, 330, 640, 330], [460, 372, 700, 372], [460, 414, 580, 414]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+    c.strokeStyle = 'rgba(200,70,70,.55)'; c.beginPath(); c.arc(690, 440, 20, 0, 6.3); c.stroke(); c.fillStyle = '#d8e1e3'; c.fillRect(470, 484, 90, 10);   // marker tray
+    O.clockNoNum(c, 392, 190, 26); c.restore();
+  }
   function drawPlate(t) {
     ensure(); const k = pk(t, 110.34, 111.69), z = 1.55 * (1 + .08 * k), cx = 2005, cy = 831;
     // soft layer: strip + staff + Fah/Oat (half-res offscreen, then scaled up = soft); calm, lowered contrast
     const o = offscreen(), oc = o.x; oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, o.c.width, o.c.height); oc.setTransform(RS * .55, 0, 0, RS * .55, 0, 0);
     oc.save(); oc.translate(W / 2, H / 2); oc.scale(z, z); oc.translate(-cx, -cy); oc.drawImage(CA.strip.c, 0, 0, O.SW, O.SH);
-    O.drawPeople(oc, CA.strip, t, { x0: cx - 260, x1: cx + 260, nx: null });
+    O.drawPeople(oc, CA.strip, t, { x0: cx - 260, x1: cx + 260, nx: null }); wallStuff(oc, cx, cy);
     const fah = Object.assign(seatedSt({ m: FH, ex: 'neutral', ph: 1.7 }, t), { E: 'smallSmile', look: [lerpf(.2, .95, sst(110.45, 110.75, t)), .22], headTilt: .02 }), oat = Object.assign(seatedSt({ m: OA, ex: 'smug', ph: 3.1 }, t), { E: 'smirk', look: [.95, .25], headTilt: -.02 });
     groundShadow(1880, SG, 70, .16); FH.draw(oc, 1880, SG - 22, 1, fah); groundShadow(2130, SG, 70, .16); OA.draw(oc, 2130, SG - 14, 1, oat); oc.drawImage(CA.island, 0, 0, O.SW, 1280);
     oc.restore();
@@ -81,17 +96,16 @@ const S03E2 = (() => {
     const tr = (t - 111.69) * 1.7, base = N.POSE.typing(t);
     const stN = nBase(t, Object.assign(base, { dir: .5, props: { F: [NP.chair(), NP.desk(), NP.laptop()] }, E: pain > .5 ? 'painHold' : shock > .5 ? 'shock' : 'tiredPolite', look: [lerpf(.3, .85, sst(111.9, 112.3, t)), lerpf(.1, -.35, sst(111.9, 112.3, t)) + .6 * pain], pitch: 2 * pain, hN: [52, -154], hF: [72, -154], handN: 'type', handF: 'type', blink: blinkK(t, 5) }));
     groundShadow(NX + 30, SG, 150, .2); const rigN = N.draw(ctx, NX, SG, 1, stN);
-    const sx = NX + 140, sy = SG - 148; sheet(ctx, sx, sy);
+    drawStack(ctx, 0, 9); const sx = STK.x, sy = SG - 142 - STK.s * 81 - 2; sheet(ctx, sx, sy);
     const stage = t < 112.85 ? 0 : t < 113.12 ? lerpf(.2, 1, (t - 112.85) / .27) : t < 113.4 ? 1 + (t - 113.12) / .28 : t < 113.75 ? 2 + (t - 113.4) / .35 : 3.0; stain(ctx, sx, sy, Math.min(stage, 3), 0, t);
-    folders(ctx, NX + 235, SG - 142, .9, 6, 7);
     // Oat: leaning at the desk edge, cup at chest height; speaks O1 (111.89-113.93); the cup tips, then he steps away
     const px = lerpf(OX, OX + 120, away), st0 = OA.POSE.coffee(t), stO = Object.assign({ fw: -1, hair: 'A', blink: blinkK(t, 9) }, st0, { dir: -.55, lean: lerpf(.05, .09, tip), E: 'smug', look: [.85, lerpf(.15, .4, tip)] });
     if (away > .02) { stO.walk = 1; stO.ph = ((t - 113.95) * .9) % 1; stO.stride = 24; stO.fw = 1; stO.dir = .5; stO.hNr = undefined; stO.hFr = undefined; stO.hN = undefined; stO.hF = undefined; delete stO.fN; delete stO.fF; stO.look = [.5, 0]; }
-    const mo = mouthKey(t, 'โอ๊ต'); if (mo) stO.mouth = mo;
+    { const mm = mouthAt(t, 'โอ๊ต'); if (mm >= .1) stO.mouth = mm < .5 ? 'ou' : 'oh'; stO.blink = .32; }   // smug, narrowed eyes, small mouth: never 'ah' (no real shock)
     groundShadow(px, SG, 80, .22); const rigO = OA.draw(ctx, px, SG, 1, stO);
     if (away < .6) { const w = rigO.world(rigO.wrN || [40, -150]); cup(ctx, w[0] - 4, w[1] + 18 + 52 * .9 * .5, -lerpf(.05, 1.15, tip) * (1 - away), .9);
       // drips along a parabola from the cup rim to the sheet
-      for (let i = 0; i < 9; i++) { const u = (t - (112.38 + i * .055)) / .42; if (u < 0 || u > 1) continue; const rx = w[0] - 40 - i * 2, ry = w[1] - 10, ex = sx - 30 + i * 8, ey = sy - 4; const X = lerpf(rx, ex, u), Y = lerpf(ry, ey, u * u * .9 + u * .1) - Math.sin(u * Math.PI) * 14;
+      for (let i = 0; i < 9; i++) { const u = (t - (112.38 + i * .055)) / .42; if (u < 0 || u > 1) continue; const rx = w[0] - 40 - i * 2, ry = w[1] - 10, ex = sx - 24 + i * 6, ey = sy - 4; const X = lerpf(rx, ex, u), Y = lerpf(ry, ey, u * u * .9 + u * .1) - Math.sin(u * Math.PI) * 14;
         ctx.fillStyle = 'rgba(104,70,40,.9)'; ctx.beginPath(); ctx.ellipse(X, Y, 3.2, 4.6, 0, 0, 6.3); ctx.fill(); } }
     ctx.restore(); dust(t, 8, 20, 300, 680, 700, .18, 53); ST.t = t; ST.shot = 5; ST.rig = rigN; ST.rigT = rigO; ST.cam = { cx, cy, z };
   }
@@ -108,10 +122,18 @@ const S03E2 = (() => {
     c.fillStyle = '#c9d8da'; c.fillRect(P.x0, 360, P.x1 - P.x0, 12); c.fillStyle = '#e7f0f0'; for (let i = 0; i < 3; i++) c.fillRect(P.x0 + 20 + i * 110, P.y0 + 8, 86, 12);   // ceiling lights
     c.fillStyle = '#2d3f4a'; rr(c, P.x0 + 70, 420, 190, 112, 6); c.fill(); c.fillStyle = '#b9d6e4'; c.fillRect(P.x0 + 78, 428, 174, 96); c.fillStyle = 'rgba(70,110,175,.5)'; for (let j = 0; j < 4; j++) c.fillRect(P.x0 + 92, 442 + j * 20, 60 + (j * 37) % 70, 7);   // wall screen (placeholder bars)
     const laugh = sst(118.6, 119.0, t) * (1 - sst(125.0, 125.6, t));
-    for (let i = 0; i < 5; i++) { const x = P.x0 + 52 + i * 62, sd = 11 + i * 5, burst = Math.max(0, Math.sin(t * (3.1 + hh(sd) * .8) + sd * 3)) > .35 ? 1 : 0, jit = laugh * burst * (Math.round(t * 15 + i) % 2 ? 1 : -1) * 2.2;
-      c.save(); c.translate(x, 790 + (i % 2) * 6); c.scale(.82, .82); c.fillStyle = '#2f4750'; c.strokeStyle = 'rgba(190,225,225,.30)'; c.lineWidth = 1.4;
-      c.beginPath(); c.ellipse(jit, -118 - burst * laugh * 3, 15, 18, 0, 0, 6.3); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-34, 0); c.quadraticCurveTo(-34, -72, jit * .6 - 14, -86); c.lineTo(jit * .6 + 14, -86); c.quadraticCurveTo(34, -72, 34, 0); c.closePath(); c.fill(); c.stroke(); c.restore(); }
-    c.fillStyle = '#9fb3b8'; c.fillRect(P.x0, 790, P.x1 - P.x0, 16); c.fillStyle = '#c7d6d8'; c.fillRect(P.x0, 790, P.x1 - P.x0, 4); c.fillStyle = '#8aa0a6'; c.fillRect(P.x0, 806, P.x1 - P.x0, P.y1 - 806);   // table + front
+    // 6 people, heads + shoulders: a back row (smaller, higher) and a front row; shoulders shake in a steady 2-frame rhythm inside laughing bursts, each person with their own burst timing
+    const person = (x, y, sc, sd) => { const burst = Math.max(0, Math.sin(t * (2.2 + hh(sd) * .9) + sd * 2.7)) > .15 ? 1 : 0, ph = Math.round(t * 15 + sd) % 2 ? 1 : -1, sh = laugh * burst * ph * 2.6, hy = laugh * burst * (ph > 0 ? 1.6 : 0);
+      c.save(); c.translate(x, y); c.scale(sc, sc); c.fillStyle = '#2f4750'; c.strokeStyle = 'rgba(190,225,225,.30)'; c.lineWidth = 1.4;
+      c.beginPath(); c.ellipse(sh * .25, -118 - hy, 15, 18, 0, 0, 6.3); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-36, 0); c.quadraticCurveTo(-36 + sh, -70 + sh, -14, -88 - sh * .6); c.lineTo(14, -88 + sh * .6); c.quadraticCurveTo(36 + sh, -70 - sh, 36, 0); c.closePath(); c.fill(); c.stroke(); c.restore(); };
+    for (let i = 0; i < 3; i++) person(P.x0 + 62 + i * 100, 742 + (i % 2) * 5, .7, 21 + i * 4);          // back row
+    c.fillStyle = 'rgba(160,180,186,.55)'; c.fillRect(P.x0, 752, P.x1 - P.x0, 4);                          // a far table edge
+    for (let i = 0; i < 3; i++) person(P.x0 + 26 + i * 112 + (i === 1 ? 14 : 0), 806 + (i % 2) * 5, .92, 11 + i * 5);   // front row (3 more: 6 in all)
+    // table, laptops (lid backs with a faint glow), a mug or two
+    c.fillStyle = '#9fb3b8'; c.fillRect(P.x0, 806, P.x1 - P.x0, 18); c.fillStyle = '#c7d6d8'; c.fillRect(P.x0, 806, P.x1 - P.x0, 4); c.fillStyle = '#8aa0a6'; c.fillRect(P.x0, 824, P.x1 - P.x0, P.y1 - 824);
+    for (const x of [P.x0 + 30, P.x0 + 150, P.x0 + 262]) { c.fillStyle = '#c3ccd3'; rr(c, x, 772, 54, 34, 3); c.fill(); c.strokeStyle = 'rgba(40,60,70,.6)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 4, 776, 46, 3); }
+    c.fillStyle = '#f4f1ea'; c.fillRect(P.x0 + 98, 788, 12, 18); c.fillRect(P.x0 + 220, 790, 12, 16);
     c.restore();
   }
   function drawGlass(t) {
@@ -143,8 +165,100 @@ const S03E2 = (() => {
     ST.t = t; ST.shot = 7; ST.rig = rig; ST.cam = { z };
   }
 
+  /* ---------- shared bits for the desk shots (the desk, chair and laptop are the Natee props drawn statically behind him: same art as the rig props) ---------- */
+  function deskScene(t, cx, cy, z) { ensure(); stripBG(cx, cy, z); O.drawPeople(ctx, CA.strip, t, { x0: cx - 300, x1: cx + 300, nx: null }); windowLight(t, cx, cy); staticDesk(ctx); groundShadow(NX + 30, SG, 150, .2); }
+
+  /* ---------- S03-1  Ton puts the stack of folders on Natee's desk (lands ~93.32, before T2 starts 93.43); T2 "... อ้อ นายว่างอยู่แล้วนี่" (smirk from 95.8) ---------- */
+  function drawBring(t) {
+    const k = pk(t, 93.0, 97.93), z = 1.38 * (1 + .06 * k), cx = NX + 62, cy = SG - 262; deskScene(t, cx, cy, z);
+    const look = sst(93.3, 93.75, t), stN = nSeat(t, { E: 'tiredPolite', look: [lerpf(.1, .85, look), lerpf(.5, -.3, look)], hN: [52, tapY(t, 0) * (1 - look) + -154 * look], hF: [72, tapY(t, 2)], handN: 'type', handF: 'type', lean: .09 });
+    const rigN = N.draw(ctx, NX, SG, 1, stN);
+    const TX = NX + 235, c0 = 1 - sst(93.10, 93.42, t);
+    const stT = Object.assign({ fw: -1, hair: 'A', blink: blinkK(t, 9) }, T.POSE.stand(t), { dir: -.55, lean: .05 * c0, E: t < 95.8 ? 'fakeSmile' : 'smirk', look: [-.85, .25], hNr: [lerpf(-4, 68, c0), lerpf(98, 55, c0)], hFr: [lerpf(3, 108, c0), lerpf(98, 55, c0)], handN: c0 > .3 ? 'flat' : 'relax', handF: c0 > .3 ? 'flat' : 'relax' });
+    const mt = mouthKey(t, 'ต้น'); if (mt) stT.mouth = mt;
+    groundShadow(TX, SG, 80, .22); const rigT = T.draw(ctx, TX, SG, 1, stT);
+    // the stack leaves his hands and lands on the desk
+    const hw = rigT.world([(rigT.wrN[0] + rigT.wrF[0]) / 2, (rigT.wrN[1] + rigT.wrF[1]) / 2]), u = sst(93.0, 93.32, t), by = lerpf(hw[1] + 4, SG - 142, u) - Math.sin(u * Math.PI) * 8, bx = lerpf(hw[0], STK.x, u), sq = 1 - .05 * Math.max(0, 1 - Math.abs(t - 93.34) / .08);
+    ctx.save(); ctx.translate(bx, by); ctx.scale(1, sq); ctx.translate(-bx, -by); folders(ctx, bx, by, STK.s, STK.n, 7); ctx.restore();
+    ctx.restore(); dust(t, 8, 20, 300, 680, 700, .18, 53); ST.t = t; ST.shot = 1; ST.rig = rigN; ST.rigT = rigT; ST.cam = { cx, cy, z };
+  }
+
+  /* ---------- S03-2  Natee looks up, smiles (forcedSmile), touches the corner of the stack (N6 98.32-100.09) ---------- */
+  function drawReceive(t) {
+    const k = pk(t, 97.93, 100.46), z = 1.85 * (1 + .07 * k), cx = NX + 70, cy = SG - 184; deskScene(t, cx, cy, z);
+    const r = sst(98.15, 98.6, t), up = sst(97.95, 98.3, t);
+    const stN = nSeat(t, { E: 'forcedSmile', look: [lerpf(.2, .8, up), lerpf(.4, -.35, up)], pitch: -2 * up, hN: [lerpf(52, 108, r), lerpf(-154, -200, r)], hF: [72, tapY(t, 2) * (1 - r) - 154 * r], handN: r > .5 ? 'pinch' : 'type', handF: 'type', lean: lerpf(.09, .22, r) });
+    const mo = mouthKey(t, 'นที'); if (mo) stN.mouth = mo;
+    const rigN = N.draw(ctx, NX, SG, 1, stN); drawStack(ctx);
+    ctx.restore(); dust(t, 8, 20, 300, 680, 700, .18, 57); ST.t = t; ST.shot = 2; ST.rig = rigN; ST.cam = { cx, cy, z };
+  }
+
+  /* ---------- S03-3  (9.88 s) the stack stands in the foreground and hides his lower face; the eyes stay clear; slow typing, a little life (the pile sways, shoulders breathe) ---------- */
+  function drawPile(t) {
+    const k = pk(t, 100.46, 110.34), z = 1.95 * (1 + .05 * k), cx = NX + 50, cy = SG - 190; deskScene(t, cx, cy, z);
+    const br = Math.sin(t * 1.35) * .5 + .5, stN = nSeat(t, { E: 'exhausted', look: [.15 + .1 * Math.sin(t * .5), .55], pitch: 2 + br, bob: br * 1.2, hN: [52, tapY(t * .6, 0)], hF: [72, tapY(t * .6, 2)], handN: 'type', handF: 'type', lean: .1 });
+    const rigN = N.draw(ctx, NX, SG, 1, stN); ctx.restore();
+    // foreground: the near edge of the desk and the pile (screen space). Pile top ≈ just under the eyes; sway ±1.4 px
+    const Y0 = 770, sw = Math.sin(t * .8) * 1.4; ctx.save(); const g = ctx.createLinearGradient(0, Y0, 0, 1280); g.addColorStop(0, '#d2dcdc'); g.addColorStop(1, '#9fb1b4'); ctx.fillStyle = g; ctx.fillRect(0, Y0, W, 1280 - Y0); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, Y0, W, 3); ctx.fillStyle = 'rgba(30,52,58,.2)'; ctx.fillRect(0, Y0 + 3, W, 12);
+    for (const [x, y, w] of [[120, 905, 50], [470, 1010, 70], [610, 870, 60]]) { ctx.save(); ctx.translate(x, y); ctx.rotate((x % 7 - 3) * .03); ctx.fillStyle = '#f7fbfa'; ctx.strokeStyle = 'rgba(30,50,56,.6)'; ctx.lineWidth = 2; ctx.fillRect(-w, -w * .6, w * 2, w * 1.2); ctx.strokeRect(-w, -w * .6, w * 2, w * 1.2); ctx.strokeStyle = 'rgba(70,110,175,.5)'; ctx.lineWidth = 3; for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.moveTo(-w + 10, -w * .4 + j * w * .3); ctx.lineTo(w - 12 - j * 6, -w * .4 + j * w * .3); ctx.stroke(); } ctx.restore(); }
+    ctx.fillStyle = '#f6f1e6'; ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.fillRect(300, 930, 46, 56); ctx.strokeRect(300, 930, 46, 56); ctx.beginPath(); ctx.arc(352, 958, 14, -1.4, 1.4); ctx.stroke(); ctx.fillStyle = 'rgba(30,52,58,.2)'; ctx.beginPath(); ctx.ellipse(323, 992, 40, 7, 0, 0, 6.3); ctx.fill();
+    folders(ctx, 300 + sw, Y0 + 4, 2.0, 10, 7); folders(ctx, 600 - sw * .6, Y0 + 4, 1.5, 6, 11); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .2, 59);
+    ST.t = t; ST.shot = 3; ST.rig = rigN; ST.cam = { cx, cy, z };
+  }
+
+  /* ---------- S03-6  he wipes the stained sheet with a tissue (I3 114.74-117.81, mouth closed): painHold, eyes on the paper ---------- */
+  function drawWipe(t) {
+    const k = pk(t, 114.34, 118.18), z = 1.7 * (1 + .06 * k), cx = NX + 40, cy = SG - 196; deskScene(t, cx, cy, z);
+    const w = t * 6.2, hp = sst(114.4, 114.9, t), sheetP = [74, -172];
+    const stN = nSeat(t, { E: 'painHold', look: [.75, .6], pitch: 3, hN: [lerpf(52, sheetP[0] + 10 + 7 * Math.cos(w), hp), lerpf(-154, sheetP[1] + 4 + 5 * Math.sin(w * 1.1), hp)], hF: [lerpf(72, sheetP[0] - 18, hp), lerpf(-154, sheetP[1] + 22, hp)], handN: 'pinch', handF: 'pinch', lean: .11 });
+    const rigN = N.draw(ctx, NX, SG, 1, stN); drawStack(ctx);
+    ctx.save(); ctx.translate(NX + sheetP[0], SG + sheetP[1]); ctx.rotate(-.1); ctx.lineWidth = 2.4; ctx.strokeStyle = OL; ctx.fillStyle = '#fbf8ef'; rr(ctx, -24, -32, 48, 64, 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-16, -22 + i * 9); ctx.lineTo(i % 3 === 2 ? 4 : 16, -22 + i * 9); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(112,78,44,.55)'; ctx.beginPath(); ctx.ellipse(-4, 6, 17, 20, .2, 0, 6.3); ctx.fill(); ctx.fillStyle = 'rgba(96,64,34,.5)'; for (const [dx, ln] of [[-12, 12], [0, 15], [10, 10]]) ctx.fillRect(dx, 14, 2.6, ln); ctx.restore();
+    const tp = [NX + sheetP[0] + 10 + 7 * Math.cos(w), SG + sheetP[1] + 4 + 5 * Math.sin(w * 1.1)]; if (hp > .2) { ctx.fillStyle = '#fbfbf8'; ctx.strokeStyle = 'rgba(60,70,80,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(tp[0] - 2, tp[1] - 3, 9, 7, .3, 0, 6.3); ctx.fill(); ctx.stroke(); }
+    ctx.restore(); dust(t, 8, 20, 300, 680, 700, .16, 63); ST.t = t; ST.shot = 6; ST.rig = rigN; ST.cam = { cx, cy, z };
+  }
+
+  /* ---------- S03-8  he walks back (tight, waist-up, sliding layers: the legs never show), the camera eases out, he sits, opens the first folder, starts to work (B12 126.34-133.25, quiet to 135.00) ---------- */
+  function nBand(u, Y0) {
+    ctx.save(); const PER = 1500, ox = ((u * 260) % PER + PER) % PER, g = ctx.createLinearGradient(0, Y0, 0, 1280); g.addColorStop(0, '#8aa0a2'); g.addColorStop(1, '#6a8184'); ctx.fillStyle = g; ctx.fillRect(0, Y0, 720, 1280 - Y0);
+    ctx.fillStyle = '#dbe7e5'; ctx.fillRect(0, Y0 - 14, 720, 14); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(0, Y0 - 14, 720, 3); ctx.fillStyle = 'rgba(30,52,58,.35)'; ctx.fillRect(0, Y0, 720, 12);
+    for (let i = -1; i < 4; i++) { const x = i * 520 - ox % 520; ctx.fillStyle = 'rgba(40,64,70,.45)'; ctx.fillRect(x, Y0 - 14, 7, 1280 - Y0 + 14); }
+    for (const [p0, kd] of [[160, 'mug'], [520, 'doc'], [900, 'plant'], [1250, 'doc']]) { const x = ((p0 - ox) % PER + PER) % PER - 80; if (x > 760 || x < -90) continue; const y = Y0 - 14;
+      if (kd === 'mug') { ctx.fillStyle = '#f6f1e6'; ctx.fillRect(x, y - 30, 26, 30); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.strokeRect(x, y - 30, 26, 30); } else if (kd === 'doc') { ctx.fillStyle = '#f7fbfa'; ctx.fillRect(x - 4, y - 8, 68, 8); } else O.plant(ctx, x + 20, y, .55, 3); }
+    ctx.restore();
+  }
+  function drawReturn(t) {
+    ensure(); const A = 127.95, uW = (t - 125.98) / (A - 125.98), xs = NX - 190, x = t < A ? xs + 190 * (1 - Math.pow(1 - cl(uW, 0, 1), 1.5)) : NX, bl = sst(127.55, 128.45, t);
+    const z = lerpf(2.6, 1.45, bl) * (1 + .04 * pk(t, 129.5, 135)), cy = lerpf(SG - 235, SG - 262, bl), cxN = lerpf(x - 20 / z, NX + 62, bl), cxB = lerpf(NX - 60 - (A - Math.min(t, A)) * 38, NX + 62, bl);
+    // background strip (slow parallax while he walks), people, desk
+    stripBG(cxB, cy, z); O.drawPeople(ctx, CA.strip, t, { x0: cxB - 300, x1: cxB + 300, nx: null }); windowLight(t, cxB, cy); ctx.restore();
+    if (bl < 1) { const PER = 1150, a = 1 - bl, uu = t - 125.98; ctx.save(); ctx.globalAlpha = a; for (const [p0, wf] of [[0, 1.0], [340, 1.35], [610, .85], [880, 1.2]]) { const w = 170 * wf, xx = ((p0 - uu * 120) % PER + PER) % PER - 260; if (xx > 740 || xx + w < -20) continue; ctx.drawImage(CA.slab, xx, 0, w, 1280); } ctx.restore(); }
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cxN, -cy);
+    staticDesk(ctx); groundShadow(NX + 30, SG, 150, .2 * bl); groundShadow(x, SG, 78, .22 * (1 - bl));
+    // Natee: walk -> stand -> sit -> open folder -> work
+    const sit = sst(128.6, 129.9, t), walk = t < A, ph = ((t - 125.98) * .8) % 1;
+    const sitB = N.POSE.sitChair(t), openT = sst(130.55, 131.05, t), pull = sst(129.95, 130.35, t), work = sst(131.1, 131.5, t);
+    let st;
+    if (walk) st = nBase(t, { walk: 1, ph, stride: 26 * (1 - sst(127.4, 127.95, t)), lift: 38, lean: .02, dir: .55, E: 'exhausted', look: [.5, .1], headTilt: .01 });
+    else st = nBase(t, Object.assign({}, sitB, { dir: .5, sit: sit, hipH: lerpf(163, 80, sit), lean: lerpf(.02, .11, sit) + .1 * Math.sin(Math.PI * sit), fN: [lerpf(-8, 58, sit), -10], fF: [lerpf(9, 76, sit), -10], hNr: undefined, hFr: undefined,
+      hN: [lerpf(lerpf(-52, 52, sit), lerpf(52, 98, pull) - 14 * openT + 40 * work * 0, Math.max(pull, 0)), lerpf(lerpf(-155, -154, sit), -150, pull)], hF: [lerpf(lerpf(-46, 72, sit), 72, 1), lerpf(lerpf(-155, -154, sit), -154, 1)], handN: pull > .2 && work < .5 ? 'flat' : 'type', handF: 'type',
+      E: work > .3 ? 'resolute' : 'exhausted', look: [lerpf(.5, .7, sit), lerpf(.1, .55, sit)], pitch: 2 * sit, blink: blinkK(t, 5) }));
+    if (work > .5) { st.hN[1] = tapY(t, 0) - 0; st.handN = 'type'; st.hN[0] = 52; }
+    const rigN = N.draw(ctx, x, SG, 1, st);
+    // the stack on the desk; the top folder slides to him and opens
+    if (t >= 129.9) { drawStack(ctx, 0, 9); const fx = lerpf(STK.x, NX + 98, pull), fy = SG - 142 - (1 - pull) * STK.s * 81 - 3 * pull;
+      ctx.save(); ctx.translate(fx, fy); const f = openT; ctx.lineWidth = 2; ctx.strokeStyle = OL; ctx.fillStyle = '#d9c48f';
+      poly(ctx, [[-42, -2], [-42 + 84 * (1 - f) , -2], [-38 + 84 * (1 - f), 5], [-46, 5]], '#d9c48f', OL, 1.6);   // cover (hinges open to the left)
+      if (f > .02) { poly(ctx, [[-42 - 36 * f, -2], [-42 + 2, -2], [-46, 6], [-48 - 36 * f, 6]], '#e5d6a8', OL, 1.6); poly(ctx, [[-40, -3], [42, -3], [46, 6], [-44, 6]], '#fbf8ef', OL, 1.4); ctx.strokeStyle = 'rgba(70,110,175,.55)'; ctx.lineWidth = 1.4; for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.moveTo(-28, -1 + j * 2.5); ctx.lineTo(20 - j * 6, -1 + j * 2.5); ctx.stroke(); } }
+      ctx.restore(); } else drawStack(ctx);
+    ctx.restore();
+    if (bl < 1) nBand(t - 125.98, lerpf(815, 1380, bl));
+    ctx.restore ? 0 : 0; dust(t, 8, 20, 300, 680, 700, .16, 67); ST.t = t; ST.shot = 8; ST.rig = rigN; ST.cam = { cx: cxN, cy, z };
+  }
+
   const missing = () => { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, W, H); };
-  const DRAW = { plate: drawPlate, spill: drawSpill, glass: drawGlass };
+  const DRAW = { bring: drawBring, receive: drawReceive, pile: drawPile, plate: drawPlate, spill: drawSpill, wipe: drawWipe, glass: drawGlass, ret: drawReturn };
   function draw(t, i) { (DRAW[SHOTS_T[i][2]] || missing)(t); }
   return { draw, SHOTS_T, ST };
 })();
