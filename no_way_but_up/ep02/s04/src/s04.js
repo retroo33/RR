@@ -19,7 +19,7 @@ const S04E2 = (() => {
   const LY = 880, STEP_H = 46, TW = 150, X0 = 340;           // landing top y, riser, tread width, first tread starts here
   const tread = k => ({ x0: X0 + (k - 1) * TW, x1: X0 + k * TW, y: LY + k * STEP_H });
   const NX = 446, NY = tread(2).y;                          // Natee origin (feet on tread 2); his seat = tread 1
-  const DOOR = { x0: 120, x1: 340, top: 500 };               // frame; leaf closed part x 120..250, gap 250..340
+  const DOOR = { x0: 120, x1: 340, top: 424 };               // frame; leaf closed part x 120..250, gap 250..340
   const SHOTS_T = [[135.00, 142.07, 'room'], [142.07, 148.31, 'eat'], [148.31, 151.20, 'freeze'], [151.20, 162.71, 'listen'], [162.71, 169.25, 'spoon'], [169.25, 174.34, 'tears'], [174.34, 178.24, 'inner'], [178.24, 186.00, 'last']];
   const T_CUT = 184.10;                                        // S04-8: hard cut to the bare concrete wall as he starts to rise (the rise itself is never shown; B17 ends 184.00)
 
@@ -71,7 +71,8 @@ const S04E2 = (() => {
   }
   const SPR = {};   // 3 cached sprites: the real module's standing pose (TON1/FAH2/OAT1 stand), flood-filled one muted violet-grey, soft edge; built once per kind
   const SIL_COL = { ton: '#34344a', fah: '#454560', oat: '#3d3c55' }, SIL_MOD = { ton: () => window.TON1, fah: () => window.FAH2, oat: () => window.OAT1 };
-  function silSpr(c, x, base, s, kind, act, ph) {
+  function silSpr(c, x, base, s, kind, act, ph, f, al) {
+    f = f || 1; al = al === undefined ? 1 : al;
     const K = 3, key = kind + s; let sp = SPR[key];
     if (!sp) {
       const M = SIL_MOD[kind](), W = 220, H = 420, a = document.createElement('canvas'); a.width = W * K; a.height = H * K; const g = a.getContext('2d');
@@ -80,14 +81,14 @@ const S04E2 = (() => {
       const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; const h = cv.getContext('2d'); h.filter = 'blur(' + (1.6 * K) + 'px)'; h.drawImage(a, 0, 0);
       sp = SPR[key] = cv;
     }
-    const lean = act * 5 * Math.sin(ph); c.save(); c.translate(x, base); c.rotate(lean * .008); c.translate(lean * .5, 0); c.drawImage(sp, -110, -416, 220, 420); c.restore();
+    const lean = act * 5 * Math.sin(ph); c.save(); c.globalAlpha = al; c.translate(x, base); c.rotate(lean * .008); c.translate(lean * .5, 0); c.drawImage(sp, -110 * f, -416 * f, 220 * f, 420 * f); c.restore();
   }
-  function door(t, k, shadows) {   // k = how far the heavy leaf has swung open (0 closed … 1 ajar); drawn in world coords inside begin()
-    const gx0 = 340 - 6 - 132 * k, gx1 = 340 - 6, L = ctx;
+  function door(t, k, shadows, narrow) {   // k = how far the heavy leaf has swung open (0 closed … 1 ajar); drawn in world coords inside begin()
+    const gx0 = 340 - 6 - (narrow ? 104 : 132) * k, gx1 = 340 - 6, L = ctx;
     // room interior seen through the gap: cold white, no yellow (card §4); a vertical gradient + a far line
     if (k > 0) { let g = L.createLinearGradient(0, DOOR.top, 0, LY); g.addColorStop(0, '#dfe9f1'); g.addColorStop(1, '#bfcdda'); L.fillStyle = g; L.fillRect(gx0, DOOR.top, gx1 - gx0, LY - DOOR.top);
       if (shadows) { L.save(); L.beginPath(); L.rect(gx0, DOOR.top, gx1 - gx0, LY - DOOR.top); L.clip(); }
-      if (shadows) for (const sd of shadows.slice().sort((p, q) => (p.kind === 'ton') - (q.kind === 'ton'))) silSpr(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph);
+      if (shadows) for (const sd of shadows.slice().sort((p, q) => (p.kind === 'ton') - (q.kind === 'ton'))) silSpr(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph, sd.f, sd.al);
       if (shadows) L.restore();
       L.fillStyle = 'rgba(255,255,255,.18)'; L.fillRect(gx0, DOOR.top, 5, LY - DOOR.top); }
     // heavy steel leaf (dull green-grey, dents, edge guard, push bar, hinges) over the closed part: painter's order, no clip
@@ -99,10 +100,10 @@ const S04E2 = (() => {
     if (k > 0) { L.save(); L.globalCompositeOperation = 'screen'; L.fillStyle = `rgba(216,230,242,${.22 * k})`; L.beginPath(); L.moveTo(gx0, LY); L.lineTo(gx1, LY); L.lineTo(gx1 + 250, LY + 4); L.lineTo(gx0 + 20, LY + 4); L.closePath(); L.fill(); L.restore();
       if (shadows) { L.save(); L.fillStyle = 'rgba(30,36,46,.30)'; for (const sd of shadows) { const w = 22 * sd.s; L.beginPath(); L.moveTo(sd.x - w, LY); L.lineTo(sd.x + w, LY); L.lineTo(sd.x + 160 + sd.act * 24, LY + 6); L.lineTo(sd.x + 120, LY + 6); L.closePath(); L.fill(); } L.restore(); } }
   }
-  function shadowSet(t) {   // positions inside the gap (world x), the one that speaks leans/turns (act); entrances staggered; they leave after O2 (162.26)
+  function shadowSet(t, i4) {   // positions inside the gap (world x), the one that speaks leans/turns (act); entrances staggered; they leave after O2 (162.26)
     const gap = env(t, 148.60, 163.0, .7), out = 1 - sst(162.3, 162.7, t);
-    const sp = [{ kind: 'ton', x: 302, s: 1.04, a: [151.40, 154.95], enter: 149.0 }, { kind: 'fah', x: 262, s: .96, a: [155.66, 159.00], enter: 149.5 }, { kind: 'oat', x: 228, s: .94, a: [159.82, 162.26], enter: 150.0 }];
-    return sp.map((d, i) => { const e = sst(d.enter, d.enter + .5, t) * out, ac = env(t, d.a[0] - .05, d.a[1] + .15, .15); return e < .02 ? null : { kind: d.kind, x: d.x + (1 - e) * 34 + Math.sin(t * 1.1 + i) * 1.2 + ac * (i === 0 ? 6 : -4), s: d.s, act: ac, ph: t * 7 + i * 2 }; }).filter(Boolean);
+    const sp = [{ kind: 'ton', x: 302, s: .97, a: [151.40, 154.95], enter: 149.0 }, { kind: 'fah', x: 266, s: .92, a: [155.66, 159.00], enter: 149.5 }, { kind: 'oat', x: 232, s: .88, a: [159.82, 162.26], enter: 150.0 }];
+    return sp.map((d, i) => { const e = sst(d.enter, d.enter + .5, t) * out, ac = env(t, d.a[0] - .05, d.a[1] + .15, .15); return e < .02 ? null : { kind: d.kind, f: i4 ? .72 : 1, al: i4 ? .65 : 1, x: d.x + (1 - e) * 34 + Math.sin(t * 1.1 + i) * 1.2 + ac * (i === 0 ? 6 : -4), s: d.s, act: ac, ph: t * 7 + i * 2 }; }).filter(Boolean);
   }
   const doorK = t => sst(148.5, 149.7, t) * 1;   // heavy: ~1.2 s to swing ajar; it then stays ajar (S04-5…7 keep the thin light strip)
 
@@ -234,8 +235,8 @@ const S04E2 = (() => {
       ctx.drawImage(CA.bg, 0, 0, CA.bg.width, CA.bg.height, 0, 0, SW, SH); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .2, 71); ST.t = t; ST.shot = 8; ST.cam = { cx: C.cx, cy: C.cy, z: C.z }; ST.rig = null; return;
     }
     ctx.drawImage(CA.bg, 0, 0, CA.bg.width, CA.bg.height, 0, 0, SW, SH);
-    const dk = i <= 1 ? 0 : doorK(t), sd = (i >= 2 && i <= 3) ? shadowSet(t) : null;
-    door(t, i <= 1 ? 0 : (i >= 4 ? Math.max(.62, dk * .62) : dk), sd);
+    const dk = i <= 1 ? 0 : doorK(t), sd = (i >= 2 && i <= 3) ? shadowSet(t, i === 3) : null;
+    door(t, i <= 1 ? 0 : (i >= 4 ? Math.max(.62, dk * .62) : dk), sd, i === 3);
     const { st } = nState(i, t); ST.pitch = st.pitch || ST.pitch;
     const rig = N.draw(ctx, NX, NY, 1, st); ctx.restore();
     dust(t, 10, 20, 300, 680, 700, .22, 61);
