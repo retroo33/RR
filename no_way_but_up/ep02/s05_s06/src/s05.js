@@ -89,12 +89,19 @@ const S05E2 = (() => {
     c.strokeStyle = OL; c.lineCap = 'round'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ha) * CLK.r * .5, Math.sin(ha) * CLK.r * .5); c.stroke();
     c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ma) * CLK.r * .78, Math.sin(ma) * CLK.r * .78); c.stroke(); c.fillStyle = OL; c.beginPath(); c.arc(0, 0, 3.4, 0, 6.3); c.fill(); c.restore();
   }
-  function mug(c, x, y, i) {   // plain ceramic mug on the desk, base centre (x, y); a dried ring at the base, a coffee film inside (no brand, no text)
-    c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = OL; c.fillStyle = ['#e9e4d8', '#d8dfe6', '#eadfce', '#dcd6e0'][i % 4];
-    c.fillStyle = 'rgba(90,60,40,.28)'; c.beginPath(); c.ellipse(0, 1, 20, 4.2, 0, 0, 6.3); c.fill();                                                // ring stain on the desk
+  const CUP_A = [198.9, 199.9, 201.0, 203.2, 208.6];   // cup c arrives at CUP_A[c]; it is drained by the time the next one lands (the 4th is empty before S05-5 at 209.01)
+  const cupLevel = (c, t) => 1 - sst(CUP_A[c] + .25 * (CUP_A[c + 1] - CUP_A[c]), CUP_A[c + 1] - (c === 3 ? .2 : 0), t);
+  function mug(c, x, y, i, lv, t) {   // plain ceramic mug, base centre (x, y); lv 1..0 = coffee level; empty = only a ring at the bottom + a thin drip on the side
+    c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = OL;
+    c.fillStyle = 'rgba(90,60,40,.28)'; c.beginPath(); c.ellipse(0, 1, 20, 4.2, 0, 0, 6.3); c.fill();
     c.fillStyle = ['#e9e4d8', '#d8dfe6', '#eadfce', '#dcd6e0'][i % 4]; c.beginPath(); c.roundRect(-13, -30, 26, 30, [3, 3, 6, 6]); c.fill(); c.stroke();
     c.beginPath(); c.arc(13, -17, 8, -1.2, 1.2); c.lineWidth = 3.2; c.stroke(); c.lineWidth = 2;
-    c.fillStyle = '#4a2c1c'; c.beginPath(); c.ellipse(0, -29, 11, 2.8, 0, 0, 6.3); c.fill(); c.restore();
+    c.fillStyle = '#b9b2a4'; c.beginPath(); c.ellipse(0, -29, 11, 2.8, 0, 0, 6.3); c.fill();                                                     // inside wall of the empty cup
+    if (lv > .02) { c.fillStyle = '#4a2c1c'; c.beginPath(); c.ellipse(0, -29 + (1 - lv) * 1.6, 11 * (1 - .06 * (1 - lv)), 2.8 * (1 - .1 * (1 - lv)), 0, 0, 6.3); c.fill(); }
+    else { c.strokeStyle = 'rgba(92,58,34,.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(0, -28.4, 8.5, 1.9, 0, .1, 3.0); c.stroke(); }  // dried ring at the bottom of the bowl
+    const dr = 1 - lv; if (dr > .3) { c.strokeStyle = 'rgba(92,58,34,' + (.5 * Math.min(1, (dr - .3) / .4)) + ')'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5, -29); c.quadraticCurveTo(-4, -22, -5.5, -13); c.stroke(); }   // faint coffee run down the side
+    if (lv > .35) { c.globalAlpha = .26 * Math.pow((lv - .35) / .65, 1.5); c.strokeStyle = '#e8eef8'; c.lineWidth = 2.6; for (let k = 0; k < 2; k++) { const ph = t * 1.1 + k * 2.1; c.beginPath(); c.moveTo(-3 + k * 6, -32); c.bezierCurveTo(-6 + k * 6 + Math.sin(ph) * 5, -42, -1 + k * 6 + Math.cos(ph) * 5, -50, -4 + k * 6 + Math.sin(ph + 1) * 4, -60); c.stroke(); } }
+    c.restore();
   }
   function foldersStack(c, x, y, n) { HX.O && 0; c.save(); c.translate(x, y); const cols = ['#d9c48f', '#8fb4d6', '#a9c9a0', '#d8d2c2', '#e0b08a'];
     for (let i = 0; i < n; i++) { const w = 98 + hh(7 + i) * 12, h = 9, ox = (hh(7 + i * 3) - .5) * 10, yy = -(i + 1) * h; c.fillStyle = cols[(i + 7) % 5]; c.strokeStyle = OL; c.lineWidth = 1.6; rr(c, -w / 2 + ox, yy, w, h, 2); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-w / 2 + ox + 4, yy + 1.5, 24, 3); }
@@ -185,7 +192,7 @@ const S05E2 = (() => {
     // desk set (prop art of the rig, drawn behind Natee: chair, desk, laptop) + things on the desk
     ctx.save(); ctx.translate(NX, GY); const f = { fw: 1 }; NP.chair()(ctx, f); NP.desk()(ctx, f); ctx.restore();
     sheet(ctx, NX + 104, DT - 1);
-    const nc = cupsAt(t); for (let c = 0; c < nc; c++) { const drop = c === nc - 1 ? Math.max(0, 1 - (t - [198.9, 199.9, 201.0, 203.2][c]) / .18) : 0; mug(ctx, NX + 172 + c * 27, DT - drop * 14, c); }
+    const nc = cupsAt(t); for (let c = 0; c < nc; c++) { const drop = c === nc - 1 ? Math.max(0, 1 - (t - [198.9, 199.9, 201.0, 203.2][c]) / .18) : 0; mug(ctx, NX + 172 + c * 27, DT - drop * 14, c, cupLevel(c, t), t); }
     foldersStack(ctx, NX + 340, DT, stackN(t));
     if (!(i === 6 && (ST.wal || 0) > .5)) { ctx.save(); ctx.translate(NX + WAL.x + (t < 224.6 || i !== 6 ? 0 : 0), DT - 11); if (i === 6 && t > 224.5) ctx.translate(0, 0); walletClosed(ctx); ctx.restore(); }
     ctx.save(); ctx.translate(NX, GY); NP.laptop()(ctx, f); ctx.restore();

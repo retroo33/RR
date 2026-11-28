@@ -5,3 +5,8 @@
 - Darkness layer cached as a sprite.
 - Bench (headless cloud CPU, rs 1): avg 33.9 ms, p95 44.1, max 85.2; 1306/2460 frames over 33 ms. Still over budget on this container (S05-2/3 worst, ~40–42 ms avg); not optimised further yet.
 - Not done / weak: S05-4 massage hand sits beside the head (IK elbow limits it); S05-3 pen and S05-7 wallet and S06-7 lobby only seen in the video, not stills-checked; silhouette is hand-drawn bust, not from the LEAD1 module; audio/subtitle sync not re-verified beyond cue timings.
+
+## Round 3
+- Lift reflection of Natee removed from all shots; S06-5/7 now show a real space beyond the doors (receding walls, floor lines, gold window glare / lobby glass doors).
+- S05 coffee: per-cup level (full + faint steam on arrival, drains slowly, empty before the next cup lands; cup 4 empty by 208.4, before S05-5); empty = ring at the bowl bottom + a thin run on the side.
+- Re-rendered 198–231 and 248–268, spliced into the earlier mp4 → `nwbu_ep02_s05_s06_silent_v2.mp4` (82.00 s, 2460 frames, project files only).

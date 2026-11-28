@@ -79,15 +79,29 @@ const S06E2 = (() => {
       for (const [ax, up, a] of [[650, 1, .35], [690, 0, 1]]) { c.fillStyle = 'rgba(255,190,90,' + a + ')'; c.beginPath(); if (up) { c.moveTo(ax, 442); c.lineTo(ax + 12, 462); c.lineTo(ax - 12, 462); } else { c.moveTo(ax - 12, 444); c.lineTo(ax + 12, 444); c.lineTo(ax, 464); } c.closePath(); c.fill(); }   // lit floor indicator: down arrow bright                                              // floor indicator housing
     });
   }
-  function hallway(c, bright) {   // what the open door shows at the office floor: window-lit hallway, gold light, (S06-5)
-    let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#f6d9a2'); g.addColorStop(1, '#c79a64'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
-    g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, 'rgba(255,240,200,.9)'); g.addColorStop(1, 'rgba(255,214,150,.0)'); c.fillStyle = g; c.fillRect(580, 540, 190, 260);          // window glare
-    c.fillStyle = '#b8895a'; c.fillRect(526, GY - 40, 288, 40);
+  function depth(c, floorTop, hz) {   // shared perspective for the space seen through the door (x 526..814, y 520..GY): side walls, floor, ceiling
+    const X0 = 526, X1 = 814, Y0 = 520, cx = 670;
+    c.fillStyle = 'rgba(70,56,64,.55)'; c.beginPath(); c.moveTo(X0, Y0); c.lineTo(cx - 74, hz - 66); c.lineTo(cx - 74, floorTop); c.lineTo(X0, GY); c.closePath(); c.fill();   // left wall receding
+    c.fillStyle = 'rgba(90,70,70,.35)'; c.beginPath(); c.moveTo(X1, Y0); c.lineTo(cx + 74, hz - 66); c.lineTo(cx + 74, floorTop); c.lineTo(X1, GY); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(60,44,50,.55)'; c.lineWidth = 3; c.beginPath(); c.moveTo(X0, GY); c.lineTo(cx - 74, floorTop); c.moveTo(X1, GY); c.lineTo(cx + 74, floorTop); c.moveTo(X0, Y0); c.lineTo(cx - 74, hz - 66); c.moveTo(X1, Y0); c.lineTo(cx + 74, hz - 66); c.stroke();   // wall/floor/ceiling edges
+    c.strokeStyle = 'rgba(120,90,70,.3)'; c.lineWidth = 2; for (let i = 1; i < 5; i++) { const y = floorTop + (GY - floorTop) * Math.pow(i / 5, 1.8); c.beginPath(); c.moveTo(lerpf(cx - 74, X0, (y - floorTop) / (GY - floorTop)), y); c.lineTo(lerpf(cx + 74, X1, (y - floorTop) / (GY - floorTop)), y); c.stroke(); }   // floor tile lines
   }
-  function lobby(c) {   // ground floor: glass doors + morning gold + street (S06-7)
-    let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#fff0c8'); g.addColorStop(.6, '#ffd89a'); g.addColorStop(1, '#d8a66a'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
-    c.fillStyle = 'rgba(130,100,70,.35)'; c.fillRect(526, GY - 120, 288, 120); c.fillStyle = 'rgba(70,60,70,.5)'; for (let i = 0; i < 5; i++) c.fillRect(540 + i * 55, GY - 210 - hh(i) * 60, 36, 90 + hh(i) * 60);
-    c.strokeStyle = '#3a3f4e'; c.lineWidth = 8; c.strokeRect(540, 540, 260, GY - 560); c.beginPath(); c.moveTo(670, 540); c.lineTo(670, GY - 20); c.stroke();
+  function hallway(c, bright) {   // beyond the lift at the office floor: a window-lit corridor, gold light, soft far end
+    c.save(); let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#d9c0a0'); g.addColorStop(.55, '#f3d49c'); g.addColorStop(1, '#c79a64'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
+    const hz = 700, fl = 760; c.fillStyle = '#e8c88c'; c.fillRect(596, hz - 66, 148, fl - hz + 66);                                       // far end wall
+    g = c.createRadialGradient(670, hz, 6, 670, hz, 120); g.addColorStop(0, 'rgba(255,246,214,.95)'); g.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = g; c.fillRect(526, 560, 288, 340);   // window glare at the far end
+    c.fillStyle = 'rgba(110,86,84,.5)'; c.fillRect(636, hz - 40, 18, fl - hz + 40); c.fillRect(690, hz - 40, 18, fl - hz + 40);       // far doorway frames (blurred shapes)
+    depth(c, fl, hz); c.fillStyle = 'rgba(255,226,160,.35)'; c.beginPath(); c.moveTo(560, GY); c.lineTo(640, fl); c.lineTo(700, fl); c.lineTo(790, GY); c.closePath(); c.fill();   // gold floor reflection
+    c.fillStyle = 'rgba(255,236,190,.5)'; for (const y of [560, 596]) { c.beginPath(); c.ellipse(670, y, 40 - (y - 560) * .4, 5, 0, 0, 6.3); c.fill(); }   // ceiling lights, dim
+    c.restore();
+  }
+  function lobby(c) {   // ground floor: glass doors + morning gold + street, floor + wall edges
+    c.save(); let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#fff0c8'); g.addColorStop(.6, '#ffd89a'); g.addColorStop(1, '#d8a66a'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
+    const hz = 720, fl = 800; c.fillStyle = 'rgba(130,100,70,.3)'; c.fillRect(560, fl - 70, 220, 70); c.fillStyle = 'rgba(70,60,70,.4)'; for (let i = 0; i < 5; i++) c.fillRect(572 + i * 42, fl - 80 - hh(i) * 50, 28, 70 + hh(i) * 50);   // blurred street beyond
+    g = c.createRadialGradient(670, hz, 6, 670, hz, 150); g.addColorStop(0, 'rgba(255,248,222,.95)'); g.addColorStop(1, 'rgba(255,232,170,0)'); c.fillStyle = g; c.fillRect(526, 540, 288, 380);
+    c.strokeStyle = 'rgba(58,63,78,.8)'; c.lineWidth = 7; c.strokeRect(590, 600, 160, fl - 600); c.beginPath(); c.moveTo(670, 600); c.lineTo(670, fl); c.stroke();      // bright glass doors, far
+    depth(c, fl, hz); c.fillStyle = 'rgba(255,230,170,.4)'; c.beginPath(); c.moveTo(556, GY); c.lineTo(626, fl); c.lineTo(714, fl); c.lineTo(790, GY); c.closePath(); c.fill();
+    c.restore();
   }
   const leaves = (c, open, over) => {   // two steel leaves of the door at x 526..814; open 0..1 slides them into the wall
     const w = 144, o = open * (w - 10);
@@ -139,8 +153,7 @@ const S06E2 = (() => {
       : i === 4 ? N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .3 * k) : N.exprMix(N.exprMix(N.EXPR.neutral, N.EXPR.happy, OPT.k * (1 - sst(259, 263, t))), N.EXPR.resolute, .3 * sst(259, 264, t));
     const base = N.POSE[i === 5 ? 'standStill' : 'standBreath'](t);
     const st = nBase(t, Object.assign(base, { dir: i === 5 ? .0 : .55, E, mouth: i === 5 ? undefined : 'mm', look: i === 5 ? [0, .05] : [.7, -.05], breath: 1, blink: (t % 3.6) < .13 ? Math.sin((t % 3.6) / .13 * Math.PI) : 0 }));
-    if (i !== 5) { const cl = 1 - open; if (cl > .05) { ctx.save(); ctx.globalAlpha = .13 * cl; ctx.translate(2 * 525, 0); ctx.scale(-1, 1); N.draw(ctx, LX, GY, 1, nBase(t, Object.assign(N.POSE.standBreath(t), { dir: .55, E, mouth: 'mm', look: [.7, -.05], breath: 1, blink: 0 }))); ctx.restore(); } }   // faint reflection of Natee in the closed leaves
-    ctx.save(); ctx.fillStyle = 'rgba(20,24,34,.25)'; ctx.beginPath(); ctx.ellipse(LX + 10, GY + 4, 70, 9, 0, 0, 6.3); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.fillStyle = 'rgba(20,24,34,.25)'; ctx.beginPath(); ctx.ellipse(LX + 10, GY + 4, 70, 9, 0, 0, 6.3); ctx.fill(); ctx.restore();
     const rig = N.draw(ctx, LX, GY, 1, st);
     // gold light pouring in from the door side, a metal sheen on the wall
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(820, 0, 120, 0); g.addColorStop(0, 'rgba(255,205,130,' + (.34 * (i === 4 ? open : i === 5 ? .35 : .25 + .5 * (open > 0 ? open : 0)) + ')')); g.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY);
