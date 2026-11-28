@@ -5,7 +5,7 @@
    drawn here (v6b has no back view; approved option A). The big wall shadow is a silhouette built from the N.rig joints at 1/4 resolution (technique 1).
    Mouths: closed throughout (inner voice + narration only, no spoken cue in S08). No clip rect is ever applied to the character (S01 lesson); the only clip is the
    wall-shadow layer (stops at the skirting). Engine helpers only (W, H, RS, ctx, camera, clamp, lerp, ss, hash, FONT), used lazily (they do not exist at load).
-   On-screen text: phone chat (real text from the storyboard patch), second typing = [พิมพ์ครั้งที่ 2], wall notes [GOAL n] labels, end-card [EP.03 TITLE].
+   On-screen text: phone chat (real text from the storyboard patch), second typing = [พิมพ์ครั้งที่ 2], wall notes: goals 3/4/5 readable (approved text), others strokes only; end-card 'EP.03 — ยังไม่พอ' (approved text).
    Layers cached in offscreen canvases (k = 2 x RS): ROOM 'night', NOTES (wall of old notes), glow sprite. Per frame: Natee, shadow (1/4 res), phone/laptop, fan, light, dust.
    ===================================================================== */
 const S08E2 = (() => {
@@ -82,7 +82,7 @@ const S08E2 = (() => {
     x.fillStyle = '#403a33'; x.fillRect(WIN.x0 - 14, WIN.y1 + 4, WIN.x1 - WIN.x0 + 28, 10);
     x.fillStyle = 'rgba(6,5,8,.38)'; for (const [cx, rx] of [[(BED.x0 + BED.x1) / 2, (BED.x1 - BED.x0) / 2 + 14], [(CAB.x0 + CAB.x1) / 2, 70]]) { x.beginPath(); x.ellipse(cx, GY + 5, rx, 9, 0, 0, Math.PI * 2); x.fill(); }
     RM.c = c;
-    // wall of old notes (placeholders): ~100 slips, tape, scribble lines, a handful labelled [GOAL n]; no readable content
+    // wall of old notes: ~100 slips, tape, scribble lines (no labels); 3 hero notes (goals 3/4/5) with readable text
     RM.notes = layer(RM.w, RM.h, k, x => {
       x.translate(-RM.x0, -RM.y0);
       const PAP = ['#6b6849', '#66634f', '#6d6858', '#566259', '#6b564a'], no = (px, py, w, h) => !(px + w > WIN.x0 - 26 && px < WIN.x1 + 26 && py + h > WIN.y0 - 26 && py < WIN.y1 + 40) && !(px + w > DOOR.x0 - 10 && px < DOOR.x1 + 10 && py + h > DOOR.y0 - 20) && !(py + h > CAB_TOP - 8 && px + w > CAB.x0 - 10 && px < CAB.x1 + 10) && !(py + h > BT - 80 && px + w > BED.x0 - 20 && px < BED.x1 + 10);
@@ -95,9 +95,21 @@ const S08E2 = (() => {
         x.beginPath(); x.moveTo(-w / 2, -h / 2); x.lineTo(w / 2, -h / 2); x.lineTo(w / 2, h / 2 - 7 * hash(i * 9)); x.lineTo(w / 2 - 8 - 6 * hash(i), h / 2); x.lineTo(-w / 2, h / 2); x.closePath(); x.fill(); x.stroke();   // curled lower corner
         x.fillStyle = 'rgba(205,200,170,.55)'; x.fillRect(-9, -h / 2 - 3, 18, 7);   // tape
         x.strokeStyle = 'rgba(20,20,26,.5)'; x.lineWidth = 1.1;
-        if (lab < 12 && hash(i * 4.4) > .55) { lab++; x.fillStyle = 'rgba(24,22,20,.8)'; x.font = '700 9.5px sans-serif'; x.textAlign = 'center'; x.fillText('[GOAL ' + lab + ']', 0, -h / 2 + 18); for (const yy of [2, 10]) { x.beginPath(); x.moveTo(-w / 2 + 6, yy); x.lineTo(w / 2 - 8 - hash(i + yy) * 8, yy); x.stroke(); } }
+        if (lab < 12 && hash(i * 4.4) > .55) { lab++; for (const yy of [-6, 2, 10]) { x.beginPath(); x.moveTo(-w / 2 + 6, yy); x.lineTo(w / 2 - 8 - hash(i + yy) * 8, yy); x.stroke(); } }
         else for (let ln = 0, nl = 3 + (i % 3); ln < nl; ln++) { const yy = -h / 2 + 12 + ln * 7.5; x.beginPath(); x.moveTo(-w / 2 + 6, yy); x.lineTo(w / 2 - 6 - hash(i * 2 + ln) * 14, yy); x.stroke(); }
         x.restore(); n++;
+      }
+      // three readable hero notes (approved texts: old goals 3/4/5), pinned over the dense wall; every other note is strokes only (no label)
+      const HERO = [{ x: 316, y: 400, w: 176, h: 124, r: -.05, L: ['เลิกกิน', 'บะหมี่สำเร็จรูป', 'ทุกวัน'] },
+                    { x: 474, y: 390, w: 176, h: 108, r: .045, L: ['ไม่ต้องให้ใคร', 'มาดูถูกอีก'] },
+                    { x: 392, y: 548, w: 176, h: 108, r: -.03, L: ['ทำให้พ่อแม่', 'ภูมิใจ'] }];
+      for (const o of HERO) {
+        x.save(); x.translate(o.x, o.y); x.rotate(o.r); x.fillStyle = '#8a8458'; x.strokeStyle = 'rgba(14,16,26,.7)'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(-o.w / 2, -o.h / 2); x.lineTo(o.w / 2, -o.h / 2); x.lineTo(o.w / 2, o.h / 2 - 9); x.lineTo(o.w / 2 - 14, o.h / 2); x.lineTo(-o.w / 2, o.h / 2); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(205,200,170,.6)'; x.fillRect(-14, -o.h / 2 - 5, 28, 11);   // tape
+        x.fillStyle = 'rgba(22,20,18,.92)'; x.font = `700 25px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+        const lh = 30, y0 = -(o.L.length - 1) * lh / 2 + 2; o.L.forEach((ln, i) => x.fillText(ln, 0, y0 + i * lh));
+        x.restore();
       }
     });
     RM.rs = RS;
@@ -378,7 +390,7 @@ const S08E2 = (() => {
   function drawCard(t) {
     const r = t - 362.80, a = ss(.35, 1.0, r) * (1 - ss(2.95, 3.2, r));
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a; ctx.fillStyle = '#e9edf5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `700 54px ${FONT}`; ctx.fillText('[EP.03 TITLE]', W / 2, H / 2); ctx.restore(); ST.t = t; ST.shot = 9;
+    ctx.font = `700 54px ${FONT}`; ctx.fillText('EP.03 — ยังไม่พอ', W / 2, H / 2); ctx.restore(); ST.t = t; ST.shot = 9;
   }
   const DRAW = { back: drawShot1, ping: drawShot2, type: drawShot3, send: drawShot4, down: drawShotDown, look: drawShot5, turn: drawShot6, work: drawShot7, wide: drawShot8, card: drawCard };
   function draw(t, i) { DRAW[SHOTS_T[i][2]](t); }
