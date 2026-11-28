@@ -201,12 +201,13 @@ const S04E2 = (() => {
   function drawRoom(t) {
     if (!CA.room || CA.roomRs !== RS) { CA.roomRs = RS; CA.room = buildRoom(RS * 1.4); }
     const nx = roomX(t), moving = (t > ROOM.tA && t < ROOM.tB) || t > ROOM.tC, ph = (roomDist(t) / 112) % 1, kk = pk(t, 135.0, 142.07);
-    const NYr = FL + 150, z = 2.0 * (1 + .03 * kk), cx = cl(nx + 70, 330, 880), cy = NYr - 112 - 640 / z;   begin(cx, cy, z); ctx.drawImage(CA.room, 0, 0, CA.room.width, CA.room.height, 0, 0, SW, SH);   // waist-up framing: bottom edge cuts at the hips (no legs shown)
+    const NYr = FL + 150, z = 2.0 * (1 + .03 * kk), cx = cl(nx + 70, 330, 880), cy = (NYr - 285) + 102 / z;   begin(cx, cy, z); ctx.drawImage(CA.room, 0, 0, CA.room.width, CA.room.height, 0, 0, SW, SH);   // waist-up framing: bottom edge cuts at the hips (no legs shown)
     const look = t < 137.6 ? [.55, .1] : t < 139.6 ? [.85, .35] : [.4, .75], E = t < 137.6 ? 'tiredPolite' : 'sadStill';
     const base = N.POSE.walkBox(t), st = nBase(t, Object.assign(base, moving ? { walk: 1, ph, stride: 14, lean: .02 } : { walk: 0, ph: 0, lean: 0 }, { dir: .55, E, look, mouth: 'mm', props: { top: [lunchHeld()] } }));
     ctx.save(); ctx.fillStyle = 'rgba(20,26,34,.22)'; ctx.beginPath(); ctx.ellipse(nx + 8, NYr + 4, 62, 8, 0, 0, 6.3); ctx.fill(); ctx.restore();
     const rig = N.draw(ctx, nx, NYr, 1, st);
-    ctx.restore(); dust(t, 8, 20, 300, 680, 700, .16, 83); ST.t = t; ST.shot = 1; ST.rig = rig; ST.cam = { cx, cy, z };
+    ctx.restore(); { const W = ctx.canvas.width, Hh = ctx.canvas.height; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g3 = ctx.createLinearGradient(0, Hh * .72, 0, Hh * .82); g3.addColorStop(0, 'rgba(22,27,36,0)'); g3.addColorStop(1, 'rgba(22,27,36,.985)'); ctx.fillStyle = g3; ctx.fillRect(0, Hh * .72, W, Hh * .28); ctx.restore(); }   // soft floor-shadow vignette under the subtitle band: the lower body fades out (walk legs never shown)
+    dust(t, 8, 20, 300, 680, 700, .16, 83); ST.t = t; ST.shot = 1; ST.rig = rig; ST.cam = { cx, cy, z };
   }
 
   /* ---------- camera (per shot) + draw ---------- */
