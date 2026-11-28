@@ -33,7 +33,7 @@ const [mode, out, rsS, a4, a5, a6] = process.argv.slice(2); const rs = +(rsS || 
     // 3x crops around each joint of one character at time t (no captions), near and far side, from a 1080x1920 frame
     fs.mkdirSync(out, { recursive: true }); const t = +a4, who = a5; await p.evaluate(() => { ccOn = false; });
     await p.evaluate(t => window.renderAt(t), t); const png = await grab('image/png');
-    const pts = await p.evaluate(who => { const S = window.S02E2_STATE, r = who === 'N' ? S.rig : S.rigT, o = {};
+    const pts = await p.evaluate(who => { const S = window.S02E2_STATE, r = who === 'N' ? S.rig : who === 'O' ? S.rigO : S.rigT, o = {};
       for (const k of ['shN', 'shF', 'elN', 'elF', 'wrN', 'wrF', 'hpN', 'hpF', 'knN', 'knF', 'anN', 'anF']) if (r && r[k]) { const w = r.world(r[k]), q = S.toScreen(w[0], w[1]); o[k] = [q[0] * RS, q[1] * RS]; } return o; }, who);
     fs.writeFileSync(path.join(out, `full_${who}_${t.toFixed(2)}.png`), png); fs.writeFileSync(path.join(out, `joints_${who}_${t.toFixed(2)}.json`), JSON.stringify(pts));
     console.log(JSON.stringify(pts));

@@ -9,7 +9,7 @@
 const OFFICE = (() => {
   'use strict';
   const OL = '#2a3a41';
-  const C = { wall: '#e2ece9', wallLo: '#ccdad7', part: '#b4c6c4', partLt: '#c5d4d2', partDk: '#9db2b2', trim: '#7e9699', trimLt: '#d3dfdd', carpA: '#98abac', carpB: '#9fb2b2', desk: '#d9e1df', deskDk: '#b3c0bf', mon: '#1d2c34', glow: '#86dcd8', ceil: '#edf3f1', panel: '#fbfefd', seat: '#46585f', dark: '#2b3b43' };
+  const C = { wall: '#e2ece9', wallLo: '#ccdad7', part: '#b4c6c4', partLt: '#c5d4d2', partDk: '#9db2b2', trim: '#7e9699', trimLt: '#d3dfdd', carpA: '#98abac', carpB: '#9bafb0', desk: '#d9e1df', deskDk: '#b3c0bf', mon: '#1d2c34', glow: '#86dcd8', ceil: '#edf3f1', panel: '#fbfefd', seat: '#46585f', dark: '#2b3b43' };
   const hh = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
   const lerpc = (a, b, k) => a + (b - a) * k;
   const lay = (w, h, k, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const x = c.getContext('2d'); x.scale(k, k); x.lineJoin = 'round'; x.lineCap = 'round'; fn(x); return c; };
@@ -279,73 +279,120 @@ const OFFICE = (() => {
     }
   }
 
-  /* ================= HIGH 3/4 MAP (S02-7): the same plan seen from above and in front — a maze of tall partitions, Natee tiny in the corner ================= */
-  const MAP = { SY0: 262, K: .62, H: 60, pitch: 200, depth: 140, rows: 7, cols: [[50, 190], [190, 330], [390, 530], [530, 670]], aisleX: [330, 390], island: { row: 3, xs: [112, 222, 332] }, natee: { row: 6, col: 3 } };
+  /* ================= HIGH 3/4 MAP (S02-7): the same plan seen from above and in front — an irregular maze of tall partitions, Natee tiny in the corner ================= */
+  const MAP = { SY0: 262, K: .62, H: 60, pitch: 200, depth: 140, rows: 7, aisleX: [330, 390], island: { row: 3, xs: [112, 222, 332] }, natee: { row: 6, x0: 520, x1: 670 } };
   const msy = (v, h) => MAP.SY0 + MAP.K * v - (h || 0);
+  const SHX = .0018;                                   // walls lean away from the picture centre: the inner side faces show
+  const mX = (u, h) => u + (u - 360) * h * SHX;
+  function mChair(c, X, Y, ang, tone) {                // empty swivel chair seen from above: star base, rounded seat, thin backrest (never a round "head")
+    c.save(); c.translate(X, Y); c.scale(1, MAP.K);
+    c.rotate(ang); c.strokeStyle = 'rgba(30,45,50,.55)'; c.lineWidth = 2.2; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.moveTo(0, 12); c.lineTo(Math.cos(a) * 15, 12 + Math.sin(a) * 15); c.stroke(); }
+    c.translate(0, -10 / MAP.K * MAP.K);
+    c.fillStyle = tone; c.beginPath(); c.roundRect ? c.roundRect(-13, -12, 26, 24, 6) : c.rect(-13, -12, 26, 24); c.fill(); c.strokeStyle = 'rgba(20,34,40,.5)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(-10, -10, 20, 5);
+    c.translate(0, -7 / MAP.K); c.fillStyle = mix(tone, '#1a2a30', .35); c.beginPath(); c.roundRect ? c.roundRect(-14, 10, 28, 6, 3) : c.rect(-14, 10, 28, 6); c.fill();
+    c.restore();
+  }
   function buildMap(k) {
     const M = MAP, info = { people: [], desks: [], M };
     info.c = lay(720, 1280, k, c => {
-      // back wall + side walls
+      let SK = 0; const Y = (v, h, u) => msy(v, h) + SK * ((u === undefined ? 360 : u) - 360), P = (u, v, h) => [mX(u, h), Y(v, h, u)];
+      const box = (u0, u1, v0, v1, h, fcol, tcol, scol, o) => {
+        o = o || {};
+        if (h >= 28 && !o.noShadow) { const dx = h * .5, dv = h * .5, pts = []; for (const [uu, vv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) { pts.push(P(uu, vv, 0)); pts.push(P(uu + dx, vv + dv, 0)); } const cr = (o_, a_, b_) => (a_[0] - o_[0]) * (b_[1] - o_[1]) - (a_[1] - o_[1]) * (b_[0] - o_[0]); pts.sort((a_, b_) => a_[0] - b_[0] || a_[1] - b_[1]); const lo = [], up = []; for (const q of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of pts.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } poly(c, lo.slice(0, -1).concat(up.slice(0, -1)), 'rgba(26,46,52,.27)'); }
+        const side = (u0 + u1) / 2 < 360 ? u1 : u0, sc = scol || mix(fcol, '#2c464e', .30);
+        poly(c, [P(side, v0, 0), P(side, v1, 0), P(side, v1, h), P(side, v0, h)], sc);
+        poly(c, [P(u0, v1, 0), P(u1, v1, 0), P(u1, v1, h), P(u0, v1, h)], fcol, 'rgba(40,66,72,.28)', .8);
+        poly(c, [P(u0, v0, h), P(u1, v0, h), P(u1, v1, h), P(u0, v1, h)], tcol, 'rgba(60,88,94,.30)', .8);
+        if (h >= 26) { c.strokeStyle = 'rgba(255,255,255,.62)'; c.lineWidth = 1.5; c.beginPath(); const a = P(u0, v1, h), b = P(u1, v1, h); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+      };
+      // back wall + windows (kept: sun strips come from here)
       let g = c.createLinearGradient(0, 0, 0, msy(0)); g.addColorStop(0, '#e9f2f0'); g.addColorStop(1, '#d4e2df'); c.fillStyle = g; c.fillRect(0, 0, 720, msy(0) + 4);
       for (let wx = 60; wx < 700; wx += 150) { c.fillStyle = '#f2fbfb'; c.fillRect(wx, 52, 112, 130); c.strokeStyle = 'rgba(112,148,156,.7)'; c.lineWidth = 1; for (let y = 54; y < 182; y += 6) { c.beginPath(); c.moveTo(wx, y); c.lineTo(wx + 112, y); c.stroke(); } c.strokeStyle = OL; c.lineWidth = 2; c.strokeRect(wx, 52, 112, 130); c.fillStyle = 'rgba(255,255,255,.5)'; for (let j = 0; j < 3; j++) c.fillRect(wx + 12 + j * 34, 52, 9, 130); }
       c.fillStyle = '#c2d2d0'; c.fillRect(0, 196, 720, 14); exitSign(c, 20 + 330, 30, .8); clockNoNum(c, 660, 236, 18); cooler(c, 36, 262, .62); printer(c, 604, 262, .62); plant(c, 100, 262, .5, 4); plant(c, 560, 262, .5, 8);
       c.fillStyle = 'rgba(30,55,62,.28)'; c.fillRect(0, 244, 720, 18);
-      // floor
+      // floor + worn aisle + cross aisles + shadowed side walls
       g = c.createLinearGradient(0, msy(0), 0, 1280); g.addColorStop(0, '#a3b6b6'); g.addColorStop(1, '#93a7a8'); c.fillStyle = g; c.fillRect(0, msy(0), 720, 1280 - msy(0));
       for (let v = 0; v < 2200; v += 56) { c.fillStyle = (v / 56) % 2 ? 'rgba(255,255,255,.04)' : 'rgba(30,55,60,.04)'; c.fillRect(0, msy(v), 720, MAP.K * 56); }
-      c.fillStyle = 'rgba(214,230,229,.30)'; c.fillRect(M.aisleX[0], msy(0), M.aisleX[1] - M.aisleX[0], 1280 - msy(0));   // the worn main aisle
-      for (let r = 0; r < M.rows; r++) { const v = r * M.pitch + 160; c.fillStyle = 'rgba(214,230,229,.22)'; c.fillRect(40, msy(v + 40), 640, MAP.K * 54); }   // cross aisles
-      c.fillStyle = 'rgba(40,64,70,.30)'; c.fillRect(0, msy(0), 40, 1280 - msy(0)); c.fillRect(680, msy(0), 40, 1280 - msy(0));   // side walls (shadowed)
-      // sun strips from the back-wall windows, falling down the floor
+      c.fillStyle = 'rgba(214,230,229,.30)'; c.fillRect(M.aisleX[0], msy(0), M.aisleX[1] - M.aisleX[0], 1280 - msy(0));
+      for (let r = 0; r < M.rows; r++) { const v = r * M.pitch + 168; c.fillStyle = 'rgba(214,230,229,.22)'; c.fillRect(40, msy(v + 12), 640, MAP.K * 42); }
+      c.fillStyle = 'rgba(40,64,70,.30)'; c.fillRect(0, msy(0), 40, 1280 - msy(0)); c.fillRect(680, msy(0), 40, 1280 - msy(0));
       c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < 5; i++) { const x = 50 + i * 140; c.fillStyle = 'rgba(224,246,246,.12)'; c.beginPath(); c.moveTo(x, msy(0)); c.lineTo(x + 70, msy(0)); c.lineTo(x + 250, 1280); c.lineTo(x + 170, 1280); c.closePath(); c.fill(); } c.restore();
-      // cubicles back to front: floor items, then partitions of the row
-      const box = (u0, u1, v0, v1, h, fcol, tcol) => { poly(c, [[u0, msy(v1, 0)], [u1, msy(v1, 0)], [u1, msy(v1, h)], [u0, msy(v1, h)]], fcol, null); poly(c, [[u0, msy(v0, h)], [u1, msy(v0, h)], [u1, msy(v1, h)], [u0, msy(v1, h)]], tcol, 'rgba(60,88,94,.30)', .8); };
+      // cable runs on the floor (desk -> wall) and a few loose cords
+      c.strokeStyle = 'rgba(30,44,50,.45)'; c.lineWidth = 1.3; for (let i = 0; i < 9; i++) { const u = 70 + hh(i * 3.3) * 580, v = hh(i * 5.1) * 1300 + 60; c.beginPath(); c.moveTo(u, msy(v)); c.bezierCurveTo(u + 30, msy(v + 24), u - 20, msy(v + 40), u + 18 + hh(i) * 30, msy(v + 70)); c.stroke(); }
+      // ---- rows, back to front; each row has its own skew, cell widths, obstacles ----
+      const CAB = '#9fb0b2', PARTS = ['#a9bfbe', C.part, '#bccdc9', '#aebfc2'];
+      const deskCell = (r, n, u0, u1, v0, sd, nat) => {
+        const cx = (u0 + u1) / 2, w = u1 - u0;
+        if (nat) { c.fillStyle = 'rgba(30,55,62,.22)'; c.beginPath(); c.ellipse(cx - 10, Y(v0 + 94, 0, cx), 60, 16, 0, 0, 6.3); c.fill(); bin(c, mX(u0 + 14, 0), Y(v0 + 152, 0, u0), .34); return; }
+        const dx0 = u0 + 12, dx1 = u1 - 12, L = hh(sd + 4) < .3 && w > 120;
+        box(dx0, dx1, v0 + 8, v0 + 52, 20, C.deskDk, C.desk, null, { noShadow: true });
+        if (L) box(dx1 - 22, dx1, v0 + 52, v0 + 96, 20, C.deskDk, C.desk, null, { noShadow: true });
+        const twoMon = w > 112, my = Y(v0 + 30, 20, cx) + 2, hue = ['#7fd2dc', '#86d6c0', '#8fc3ea'];
+        if (twoMon) { monitor(c, mX(cx - 20, 20), my, 34, 24, hue[(r + n) % 3], sd); monitor(c, mX(cx + 20, 20), my, 34, 24, hue[(r + n + 1) % 3], sd + 4); } else monitor(c, mX(cx, 20), my, 34, 24, hue[(r + n) % 3], sd);
+        // one personal thing per desk
+        const kind = hh(sd + 9), ix = mX(cx + (hh(sd + 1) - .5) * (w - 60), 20), iy = Y(v0 + 40, 20, cx);
+        if (kind < .28) { c.fillStyle = '#f6f1e6'; c.fillRect(ix, iy - 7, 7, 8); c.strokeStyle = OL; c.lineWidth = .8; c.strokeRect(ix, iy - 7, 7, 8); } else if (kind < .5) plant(c, ix + 4, iy + 2, .13, sd); else if (kind < .75) { c.fillStyle = '#f7fbfa'; c.save(); c.translate(ix, iy - 2); c.rotate(hh(sd + 2) - .5); c.fillRect(-8, -5, 16, 9); c.restore(); } else { c.fillStyle = '#8fbfd9'; c.fillRect(ix - 4, iy - 9, 10, 10); }
+        // chair: pushed in, pulled out, or turned (left empty when the person is out)
+        const on = hh(sd + 17) < .86, pull = hh(sd + 21) < .3 ? 8 : 20 + hh(sd + 23) * 22, ang = (hh(sd + 25) - .5) * (hh(sd + 27) < .4 ? 2.4 : .5), cxp = cx + (hh(sd + 29) - .5) * 20;
+        mChair(c, mX(cxp, 12), Y(v0 + 52 + pull, 12, cxp), on ? (hh(sd + 31) - .5) * .3 : ang, ['#4a5f68', '#52666e', '#43575f'][(r + n) % 3]);
+        if (on) info.people.push({ x: mX(cxp, 12), y: Y(v0 + 52 + pull + 4, 14, cxp), seed: sd, row: r, col: n, on: true });
+      };
       for (let r = 0; r < M.rows; r++) {
-        const v0 = r * M.pitch + 30, v1 = v0 + M.depth; const isl = r === M.island.row, nat = r === M.natee.row;
-        for (let ci = 0; ci < M.cols.length; ci++) {
-          const [u0, u1] = M.cols[ci]; if (isl && ci < 2) continue; const sd = r * 7 + ci * 3;
-          // desk along the back partition, monitor, chair, items
-          if (!(nat && ci === M.natee.col)) {
-            const dx0 = u0 + 14, dx1 = u1 - 14; box(dx0, dx1, v0 + 8, v0 + 52, 20, C.deskDk, C.desk);
-            monitor(c, (dx0 + dx1) / 2 - 20, msy(v0 + 30, 20) + 2, 34, 24, ['#7fd2dc', '#86d6c0', '#8fc3ea'][(r + ci) % 3], sd); monitor(c, (dx0 + dx1) / 2 + 20, msy(v0 + 30, 20) + 2, 34, 24, ['#8fc3ea', '#7fd2dc', '#86d6c0'][(r + ci) % 3], sd + 4);
-            c.fillStyle = 'rgba(30,55,62,.28)'; c.beginPath(); c.ellipse((u0 + u1) / 2, msy(v0 + 92, 0), 18, 10, 0, 0, 6.3); c.fill();   // chair shadow
-            c.fillStyle = '#3a4d55'; c.beginPath(); c.ellipse((u0 + u1) / 2, msy(v0 + 92, 10), 18, 10, 0, 0, 6.3); c.fill();
-            info.people.push({ x: (u0 + u1) / 2, y: msy(v0 + 92, 14), seed: sd, row: r, col: ci, on: hh(sd + 17) < .86 });
-          }
-        }
-        // partitions (back, sides) — drawn after floor items of this row; back partition tall (h), the island has a low screen instead
-        for (let ci = 0; ci < M.cols.length; ci++) { const [u0, u1] = M.cols[ci]; const low = isl && ci < 2; if (!low) { const fv = hh(r * 13 + ci * 5); box(u0, u1, v0, v0 + 7, M.H + (fv > .8 ? 10 : 0), mix(fv < .35 ? '#a9bfbe' : fv < .7 ? C.part : '#bccdc9', C.wall, .08), C.partLt); } }
-        const edges = [50, 190, 330, 390, 530, 670];
-        for (const u of edges) { if (isl && (u === 190 || u === 330)) continue; if ((u === 330 || u === 390) && r % 2 === 1 && !isl) { /* a passage through to the main aisle */ } box(u - 3.5, u + 3.5, v0, v1, M.H, mix(C.part, C.wall, .05), C.partLt); }
-        if (isl) { box(50, 330, v0, v0 + 6, 22, C.part, C.partLt);
-          M.island.xs.forEach((ux, j) => { box(ux - 46, ux + 46, v0 + 14, v0 + 56, 20, C.deskDk, C.desk); monitor(c, ux - 24, msy(v0 + 34, 20) + 2, 32, 22, ['#7fd2dc', '#86d6c0', '#8fc3ea'][j], 70 + j); monitor(c, ux + 24, msy(v0 + 34, 20) + 2, 32, 22, ['#8fc3ea', '#7fd2dc', '#86d6c0'][j], 74 + j); c.fillStyle = '#3a4d55'; c.beginPath(); c.ellipse(ux, msy(v0 + 96, 10), 17, 9, 0, 0, 6.3); c.fill(); }); }
-        if (nat) { const [u0, u1] = M.cols[M.natee.col]; c.fillStyle = 'rgba(30,55,62,.2)'; c.beginPath(); c.ellipse((u0 + u1) / 2 - 10, msy(v0 + 94, 0), 60, 16, 0, 0, 6.3); c.fill(); bin(c, u0 + 14, msy(v1 + 12, 0), .34); }
-        // notes on the tall back partitions (readable as "people live here")
-        for (let ci = 0; ci < M.cols.length; ci++) { const [u0, u1] = M.cols[ci]; if (isl && ci < 2) continue; for (let j = 0; j < 3; j++) sticky(c, u0 + 22 + hh(r * 11 + ci * 5 + j) * (u1 - u0 - 44), msy(v0 + 7, 0) - 14 - hh(r + ci + j * 3) * 26, 10, 10, ['#f2d36b', '#f08a8a', '#8fc7e8', '#9fd6a8'][(r + ci + j) % 4], (hh(j + r) - .5) * .4); }
+        const v0 = r * M.pitch + 30, v1 = v0 + M.depth, isl = r === M.island.row, nat = r === M.natee.row; SK = (hh(r * 5 + 1) - .5) * .06;
+        // cells of this row
+        const cells = []; const gen = (a, b, sd) => { let u = a, n = 0; while (b - u > 60) { let w = [104, 118, 132, 150, 168][Math.floor(hh(sd + n * 3.1) * 5)]; if (b - u - w < 92) w = b - u; const z = hh(sd + n * 7.3), kind = w < 90 ? 'desk' : z < .64 ? 'desk' : z < .73 ? 'cab' : z < .81 ? 'walk' : z < .86 ? 'ward' : z < .91 ? 'rack' : z < .95 ? 'pillar' : 'boxes'; cells.push({ u0: u, u1: u + w, kind: kind, sd: sd + n * 13 }); u += w; n++; } };
+        if (!isl) gen(52 + hh(r + 40) * 12, 330, r * 31 + 5); gen(390, nat ? M.natee.x0 : 668 - hh(r + 50) * 10, r * 31 + 17); if (nat) cells.push({ u0: M.natee.x0, u1: M.natee.x1, kind: 'nat', sd: 999 });
+        if (r === 0 && !cells.some(q => q.kind === 'cab')) cells[1].kind = 'cab';
+        cells.forEach((q, n) => {
+          const { u0, u1, sd } = q, kd = q.kind, cx = (u0 + u1) / 2, pc = PARTS[Math.floor(hh(sd) * 4)];
+          // back partition (tall; absent behind walk/rack cells, so the grid breaks)
+          if (kd !== 'walk' && kd !== 'rack' && kd !== 'pillar') { const fv = hh(r * 13 + n * 5), hH = M.H + (fv > .78 ? 12 : fv < .15 ? -8 : 0); box(u0, u1, v0, v0 + 7, hH, mix(pc, C.wall, .08), C.partLt); for (let j = 0; j < 3 && kd === 'desk'; j++) sticky(c, mX(u0 + 22 + hh(r * 11 + n * 5 + j) * (u1 - u0 - 44), hH * .6), Y(v0 + 7, hH * .6, cx) - 3 - hh(r + n + j * 3) * 14, 10, 10, ['#f2d36b', '#f08a8a', '#8fc7e8', '#9fd6a8'][(r + n + j) % 4], (hh(j + r) - .5) * .4); }
+          if (kd === 'desk' || kd === 'nat') deskCell(r, n, u0, u1, v0, sd, kd === 'nat');
+          else if (kd === 'cab') { for (let i = 0; i * 44 + 46 < u1 - u0 + 6; i++) { const a = u0 + 6 + i * 44; box(a, a + 42, v0 + 8, v0 + 34, 38, CAB, '#c3d0d0', null); c.fillStyle = 'rgba(60,88,94,.5)'; const f = P(a, v0 + 34, 24), f2 = P(a + 42, v0 + 34, 24); c.fillRect(f[0] + 4, f[1], f2[0] - f[0] - 8, 1.4); const g2 = P(a, v0 + 34, 12); c.fillRect(g2[0] + 4, g2[1], f2[0] - f[0] - 8, 1.4); if (hh(sd + i) < .5) box(a + 4, a + 36, v0 + 12, v0 + 30, 14, '#b89c78', '#d3b88f', null, { noShadow: true }); } }
+          else if (kd === 'ward') { box(u0 + 8, u0 + Math.min(70, u1 - u0 - 8), v0 + 8, v0 + 38, 80, '#b3c2c0', '#cfdbd9', null); const ucx = u0 + 8 + Math.min(62, u1 - u0 - 16) / 2, f = P(ucx, v0 + 38, 0), f2 = P(ucx, v0 + 38, 78); c.strokeStyle = 'rgba(50,75,82,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(f[0], f[1]); c.lineTo(f2[0], f2[1]); c.stroke(); }
+          else if (kd === 'rack') { const rx = cx, base = P(rx, v0 + 60, 0); c.strokeStyle = '#4b5d64'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(base[0], base[1]); c.lineTo(mX(rx, 70), Y(v0 + 60, 70, rx)); c.stroke(); c.beginPath(); c.ellipse(base[0], base[1], 12, 5, 0, 0, 6.3); c.stroke(); for (let i = 0; i < 3; i++) { const cy = Y(v0 + 60, 62 - i * 3, rx), cxx = mX(rx, 60) + (i - 1) * 7; c.fillStyle = ['#6c7f94', '#8a7f77', '#587367'][i]; c.beginPath(); c.moveTo(cxx - 6, cy); c.lineTo(cxx + 6, cy); c.lineTo(cxx + 8, cy + 26); c.lineTo(cxx - 8, cy + 26); c.closePath(); c.fill(); } }
+          else if (kd === 'pillar') { box(cx - 17, cx + 17, v0 + 16, v0 + 52, 80, '#b9c9c7', '#d6e2e0', null); }
+          else if (kd === 'boxes') { box(u0 + 12, u0 + 52, v0 + 10, v0 + 44, 22, '#b89c78', '#d3b88f', null); box(u0 + 18, u0 + 46, v0 + 14, v0 + 38, 22, '#c4a982', '#dec59c', null); if (u1 - u0 > 100) box(u0 + 62, u0 + 92, v0 + 16, v0 + 42, 24, '#c8b08c', '#e2cca6', null); }
+          // side wall at the left edge of the cell (open now and then)
+          if (hh(sd + 40) < .84 || n === 0) box(u0 - 3.5, u0 + 3.5, v0, v1 - (hh(sd + 41) < .3 ? 40 : 0), M.H - (hh(sd + 42) < .2 ? 14 : 0), mix(C.part, C.wall, .05), C.partLt);
+        });
+        const lastU1 = cells[cells.length - 1].u1; box(lastU1 - 3.5, lastU1 + 3.5, v0, v1, M.H, mix(C.part, C.wall, .05), C.partLt);
+        if (isl) { box(50, 330, v0, v0 + 6, 22, C.part, C.partLt, null, { noShadow: true }); box(46.5, 53.5, v0, v1, M.H, mix(C.part, C.wall, .05), C.partLt);
+          M.island.xs.forEach((ux, j) => { box(ux - 46, ux + 46, v0 + 14, v0 + 56, 20, C.deskDk, C.desk, null, { noShadow: true }); monitor(c, mX(ux - 24, 20), Y(v0 + 34, 20, ux) + 2, 32, 22, ['#7fd2dc', '#86d6c0', '#8fc3ea'][j], 70 + j); monitor(c, mX(ux + 24, 20), Y(v0 + 34, 20, ux) + 2, 32, 22, ['#8fc3ea', '#7fd2dc', '#86d6c0'][j], 74 + j);
+            const ix = mX(ux + 38, 20), iy = Y(v0 + 48, 20, ux);   // one thing each: Ton a coffee mug, Fah a small plant, Oat coloured notes
+            if (j === 0) { c.fillStyle = '#f6f1e6'; c.fillRect(ix - 4, iy - 9, 9, 10); c.strokeStyle = OL; c.lineWidth = .9; c.strokeRect(ix - 4, iy - 9, 9, 10); c.beginPath(); c.arc(ix + 6, iy - 4, 3, -1.4, 1.4); c.stroke(); } else if (j === 1) plant(c, ix, iy + 2, .17, 5); else { sticky(c, ix - 4, iy - 3, 11, 11, '#f2d36b', -.2); sticky(c, ix + 8, iy - 5, 10, 10, '#f08a8a', .25); sticky(c, ix + 2, iy - 11, 10, 10, '#8fc7e8', .1); }
+            mChair(c, mX(ux, 12), Y(v0 + 100, 12, ux), 0, '#4a5f68'); }); }
+        // cross-aisle clutter: a cabinet, boxes, plants, a bin — differs per row
+        const v = r * M.pitch + 166, sd = r * 29; if (r < M.rows - 1) {
+          if (hh(sd) < .6) { box(8, 34, v, v + 20, 36, CAB, '#c3d0d0', null); }
+          if (hh(sd + 1) < .5) plant(c, mX(360 + (hh(sd + 2) - .5) * 14, 0), Y(v + 12, 0), .26, sd);
+          if (hh(sd + 3) < .45) { box(642, 676, v + 4, v + 24, 22, '#b89c78', '#d3b88f', null); box(648, 668, v + 6, v + 22, 36, '#c4a982', '#dec59c', null); }
+          if (hh(sd + 5) < .35) bin(c, 40 + hh(sd + 6) * 30, Y(v + 20, 0), .26); }
       }
-      // small desk items (mug, plant, papers, lamp) so every desk tells a little
-      for (let r = 0; r < M.rows; r++) { const v0 = r * M.pitch + 30; if (r === M.island.row) continue; for (let ci = 0; ci < M.cols.length; ci++) { if (r === M.natee.row && ci === M.natee.col) continue; const [u0, u1] = M.cols[ci], sd = r * 17 + ci * 5, kind = hh(sd) ; const x = u0 + 22 + hh(sd + 1) * (u1 - u0 - 44), y = msy(v0 + 30, 22);
-          if (kind < .3) { c.fillStyle = '#f6f1e6'; c.fillRect(x, y - 6, 7, 7); c.strokeStyle = OL; c.lineWidth = .8; c.strokeRect(x, y - 6, 7, 7); } else if (kind < .5) plant(c, x + 4, y + 2, .13, sd); else if (kind < .75) { c.fillStyle = '#f7fbfa'; c.save(); c.translate(x, y - 2); c.rotate(hh(sd + 2) - .5); c.fillRect(-7, -4, 14, 8); c.restore(); } } }
-      // clutter in the cross aisles and along the side walls: cabinets, boxes, plants, a recycling bin, a printer table
-      for (let r = 0; r < M.rows - 1; r++) { const v = r * M.pitch + 168, sd = r * 29;
-        if (hh(sd) < .6) { box(8, 34, v, v + 20, 36, '#9fb0b2', '#c3d0d0'); c.fillStyle = 'rgba(60,88,94,.5)'; c.fillRect(12, msy(v + 20, 24), 18, 1.4); c.fillRect(12, msy(v + 20, 12), 18, 1.4); }
-        if (hh(sd + 1) < .5) plant(c, 360 + (hh(sd + 2) - .5) * 14, msy(v + 12, 0), .26, sd);
-        if (hh(sd + 3) < .45) { box(642, 676, v + 4, v + 24, 22, '#b89c78', '#d3b88f'); box(648, 668, v + 6, v + 22, 36, '#c4a982', '#dec59c'); }
-        if (hh(sd + 5) < .35) bin(c, 40 + hh(sd + 6) * 30, msy(v + 20, 0), .26); }
+      SK = 0;
+      // a 3rd structural element: two pillars on the cross aisles
+      for (const [pu, pv] of [[520, 2 * M.pitch + 150], [210, 4 * M.pitch + 150]]) box(pu - 17, pu + 17, pv, pv + 34, 80, '#b9c9c7', '#d6e2e0', null);
       printer(c, 688, msy(2 * M.pitch + 10, 0) + 8, .42); cooler(c, 24, msy(4 * M.pitch + 10, 0) + 6, .4);
-      // near wall with the glass entrance door (where the corridor shot began)
+      // near wall with the glass entrance door
       { const y0 = msy(M.rows * M.pitch + 10); c.fillStyle = '#cfdcda'; c.fillRect(0, y0, 720, 1280 - y0); c.fillStyle = '#7e9699'; c.fillRect(0, y0, 720, 10); c.fillStyle = 'rgba(30,55,62,.22)'; c.fillRect(0, y0 + 10, 720, 22);
         c.fillStyle = 'rgba(214,236,238,.55)'; c.fillRect(250, y0 + 14, 220, 1280 - y0 - 14); c.strokeStyle = OL; c.lineWidth = 3; c.strokeRect(250, y0 + 14, 220, 1280 - y0 - 14); c.beginPath(); c.moveTo(360, y0 + 14); c.lineTo(360, 1280); c.stroke(); c.fillStyle = '#aebcc0'; c.fillRect(346, y0 + 70, 5, 40); c.fillRect(369, y0 + 70, 5, 40); }
-      // distance fade toward the back wall
+      // pools of light: window strips + ceiling panels bright over some rows, dim over others; Natee's corner cooler and darker
+      c.save(); c.globalCompositeOperation = 'screen'; for (const [r, a] of [[1, .10], [4, .09], [5, .06]]) { const gl = c.createLinearGradient(0, msy(r * M.pitch + 10), 0, msy(r * M.pitch + 190)); gl.addColorStop(0, 'rgba(236,252,250,0)'); gl.addColorStop(.35, `rgba(236,252,250,${a})`); gl.addColorStop(1, 'rgba(236,252,250,0)'); c.fillStyle = gl; c.fillRect(60 + hh(r) * 40, msy(r * M.pitch + 10), 440 + hh(r + 3) * 100, MAP.K * 180); } c.restore();
+      c.fillStyle = 'rgba(30,54,62,.10)'; c.fillRect(0, msy(2 * M.pitch + 20), 720, MAP.K * 150); c.fillRect(0, msy(6 * M.pitch + 20), 720, MAP.K * 170);
+      { const nx = 600, ny = msy(6 * M.pitch + 100, 0); const rg = c.createRadialGradient(nx, ny, 20, nx, ny, 230); rg.addColorStop(0, 'rgba(24,46,70,.38)'); rg.addColorStop(1, 'rgba(24,46,70,0)'); c.fillStyle = rg; c.fillRect(300, ny - 260, 420, 520); }
       const gg = c.createLinearGradient(0, msy(0), 0, 700); gg.addColorStop(0, 'rgba(226,240,238,.38)'); gg.addColorStop(1, 'rgba(226,240,238,0)'); c.fillStyle = gg; c.fillRect(0, msy(0) - 40, 720, 700 - msy(0) + 40);
     });
     return info;
   }
-  function miniPerson(c, x, y, s, amp, beat, seed, up) {   // top/back-view seated person in the map: shoulders, head, two arms to the desk (no face)
-    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#2f4750'; c.strokeStyle = 'rgba(190,225,225,.28)'; c.lineWidth = 1.2;
-    const lean = amp > .5 ? Math.sin(c.__t * 1.1 + seed) * 1.0 : 0;
-    c.beginPath(); c.ellipse(0, -2, 26, 12, 0, 0, 6.3); c.fill(); c.stroke(); c.beginPath(); c.ellipse(lean, -26 - (up ? 3 : 0), 11, 12, 0, 0, 6.3); c.fill(); c.stroke();
-    c.strokeStyle = '#2f4750'; c.lineWidth = 7; c.lineCap = 'round'; for (const dx of [-17, 17]) { c.beginPath(); c.moveTo(dx, -6); c.lineTo(dx * .75, -30 - 12 - beat * 3 * (dx < 0 ? 1 : .6)); c.stroke(); }
+  function miniPerson(c, x, y, s, amp, beat, seed, up) {   // seated person from above-behind: posture by seed (upright / hunched over keys / leaning back / one hand on mouse), muted silhouette
+    const post = Math.floor(hh(seed * 1.7 + 3) * 4), col = ['#2f4750', '#34505a', '#3b4a58', '#2c4045'][Math.floor(hh(seed * 2.3) * 4)];
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = 'rgba(190,225,225,.28)'; c.lineWidth = 1.2;
+    const lean = amp > .5 ? Math.sin(c.__t * 1.1 + seed) * 1.0 : 0, up3 = up ? 3 : 0;
+    const sh = [[26, 12, -2, -27, 11, 40], [24, 14, -6, -35, 11, 33], [28, 11, 2, -21, 11, 47], [26, 12, -2, -26, 11, 38]][post];
+    c.beginPath(); c.ellipse(0, sh[2], sh[0], sh[1], 0, 0, 6.3); c.fill(); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; for (const dx of [-17, 17]) { const hi = post === 3 && dx > 0 ? 4 : 0; c.beginPath(); c.moveTo(dx, -6); c.lineTo(dx * (post === 1 ? 1.05 : .75), -(sh[5]) - beat * 3 * (dx < 0 ? 1 : .6) - hi); c.stroke(); }
+    c.fillStyle = col; c.strokeStyle = 'rgba(190,225,225,.28)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(lean, sh[3] - up3, sh[4], 12, 0, 0, 6.3); c.fill(); c.stroke();
     c.restore();
   }
 

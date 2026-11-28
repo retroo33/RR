@@ -91,14 +91,14 @@ const S02E2 = (() => {
   }
 
   /* ---------- S02-5  Natee walks past the high partitions; the walls close in; typists stop as he passes ---------- */
-  const WALK = { t0: 72.11, t1: 79.63, x0: 330, cyc: .9 };
+  const WALK = { t0: 72.11, t1: 79.63, x0: 330, cyc: .9, stride: 26, gap: 1.5 };
   function nWalk(t, x, extra) {
-    const u = t - WALK.t0, st = nBase(t, Object.assign({ walk: 1, ph: (u * WALK.cyc) % 1, stride: 30, lean: .02, dir: .6, E: 'tiredPolite', look: [.35, .05], headTilt: .01 }, extra));
+    const u = t - WALK.t0, st = nBase(t, Object.assign({ walk: 1, ph: (u * WALK.cyc) % 1, stride: WALK.stride, lift: 38, lean: .02, dir: .55, E: 'tiredPolite', look: [.35, .05], headTilt: .01 }, extra));
     return st;
   }
   function nxAt(t) { const u = clamp((t - WALK.t0) / (WALK.t1 - WALK.t0)); return WALK.x0 + (t - WALK.t0) * WALK.cyc * 120 * (1 - .0); }
   function drawSqueeze(t) {
-    ensure(); const k = pk(t, WALK.t0, WALK.t1), z = 1.3 * (1 + .07 * k), nx = nxAt(t), cx = nx + 70, cy = 745;
+    ensure(); const k = pk(t, WALK.t0, WALK.t1), z = 1.3 * (1 + .07 * k), nx = nxAt(t), cx = nx, cy = 745;
     stripBG(cx, cy, z);
     O.drawPeople(ctx, CA.strip, t, { x0: cx - 420, x1: cx + 420, nx });
     windowLight(t, cx, cy);
@@ -106,11 +106,11 @@ const S02E2 = (() => {
     const st = nWalk(t, nx); const rig = N.draw(ctx, nx, SG, 1, st);
     ctx.restore();
     // foreground slabs close in (screen space, nearest layer)
-    const e = pk(t, 72.5, 78.6), xl = lerpf(-8, 175, e), xr = lerpf(728, 545, e);
-    ctx.save(); ctx.drawImage(CA.slab, xl - 170, 0, 170, 1280); ctx.save(); ctx.translate(xr, 0); ctx.scale(-1, 1); ctx.drawImage(CA.slab, 0, 0, 170, 1280); ctx.restore();
+    const e = pk(t, 72.5, 76.0), GAP = (ST.shoulderPx || 130) * WALK.gap / 2, xl = lerpf(-8, 360 - GAP, e), xr = lerpf(728, 360 + GAP, e);
+    ctx.save(); ctx.drawImage(CA.slab, xl - 170, 0, 170, 1280); ctx.save(); ctx.translate(xr, 0); ctx.scale(-1, 1); ctx.drawImage(CA.slab, -170, 0, 170, 1280); ctx.restore();
     const gl = ctx.createLinearGradient(xl, 0, xl + 70, 0); gl.addColorStop(0, 'rgba(35,60,66,.30)'); gl.addColorStop(1, 'rgba(35,60,66,0)'); ctx.fillStyle = gl; ctx.fillRect(xl, 0, 70, 1280);
-    const gr = ctx.createLinearGradient(xr, 0, xr - 70, 0); gr.addColorStop(0, 'rgba(35,60,66,.30)'); gr.addColorStop(1, 'rgba(35,60,66,0)'); ctx.fillStyle = gr; ctx.fillRect(xr - 70, 0, 70, 1280); ctx.restore();
-    ST.t = t; ST.shot = 5; ST.rig = rig; ST.cam = { cx, cy, z, e, nx };
+    const gr = ctx.createLinearGradient(xr, 0, xr + 70, 0); gr.addColorStop(0, 'rgba(35,60,66,.30)'); gr.addColorStop(1, 'rgba(35,60,66,0)'); ctx.fillStyle = gr; ctx.fillRect(xr, 0, 70, 1280); ctx.restore();
+    ST.t = t; ST.shot = 5; ST.rig = rig; ST.cam = { cx, cy, z, e, nx }; { const a = ST.toScreen(...rig.world(rig.shN)), b = ST.toScreen(...rig.world(rig.shF)); ST.shoulderPx = Math.abs(a[0] - b[0]) + 30 * z; ST.gapPx = xr - xl; }
   }
 
   /* ---------- S02-2  Natee smiles hello (N4 55.80-58.54); heads in the cubicles look up, then down ---------- */
@@ -147,12 +147,12 @@ const S02E2 = (() => {
     for (const c of CL) { groundShadow(c.x, SG, 70, .16); c.rig = c.m.draw(ctx, c.x, SG, 1, seatedSt(c, t)); }
     ctx.drawImage(CA.island, 0, 0, O.SW, 1280);   // desks in front of them (prop layer, no clip)
     windowLight(t, cx, cy);
-    ctx.restore(); ST.t = t; ST.shot = 3; ST.cam = { cx, cy, z };
+    ctx.restore(); ST.t = t; ST.shot = 3; ST.rig = CL[0].rig; ST.rigT = CL[1].rig; ST.rigO = CL[2].rig; ST.cam = { cx, cy, z };
   }
 
   /* ---------- S02-4  Ton walks up and shows the corner desk by the bin; Natee: "ขอบคุณครับ" ---------- */
   function drawPoint(t) {
-    ensure(); const k = pk(t, 67.14, 72.11), z = 1.15 * (1 + .06 * k), cx = 2460 + 20 * k, cy = 768;
+    ensure(); const k = pk(t, 67.14, 72.11), z = 1.15 * (1 + .06 * k), cx = 2395 + 20 * k, cy = 768;
     stripBG(cx, cy, z);
     O.drawPeople(ctx, CA.strip, t, { x0: cx - 380, x1: cx + 380, nx: null });
     windowLight(t, cx, cy);
