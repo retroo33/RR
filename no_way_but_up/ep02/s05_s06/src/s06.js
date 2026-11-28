@@ -7,8 +7,9 @@
    Reuses S02E2.H helpers + the S05 desk geometry (NATEE_PROPS6B chair/desk/laptop). No clip on any live character (the metal panel of S06-6 fills the whole frame).
    ===================================================================== */
 const S06E2 = (() => {
+  const clamp01 = v => Math.max(0, Math.min(1, v));
   const HX = S02E2.H, { N, NP, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, dust } = HX;
-  const OPT = (window.S06E2_OPT = window.S06E2_OPT || { k: .26, mb: 0 });
+  const OPT = (window.S06E2_OPT = window.S06E2_OPT || { k: .26, mb: .15 });
   try { const qs = new URLSearchParams(location.search); if (qs.get('k') != null) OPT.k = +qs.get('k'); if (qs.get('mb') != null) OPT.mb = +qs.get('mb'); } catch (e) {}
   const ST = (window.S06E2_STATE = {});
   ST.toScreen = (x, y) => [W / 2 + (x - ST.cam.cx) * ST.cam.z, H / 2 + (y - ST.cam.cy) * ST.cam.z];
@@ -50,8 +51,8 @@ const S06E2 = (() => {
 
   /* ---------- Natee at the desk (S06-3 slump) ---------- */
   const slumpState = t => {
-    const s = sst(237.2, 239.2, t), ex = sst(239.6, 241.2, t) * (1 - sst(241.2, 243.2, t)), br = 1 + ex * 1.4;
-    return nBase(t, Object.assign(N.POSE.typing(t), { dir: .5, lean: lerpf(.09, .36, s), pitch: lerpf(2, 8, s), headDrop: lerpf(0, 8, s), headFwd: lerpf(0, 5, s), headTilt: lerpf(0, .10, s), hN: [lerpf(52, 64, s), lerpf(-154, -134, s)], hF: [lerpf(72, 92, s), lerpf(-154, -134, s)], handN: 'flat', handF: 'flat',
+    const s = sst(237.2, 239.2, t), ex = sst(239.6, 241.2, t) * (1 - sst(241.2, 243.2, t)), br = 1 + ex * 1.4, sag = sst(239.6, 242.6, t);
+    return nBase(t, Object.assign(N.POSE.typing(t), { dir: .5, lean: lerpf(.09, .36, s) + .04 * sag, pitch: lerpf(2, 8, s) + 3 * sag, headDrop: lerpf(0, 12, s) + 3 * sag, headFwd: lerpf(0, 6, s), headTilt: lerpf(0, .12, s), hN: [lerpf(52, 60, s), lerpf(-154, -133, s)], hF: [lerpf(72, 128, s), lerpf(-154, -134, s)], handN: 'flat', handF: 'flat',
       E: N.exprMix(N.exprMix(N.EXPR.exhausted, N.EXPR.sadStill, .4), N.EXPR.tiredPolite, sst(241, 243.5, t) * .5), look: [.3, .9], breath: br, blink: (t % 3.4) < .14 ? Math.sin((t % 3.4) / .14 * Math.PI) : 0, mouth: 'mm' }));
   };
 
@@ -70,9 +71,12 @@ const S06E2 = (() => {
       // button panel (left) and floor indicator above the door: icons only (no numerals)
       c.fillStyle = '#2c3140'; rr(c, 64, 420, 64, 150, 8); c.fill(); c.strokeStyle = OL; c.lineWidth = 2; c.stroke();
       for (const [i, up] of [[0, 1], [1, 0]]) { c.fillStyle = '#d7dce6'; c.beginPath(); c.arc(96, 462 + i * 62, 20, 0, 6.3); c.fill(); c.stroke(); c.fillStyle = '#2c3140'; c.beginPath(); if (up) { c.moveTo(96, 452); c.lineTo(106, 470); c.lineTo(86, 470); } else { c.moveTo(96, 536); c.lineTo(106, 518); c.lineTo(86, 518); } c.closePath(); c.fill(); }
+      for (let x = 0; x < 520; x += 130) { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x + 6, 190, 118, GY - 200); c.strokeStyle = 'rgba(30,36,50,.35)'; c.lineWidth = 2; c.strokeRect(x + 6, 190, 118, GY - 200); c.fillStyle = 'rgba(255,255,255,.10)'; c.fillRect(x + 6, 190, 4, GY - 200); }   // brushed-metal wall panels with bevels
+      g = c.createLinearGradient(0, 154, 0, 330); g.addColorStop(0, 'rgba(255,240,205,.32)'); g.addColorStop(1, 'rgba(255,240,205,0)'); c.fillStyle = g; c.fillRect(110, 154, 400, 176);   // light strip spill
       // door frame on the right: lintel + jambs (leaves are drawn per frame)
       c.fillStyle = '#4a505e'; c.fillRect(520, 480, 300, 40); c.fillRect(508, 480, 18, GY - 480); c.fillRect(814, 480, 18, GY - 480);
-      c.fillStyle = '#1f2330'; rr(c, 620, 436, 100, 34, 6); c.fill(); c.strokeStyle = OL; c.stroke();                                              // floor indicator housing
+      c.fillStyle = '#1f2330'; rr(c, 620, 436, 100, 34, 6); c.fill(); c.strokeStyle = OL; c.stroke();
+      for (const [ax, up, a] of [[650, 1, .35], [690, 0, 1]]) { c.fillStyle = 'rgba(255,190,90,' + a + ')'; c.beginPath(); if (up) { c.moveTo(ax, 442); c.lineTo(ax + 12, 462); c.lineTo(ax - 12, 462); } else { c.moveTo(ax - 12, 444); c.lineTo(ax + 12, 444); c.lineTo(ax, 464); } c.closePath(); c.fill(); }   // lit floor indicator: down arrow bright                                              // floor indicator housing
     });
   }
   function hallway(c, bright) {   // what the open door shows at the office floor: window-lit hallway, gold light, (S06-5)
@@ -88,6 +92,8 @@ const S06E2 = (() => {
   const leaves = (c, open, over) => {   // two steel leaves of the door at x 526..814; open 0..1 slides them into the wall
     const w = 144, o = open * (w - 10);
     for (const [x0, dir] of [[526, -1], [670, 1]]) { const x = x0 + dir * o; c.save(); c.beginPath(); c.rect(526, 520, 288, GY - 520); c.clip(); const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#9aa3b2'); g.addColorStop(.5, '#cdd4df'); g.addColorStop(1, '#8c95a5'); c.fillStyle = g; c.fillRect(x, 520, w, GY - 520); c.strokeStyle = OL; c.lineWidth = 2.4; c.strokeRect(x, 520, w, GY - 520);
+      for (let q = 0; q < 26; q++) { c.fillStyle = 'rgba(255,255,255,' + (.05 + hh(q + x) * .06) + ')'; c.fillRect(x + 4 + q * 5.4, 520, 1.2, GY - 520); }
+      c.strokeStyle = 'rgba(40,46,60,.5)'; c.lineWidth = 2; c.strokeRect(x + 14, 560, w - 28, 180); c.strokeRect(x + 14, 770, w - 28, 190); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x + 14, 560, w - 28, 5);
       c.fillStyle = 'rgba(255,214,150,' + (.22 * over) + ')'; c.fillRect(x + 20, 540, 30, GY - 600); c.restore(); }
   };
   function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.lift = buildLift(RS * 1.4); ST.buildMs = Math.round(performance.now() - t0); } }
@@ -129,10 +135,11 @@ const S06E2 = (() => {
     const C = i === 5 ? { z, cx: LX + 10, cy: hw[1] + (.5 - .42) * 1280 / z } : { z, cx: i === 4 ? 520 : 540, cy: hw[1] + (.5 - .42) * 1280 / z };
     begin(C.cx, C.cy, C.z); ctx.drawImage(CA.lift, 0, 0, CA.lift.width, CA.lift.height, 0, 0, SW, SH);
     if (i !== 5) { ctx.save(); if (scene === 'hall') hallway(ctx); else lobby(ctx); ctx.restore(); leaves(ctx, open, i === 4 ? 1 : 0); }
-    const E = i === 5 ? (() => { const kk = OPT.k * sst(255.0, 255.8, t); const e = N.exprMix(N.EXPR.neutral, N.EXPR.happy, kk); e.blush = 0; e.bags = .25; e.m.c += OPT.mb * sst(255.0, 255.8, t); e.lid = [e.lid[0] + .06 * (kk / Math.max(OPT.k, .01)), e.lid[1]]; return e; })()
+    const E = i === 5 ? (() => { const kk = OPT.k * sst(255.0, 255.8, t); const e = N.exprMix(N.EXPR.neutral, N.EXPR.happy, kk); e.blush = 0; e.bags = .25; const sm = sst(255.0, 255.8, t); e.m.c += OPT.mb * sm; e.lid = [e.lid[0] * (1 - .9 * sm), e.lid[1]]; e.bl = [e.bl[0] - 1.2 * sm, e.bl[1] * (1 - .6 * sm), e.bl[2]]; e.br = [e.br[0] - 1.2 * sm, e.br[1] * (1 - .6 * sm), e.br[2]]; return e; })()
       : i === 4 ? N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .3 * k) : N.exprMix(N.exprMix(N.EXPR.neutral, N.EXPR.happy, OPT.k * (1 - sst(259, 263, t))), N.EXPR.resolute, .3 * sst(259, 264, t));
     const base = N.POSE[i === 5 ? 'standStill' : 'standBreath'](t);
     const st = nBase(t, Object.assign(base, { dir: i === 5 ? .0 : .55, E, mouth: i === 5 ? undefined : 'mm', look: i === 5 ? [0, .05] : [.7, -.05], breath: 1, blink: (t % 3.6) < .13 ? Math.sin((t % 3.6) / .13 * Math.PI) : 0 }));
+    if (i !== 5) { const cl = 1 - open; if (cl > .05) { ctx.save(); ctx.globalAlpha = .13 * cl; ctx.translate(2 * 525, 0); ctx.scale(-1, 1); N.draw(ctx, LX, GY, 1, nBase(t, Object.assign(N.POSE.standBreath(t), { dir: .55, E, mouth: 'mm', look: [.7, -.05], breath: 1, blink: 0 }))); ctx.restore(); } }   // faint reflection of Natee in the closed leaves
     ctx.save(); ctx.fillStyle = 'rgba(20,24,34,.25)'; ctx.beginPath(); ctx.ellipse(LX + 10, GY + 4, 70, 9, 0, 0, 6.3); ctx.fill(); ctx.restore();
     const rig = N.draw(ctx, LX, GY, 1, st);
     // gold light pouring in from the door side, a metal sheen on the wall
@@ -141,14 +148,35 @@ const S06E2 = (() => {
     ctx.restore(); ctx.restore();
     dust(t, 10, 120, 420, 520, 520, .22, 77); ST.rig = rig; ST.cam = C; return rig;
   }
+  const cursor = (c, x, y, press) => { c.save(); c.translate(x, y); c.scale(1 - .08 * press, 1 - .08 * press); c.fillStyle = '#fff'; c.strokeStyle = OL; c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 30); c.lineTo(8, 23); c.lineTo(14, 36); c.lineTo(20, 33); c.lineTo(14, 21); c.lineTo(24, 21); c.closePath(); c.fill(); c.stroke(); c.restore(); };
+  function shot_ui(t, i) {   // S06-1 upload click / S06-2 new row + tick: panel above, Natee's mouse hand below
+    const mv = i === 0 ? sst(231.5, 235.0, t) : 1, cl = i === 0 ? sst(235.30, 235.42, t) * (1 - sst(235.50, 235.62, t)) : 0;
+    const hx = NX + 96 + 16 * mv, hy = GY - 154, z = 2.2, C = { z, cx: hx - 20, cy: hy - (.60 - .5) * 1280 / z };
+    drawOffice(t, i, C, nBase(t, Object.assign(N.POSE.mouse(t), { dir: .45, hN: [96 + 16 * mv - 2 * cl, -154 + 2 * cl], E: 'resolute', look: [.3, .5], breath: 1, blink: (t % 3.2) < .13 ? Math.sin((t % 3.2) / .13 * Math.PI) : 0, mouth: 'mm' })));
+    ctx.save(); { const gg = ctx.createLinearGradient(0, 0, 0, H * .42); gg.addColorStop(0, 'rgba(28,22,38,.5)'); gg.addColorStop(1, 'rgba(28,22,38,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H * .42); } ctx.restore();
+    ctx.save(); uiPanel(ctx, 50, 50, 620, 440, { rows: i === 0 ? 2 : 3, ok: i === 1, fresh: i === 1, btn: i === 0 });
+    const bx = 50 + 310, by = 50 + 440 - 64;
+    if (i === 0) { const cxp = lerpf(560, bx, mv), cyp = lerpf(240, by, mv); if (cl > 0) { ctx.fillStyle = 'rgba(255,255,255,' + .3 * cl + ')'; rr(ctx, bx - 120, by - 28, 240, 56, 14); ctx.fill(); } cursor(ctx, cxp, cyp, cl); }
+    else { cursor(ctx, bx, by, 0); const tk = sst(235.8, 236.2, t); ctx.globalAlpha = tk; ctx.fillStyle = '#2f8a5a'; rr(ctx, 400, 8, 240, 36, 18); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(424, 26); ctx.lineTo(436, 37); ctx.lineTo(456, 16); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.7)'; rr(ctx, 468, 22, 130, 8, 4); ctx.fill(); }
+    ctx.restore(); ST.cam = C; ST.rig = null;
+  }
+  function shot_boss(t, i) {   // S06-4: folder list with an EMPTY sender column + the head of the team as a flat silhouette
+    const C = at(1.4, .5, 200); drawOffice(t, i, C, null);
+    ctx.save(); ctx.fillStyle = 'rgba(28,22,38,.58)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); uiPanel(ctx, 60, 180, 600, 420, { rows: 4 });
+    const pul = .5 + .5 * Math.sin(t * 2.2); ctx.strokeStyle = 'rgba(240,170,90,' + (.45 + .35 * pul) + ')'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); rr(ctx, 60 + 600 * .72 - 14, 180 + 98, 120, 4 * 52 + 20, 10); ctx.stroke(); ctx.setLineDash([]); ctx.restore();   // empty sender column marked
+    const k = pk(t, 244.6, 248.04), nod = Math.sin(clamp01((t - 245.4) / 1.6) * Math.PI) * .08, bx = 150, by = 940;   // silhouette: bust, bottom-left, one slow nod
+    ctx.save(); ctx.translate(bx, by); ctx.fillStyle = '#1c2236'; ctx.strokeStyle = '#10141f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-120, 0); ctx.bezierCurveTo(-118, -90, -80, -120, -34, -128); ctx.lineTo(-18, -150); ctx.lineTo(18, -150); ctx.lineTo(34, -128); ctx.bezierCurveTo(80, -120, 118, -90, 120, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(0, -150); ctx.rotate(nod); ctx.beginPath(); ctx.ellipse(0, -44, 38, 46, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.restore();
+    ST.cam = C; ST.rig = null;
+  }
   function draw(t, i) {
     ensure(); ST.t = t; ST.shot = i + 1;
     if (i === 2) { const C = at(1.9 * (1 + .05 * pk(t, 236.91, 244.6)), .46); const rig = drawOffice(t, i, C, slumpState(t)); ST.rig = rig; ST.cam = C; return; }
     if (i >= 4) return shot_lift(t, i);
-    // S06-1/2/4: office dimmed behind a big placeholder UI panel (stub for the next stage)
-    const C = at(1.4, .5, 200); drawOffice(t, i, C, i === 3 ? null : nBase(t, Object.assign(N.POSE.mouse(t), { dir: .45, E: 'resolute', look: [.3, .4] })));
-    ctx.save(); ctx.fillStyle = 'rgba(30,24,40,.55)'; ctx.fillRect(0, 0, W, H); ctx.restore();
-    ctx.save(); uiPanel(ctx, 60, 300, 600, 460, { rows: i === 0 ? 2 : 3, ok: i === 1, fresh: i === 1, btn: i === 0 }); ctx.restore(); ST.cam = C; ST.rig = null;
+    if (i === 3) return shot_boss(t, i);
+    return shot_ui(t, i);
   }
   return { draw, SHOTS_T, ST, OPT, NX, GY };
 })();
