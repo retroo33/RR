@@ -9,7 +9,8 @@
    Reuses helpers of S02E2.H. Character modules are drawn as-is (NATEE6B, TON1, OAT1, FAH2, LEAD1); nothing edited.
    ===================================================================== */
 const S07E2 = (() => {
-  const HX = S02E2.H, { N, NP, T, OA, FH, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, mouthKey, dust } = HX, LD = window.LEAD1;
+  let VIEW = null; const begin = (cx, cy, z) => { VIEW = { cx, cy, z }; return S02E2.H.begin(cx, cy, z); };
+  const HX = S02E2.H, { N, NP, T, OA, FH, O, pk, cl, lerpf, sst, hh, nBase, blinkK, mouthKey, dust } = HX, LD = window.LEAD1;
   const ST = (window.S07E2_STATE = {});
   ST.toScreen = (x, y) => [W / 2 + (x - ST.cam.cx) * ST.cam.z, H / 2 + (y - ST.cam.cy) * ST.cam.z];
   const OL = '#1c2232';
@@ -61,7 +62,7 @@ const S07E2 = (() => {
     const chip = (x, y, col, ink, al) => { c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x + 34, y + 34, 34, 0, 6.3); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(x + 34, y + 25, 11, 0, 6.3); c.fill(); c.beginPath(); c.ellipse(x + 34, y + 58, 20, 13, 0, Math.PI, 0); c.fill();
       c.fillStyle = ink; rr(c, x + 86, y + 12, 230, 24, 7); c.fill(); c.globalAlpha = al * .55; rr(c, x + 86, y + 44, 150, 14, 5); c.fill(); c.restore(); };
     const gx = 110, gy = 640;
-    if (ghost) { chip(gx + 20, gy + 14, '#8fc9f2', '#5f8fb8', .42); c.save(); c.strokeStyle = 'rgba(190,60,60,.75)'; c.lineWidth = 5; c.beginPath(); c.moveTo(gx + 20 + 80, gy + 14 + 40); c.lineTo(gx + 20 + 340, gy + 14 + 28); c.stroke(); c.restore(); }
+    if (ghost) { chip(gx + 30, gy + 26, '#8fc9f2', '#4f7fae', .7); c.save(); c.strokeStyle = 'rgba(205,50,50,.92)'; c.lineWidth = 8; c.beginPath(); c.moveTo(gx + 30 + 70, gy + 26 + 46); c.lineTo(gx + 30 + 350, gy + 26 + 24); c.stroke(); c.restore(); }
     chip(gx, gy, '#7bd08a', '#24553a', 1);
     c.fillStyle = '#9db0cf'; c.beginPath(); c.arc(1170, 730, 7, 0, 6.3); c.fill();
     return cv;
@@ -197,9 +198,9 @@ const S07E2 = (() => {
     c.globalAlpha = a; c.drawImage(sp.body, -sp.Wc / 2, -(sp.Hc - 20), sp.Wc, sp.Hc); c.restore();
   }
   // a real-colour cached sprite of Natee (far shot, S07-7)
-  function nateeSprite(scale) {
-    const key = 'nat' + scale + '@' + RS, K = Math.max(2, RS * 1.6); let sp = SPR[key]; if (sp) return sp;
-    const Wc = 320, Hc = 460, [cv, g] = mk(Wc, Hc, K); N.draw(g, Wc / 2, Hc - 20, scale, nBase(0, Object.assign(N.POSE.sitChair(0), { dir: .5, E: N.exprMix(N.EXPR.sadStill, N.EXPR.betrayed, .4), look: [.1, .8], blink: 0, mouth: 'mm', props: { F: [NP.chair()] } })));
+  function nateeSprite(scale, ex, tag) {
+    const key = 'nat' + scale + (tag || '') + '@' + RS, K = Math.max(2, RS * 1.6); let sp = SPR[key]; if (sp) return sp;
+    const Wc = 320, Hc = 460, [cv, g] = mk(Wc, Hc, K); N.draw(g, Wc / 2, Hc - 20, scale, nBase(0, Object.assign(N.POSE.sitChair(0), { dir: .5, E: N.exprMix(N.EXPR.sadStill, N.EXPR.betrayed, .4), look: [.1, .8], blink: 0, mouth: 'mm', props: { F: [NP.chair()] } }, ex || {})));
     return (SPR[key] = { cv, Wc, Hc });
   }
 
@@ -223,7 +224,9 @@ const S07E2 = (() => {
     [CA.insideA, CA.insideB] = buildInside(k); CA.tback = buildTableBack(k); CA.tfront = buildTableFront(k); CA.slide = buildSlide(RS * 1.1, OPT.ghost !== 0); CA.slide0 = buildSlide(RS * 1.1, false);
     ST.buildMs = Math.round(performance.now() - t0);
   }
-  const drawCached = (cv) => ctx.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, RW, RH);
+  const viewRect = () => { if (!VIEW) return [0, 0, RW, RH]; const hw = 360 / VIEW.z + 90, hh2 = 640 / VIEW.z + 90, x0 = Math.max(0, VIEW.cx - hw), y0 = Math.max(0, VIEW.cy - hh2), x1 = Math.min(RW, VIEW.cx + hw), y1 = Math.min(RH, VIEW.cy + hh2); return [x0, y0, x1 - x0, y1 - y0]; };   // only the visible part of a big cache is blitted
+  const blit = (cv) => { const [x, y, w, h] = viewRect(), kx = cv.width / RW, ky = cv.height / RH; if (w > 0 && h > 0) ctx.drawImage(cv, x * kx, y * ky, w * kx, h * ky, x, y, w, h); };
+  const drawCached = blit;
 
   function drawSlide(c, ghost) {   // slide cached canvas mapped onto the screen parallelogram (affine; verticals stay vertical)
     const q = scrQuad(), cv = ghost === false ? CA.slide0 : CA.slide; c.save();
@@ -257,20 +260,20 @@ const S07E2 = (() => {
     ensure(); drawCached(CA.insideA); passer(t); drawCached(CA.insideB); const on = o && o.on !== undefined ? o.on : 1;
     // slide + glare
     drawSlide(ctx, o && o.ghost); beam(ctx, t, on); projector(ctx, on);
-    ctx.drawImage(CA.tback, 0, 0, CA.tback.width, CA.tback.height, 0, 0, RW, RH); tableItems(ctx);
+    blit(CA.tback); tableItems(ctx);
   }
   function drawInsideFront(t) {
-    ctx.drawImage(CA.tfront, 0, 0, CA.tfront.width, CA.tfront.height, 0, 0, RW, RH);
+    blit(CA.tfront);
     // cups/bottles standing on the near edge are drawn here (in front of the apron top) - kept off faces
     lights(t, 1); nearlyDark(ctx, .18);
   }
 
   /* S07-2  slide: Oat beside the screen, the new owner chip + struck-through ghost chip */
   function shot2(t) {
-    const k = pk(t, 273.06, 278.80), z = 1.75 * (1 + .06 * k), q = scrQuad(), ox = q.bl[0] - 215, oy = q.bl[1] + 255, cxs = ox + 175, cys = (q.tl[1] + q.bl[1]) / 2 + 95;
+    const k = pk(t, 273.06, 278.80), z = 1.5 * (1 + .05 * k), q = scrQuad(), ox = q.bl[0] - 215, oy = q.bl[1] + 255, cxs = ox + 150, cys = (q.tl[1] + q.bl[1]) / 2 + 190;
     begin(cxs, cys, z); drawInsideBase(t, { on: sst(273.4, 273.9, t), ghost: true });
     // Oat stands west of the screen, turned to it (right): he has just opened the first slide; open palm toward the slide, below the chin
-    const so = nBase(t, Object.assign(OA.POSE.standBreath(t), { fw: 1, dir: .5, E: OA.exprMix(OA.EXPR.neutral, OA.EXPR.smug, .6), look: [.7, -.05], mouth: 'mm', blink: blinkK(t, 8), hair: 'A', hNr: [66, 40], handN: 'open', hFr: [-4, 98] }));
+    const so = nBase(t, Object.assign(OA.POSE.standBreath(t), { fw: 1, dir: .5, E: OA.exprMix(OA.EXPR.neutral, OA.EXPR.smug, .6), look: [.7, -.05], mouth: 'mm', blink: blinkK(t, 8), hair: 'A' }));
     OA.draw(ctx, ox, oy, 1, so); drawInsideFront(t); ctx.restore(); dust(t, 12, 20, 300, 680, 700, .18, 31); ST.t = t; ST.shot = 2; ST.cam = { cx: cxs, cy: cys, z };
   }
   /* S07-5  Ton + Fah glance left toward Natee (2 live) */
@@ -283,20 +286,23 @@ const S07E2 = (() => {
     drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 41); ST.t = t; ST.shot = 5; ST.cam = { cx, cy, z };
   }
   /* S07-6  Natee, half-raised hand */
+  const H6X = +(OPT.hx || 96), H6Y = +(OPT.hy || 20);
   function shot6(t) {
-    const k = pk(t, 287.41, 294.05), z = 1.85 * (1 + .06 * k), head = NATEE_FY - 228, cx = SEAT.natee + 120, cy = zFor(head, z, .42);
+    const k = pk(t, 287.41, 294.05), z = 1.85 * (1 + .06 * k), head = NATEE_FY - 228, cx = SEAT.natee + 70, cy = zFor(head, z, .42);
     begin(cx, cy, z); drawInsideBase(t); farPeople(t);
     const up = sst(288.4, 289.6, t) * (1 - sst(290.4, 291.6, t)), E = N.exprMix(N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, sst(289.0, 292.0, t)), N.EXPR.painHold, .15 * sst(290.4, 291.8, t));
-    const hand = [lerpf(34, 64, up), lerpf(90, 36, up)];
+    const hand = [lerpf(34, H6X, up), lerpf(90, H6Y, up)];
     natee(t, { E, look: [lerpf(.4, .2, sst(291.6, 292.6, t)), lerpf(.3, .8, sst(290.8, 292.2, t))], hNr: hand, handN: up > .15 ? 'open' : 'relax', pitch: 2 * sst(291, 293, t) });
     drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 51); ST.t = t; ST.shot = 6; ST.cam = { cx, cy, z };
   }
   /* S07-9  two-shot: Ton (right, faces left) + Natee (left, faces right) */
   function shot9(t) {
-    const k = pk(t, 304.67, 311.12), z = 1.3 * (1 + .06 * k), tonX = SEAT.ton, cx = (SEAT.natee + tonX) / 2 + 10, cy = zFor(FY - 228, z, .435);
+    const k = pk(t, 304.67, 311.12), z = 1.15 * (1 + .05 * k), tonX = SEAT.ton, cx = (SEAT.natee + tonX) / 2 + 10, cy = zFor(FY - 228, z, .435);
     begin(cx, cy, z); drawInsideBase(t); farPeople(t, ['ton', 'staffA']);
     const turn = sst(304.7, 304.95, t), mt = mouthKey(t, 'ต้น'), mn = (t >= 310.04 && t < 310.52) ? 'ah' : (t >= 310.52 && t < 310.72) ? 'mm' : null;
-    natee(t, { E: N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, .4), look: [.7, .1], mouth: mn || 'mm' });
+    // plan (a): Natee is a cached colour sprite during T4, live only for N7 (and the breath of a sprite is a tiny scaleY)
+    if (t >= 309.8) natee(t, { E: N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, .4), look: [.7, .1], mouth: mn || 'mm' });
+    else { const sp = nateeSprite(1, { E: N.exprMix(N.EXPR.tiredPolite, N.EXPR.betrayed, .4), look: [.7, .1] }, 's9'); ctx.save(); ctx.translate(SEAT.natee, NATEE_FY); ctx.scale(1, 1 + .005 * Math.sin(t * 1.6)); ctx.drawImage(sp.cv, -sp.Wc / 2, -(sp.Hc - 20), sp.Wc, sp.Hc); ctx.restore(); }
     T.draw(ctx, tonX, FY, 1, seatedLive(T, t, { fw: turn > .5 ? -1 : 1, dir: .5, E: T.exprMix(T.EXPR.poise, T.EXPR.fakeSmile, .5), look: [-.5, .1], mouth: mt || 'mm' }));
     drawInsideFront(t); ctx.restore(); dust(t, 10, 20, 300, 680, 700, .20, 61); ST.t = t; ST.shot = 9; ST.cam = { cx, cy, z };
   }
@@ -337,9 +343,9 @@ const S07E2 = (() => {
     row([['lead', 215, 'A'], ['oat', 320, 'A'], ['ton', 425, 'A']], 862, SC * .92);
     row([['fah', 262, 'A'], ['lead', 372, 'B'], ['ton', 482, 'A']], 905, SC);
     // Natee, small, in real colour (a cached sprite of NATEE6B), in the projector's shadow pocket at the west end (right of the frame)
-    { const sp = nateeSprite(SC); c.save(); c.translate(715, 905); c.scale(-1, 1); c.drawImage(sp.cv, -sp.Wc / 2, -(sp.Hc - 20), sp.Wc, sp.Hc); c.restore(); }
+    { const sp = nateeSprite(SC); c.save(); c.shadowColor = 'rgba(255,255,255,.55)'; c.shadowBlur = 14; c.translate(715, 905); c.scale(-1, 1); c.drawImage(sp.cv, -sp.Wc / 2, -(sp.Hc - 20), sp.Wc, sp.Hc); c.restore(); }
     // soft shadow pocket from the projector body/bracket: a gradient well over his seat and the wall behind (never a hard box)
-    c.save(); g = c.createRadialGradient(715, 760, 20, 715, 760, 230); g.addColorStop(0, 'rgba(14,26,50,.38)'); g.addColorStop(.7, 'rgba(14,26,50,.18)'); g.addColorStop(1, 'rgba(14,26,50,0)'); c.fillStyle = g; c.fillRect(440, 420, 420, 600); c.restore();
+    c.save(); g = c.createRadialGradient(715, 760, 20, 715, 760, 230); g.addColorStop(0, 'rgba(14,26,50,.20)'); g.addColorStop(.7, 'rgba(14,26,50,.09)'); g.addColorStop(1, 'rgba(14,26,50,0)'); c.fillStyle = g; c.fillRect(440, 420, 420, 600); c.restore();
     projector7(c, L7);
     // frosted film over the lower part (semi-transparent: table, legs and chairs only as faint shapes)
     g = c.createLinearGradient(0, 800, 0, RY1); g.addColorStop(0, 'rgba(232,240,250,.80)'); g.addColorStop(1, 'rgba(210,222,238,.93)'); c.fillStyle = g; c.fillRect(RX0, 800, RX1 - RX0, RY1 - 800);
