@@ -1,0 +1,155 @@
+/* =====================================================================
+   NO WAY BUT UP EP.02 — S06 "ทะลุเล็ก" (231.00–268.00) · TEST-FRAME STAGE (s05_s06_test_1).
+   Approved card: ep02/s05_s06/S06_SCENE_PLAN_CARD.md (Bell: lift floor indicator = icons only, no numerals; option A = Natee stays in the lift to the end).
+   Coded: dawn office (S06-1/2/3/4), the lift set (S06-5/6/7). Natee = NATEE6B (module untouched), head-of-team = LEAD1 flat silhouette (S06-4).
+   S06-1/2/4 UI = placeholder tokens only (no real text). S06-6 smallSmile = exprMix(neutral, happy, k) then blush/bags/lid tweaks (no module change).
+   Stage option: window.S06E2_OPT = { k: .26 } (query ?k=.22 .. .30) — strength of the small smile.
+   Reuses S02E2.H helpers + the S05 desk geometry (NATEE_PROPS6B chair/desk/laptop). No clip on any live character (the metal panel of S06-6 fills the whole frame).
+   ===================================================================== */
+const S06E2 = (() => {
+  const HX = S02E2.H, { N, NP, O, begin, pk, cl, lerpf, sst, hh, nBase, blinkK, dust } = HX;
+  const OPT = (window.S06E2_OPT = window.S06E2_OPT || { k: .26, mb: 0 });
+  try { const qs = new URLSearchParams(location.search); if (qs.get('k') != null) OPT.k = +qs.get('k'); if (qs.get('mb') != null) OPT.mb = +qs.get('mb'); } catch (e) {}
+  const ST = (window.S06E2_STATE = {});
+  ST.toScreen = (x, y) => [W / 2 + (x - ST.cam.cx) * ST.cam.z, H / 2 + (y - ST.cam.cy) * ST.cam.z];
+  const OL = '#2a2433', rr = O.rr;
+  const SW = 1100, SH = 1500, GY = 1000, NX = 270, DT = GY - 142;
+  const SHOTS_T = [[231.00, 235.73, 'upload'], [235.73, 236.91, 'ok'], [236.91, 244.60, 'slump'], [244.60, 248.04, 'boss'], [248.04, 255.00, 'lift_open'], [255.00, 257.61, 'mirror'], [257.61, 268.00, 'down']];
+  const layer = (w, h, k, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const x = c.getContext('2d'); x.scale(k, k); x.lineJoin = 'round'; x.lineCap = 'round'; fn(x); return c; };
+  const CA = { rs: 0 };
+
+  /* ---------- dawn office (cached) ---------- */
+  function buildOffice(k) {
+    return layer(SW, SH, k, c => {
+      let g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#3b3f5e'); g.addColorStop(.5, '#5b5a74'); g.addColorStop(1, '#7d7280'); c.fillStyle = g; c.fillRect(0, 0, SW, GY - 60);
+      g = c.createLinearGradient(0, GY - 60, 0, SH); g.addColorStop(0, '#5e5a68'); g.addColorStop(1, '#3a3844'); c.fillStyle = g; c.fillRect(0, GY - 60, SW, SH - GY + 60);
+      c.fillStyle = '#57536a'; c.fillRect(0, GY - 60, SW, 18);
+      for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(160,150,150,.35)'; rr(c, 40 + i * 190, 60, 150, 54, 4); c.fill(); }
+      const WX = 40, WY = 230, WW = 380, WH = 500;                                                      // big window: navy -> gold horizon
+      g = c.createLinearGradient(0, WY, 0, WY + WH); g.addColorStop(0, '#26335f'); g.addColorStop(.55, '#7a6f9a'); g.addColorStop(.85, '#f0b46a'); g.addColorStop(1, '#ffd89a'); c.fillStyle = g; c.fillRect(WX, WY, WW, WH);
+      for (let i = 0; i < 14; i++) { const bw = 26 + hh(i) * 34, bh = 50 + hh(i + 9) * 130, bx = WX + 4 + i * (WW / 14); c.fillStyle = i % 3 ? '#3a3858' : '#46405e'; c.fillRect(bx, WY + WH - bh, bw, bh); }
+      c.strokeStyle = '#4b4560'; c.lineWidth = 6; c.strokeRect(WX, WY, WW, WH); c.lineWidth = 4; c.beginPath(); c.moveTo(WX + WW / 2, WY); c.lineTo(WX + WW / 2, WY + WH); c.moveTo(WX, WY + WH * .55); c.lineTo(WX + WW, WY + WH * .55); c.stroke();
+      c.fillStyle = '#6a6278'; c.fillRect(WX - 8, WY + WH, WW + 16, 10);
+      for (let i = 0; i < 4; i++) {
+        const px = 470 + i * 150, ph = 190 + hh(i + 3) * 30; c.fillStyle = '#6f6b82'; c.strokeStyle = OL; c.lineWidth = 2; rr(c, px, GY - 60 - ph, 128, ph, 3); c.fill(); c.stroke();
+        c.fillStyle = '#8a8296'; c.fillRect(px - 6, GY - 110, 140, 10); c.fillStyle = '#2b3146'; rr(c, px + 36, GY - 200, 56, 44, 3); c.fill(); c.strokeStyle = '#4a5270'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#7a8098'; c.fillRect(px + 60, GY - 156, 8, 46);
+        O.sticky(c, px + 20 + hh(i) * 60, GY - 190 + hh(i + 2) * 20, 12, 12, ['#d6bf6a', '#d68aa2', '#7ab0c8'][i % 3], (hh(i + 5) - .5) * .4);
+      }
+      c.fillStyle = '#6a6278'; for (let i = 0; i < 9; i++) c.fillRect(0, GY + i * 56, SW, 1.5);
+      c.fillStyle = '#8a7358'; c.strokeStyle = OL; c.lineWidth = 2.6; rr(c, NX + 178, DT, 190, 9, 2); c.fill(); c.stroke(); c.fillStyle = '#6f5c46'; rr(c, NX + 354, DT + 9, 8, 133, 2); c.fill(); c.stroke();
+      // the four mugs of S05 still on the desk, folders down to one
+      const mug = (x, i) => { c.save(); c.translate(x, DT); c.lineWidth = 2; c.strokeStyle = OL; c.fillStyle = 'rgba(90,60,40,.28)'; c.beginPath(); c.ellipse(0, 1, 20, 4.2, 0, 0, 6.3); c.fill(); c.fillStyle = ['#e9e4d8', '#d8dfe6', '#eadfce', '#dcd6e0'][i]; c.beginPath(); c.roundRect(-13, -30, 26, 30, [3, 3, 6, 6]); c.fill(); c.stroke(); c.beginPath(); c.arc(13, -17, 8, -1.2, 1.2); c.lineWidth = 3.2; c.stroke(); c.restore(); };
+      for (let i = 0; i < 4; i++) mug(NX + 196 + i * 34, i);
+      O.plant && 0;
+    });
+  }
+  const shafts = (t, a) => {   // gold light shafts from the window across floor + wall (slow drift, additive)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const x0 = 70 + i * 120 + Math.sin(t * .2 + i) * 6, g = ctx.createLinearGradient(x0, 400, x0 + 300, 1150); g.addColorStop(0, 'rgba(255,200,120,' + (.20 * a) + ')'); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, 330); ctx.lineTo(x0 + 70, 330); ctx.lineTo(x0 + 520, 1180); ctx.lineTo(x0 + 300, 1180); ctx.closePath(); ctx.fill(); }
+    const g = ctx.createRadialGradient(230, 640, 20, 230, 640, 420); g.addColorStop(0, 'rgba(255,205,130,' + (.20 * a) + ')'); g.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = g; ctx.fillRect(0, 200, 700, 900); ctx.restore();
+  };
+
+  /* ---------- Natee at the desk (S06-3 slump) ---------- */
+  const slumpState = t => {
+    const s = sst(237.2, 239.2, t), ex = sst(239.6, 241.2, t) * (1 - sst(241.2, 243.2, t)), br = 1 + ex * 1.4;
+    return nBase(t, Object.assign(N.POSE.typing(t), { dir: .5, lean: lerpf(.09, .36, s), pitch: lerpf(2, 8, s), headDrop: lerpf(0, 8, s), headFwd: lerpf(0, 5, s), headTilt: lerpf(0, .10, s), hN: [lerpf(52, 64, s), lerpf(-154, -134, s)], hF: [lerpf(72, 92, s), lerpf(-154, -134, s)], handN: 'flat', handF: 'flat',
+      E: N.exprMix(N.exprMix(N.EXPR.exhausted, N.EXPR.sadStill, .4), N.EXPR.tiredPolite, sst(241, 243.5, t) * .5), look: [.3, .9], breath: br, blink: (t % 3.4) < .14 ? Math.sin((t % 3.4) / .14 * Math.PI) : 0, mouth: 'mm' }));
+  };
+
+  /* ---------- lift (cached) ---------- */
+  function buildLift(k) {
+    return layer(SW, SH, k, c => {
+      // interior: brushed steel back wall, floor, ceiling strip; the door opening is on the RIGHT (x 520..820)
+      let g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#6b7280'); g.addColorStop(.5, '#a8b0bc'); g.addColorStop(1, '#8c94a2'); c.fillStyle = g; c.fillRect(0, 0, SW, GY);
+      for (let i = 0; i < 210; i++) { c.fillStyle = 'rgba(255,255,255,' + (.03 + hh(i) * .05) + ')'; c.fillRect(i * 5.2, 0, 1.2, GY); c.fillStyle = 'rgba(30,36,50,' + (.02 + hh(i + 3) * .04) + ')'; c.fillRect(i * 5.2 + 2, 0, 1, GY); }   // brushed grain
+      g = c.createLinearGradient(0, GY, 0, SH); g.addColorStop(0, '#5a5f6c'); g.addColorStop(1, '#2e313a'); c.fillStyle = g; c.fillRect(0, GY, SW, SH - GY);
+      c.strokeStyle = '#3c414e'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, GY); c.lineTo(SW, GY); c.stroke();
+      c.fillStyle = '#d9dde6'; rr(c, 120, 120, 380, 34, 6); c.fill(); c.strokeStyle = OL; c.lineWidth = 2; c.stroke();                           // ceiling light strip (steady)
+      c.strokeStyle = 'rgba(40,46,60,.6)'; c.lineWidth = 3; for (const x of [250, 520]) { c.beginPath(); c.moveTo(x, 170); c.lineTo(x, GY); c.stroke(); }  // panel seams
+      c.strokeStyle = '#59606e'; c.lineWidth = 12; c.beginPath(); c.moveTo(40, GY - 300); c.lineTo(500, GY - 300); c.stroke(); c.strokeStyle = '#cfd6e2'; c.lineWidth = 6; c.beginPath(); c.moveTo(40, GY - 302); c.lineTo(500, GY - 302); c.stroke();   // hand rail
+      for (const x of [60, 480]) { c.fillStyle = '#59606e'; c.fillRect(x - 5, GY - 300, 10, 30); }
+      // button panel (left) and floor indicator above the door: icons only (no numerals)
+      c.fillStyle = '#2c3140'; rr(c, 64, 420, 64, 150, 8); c.fill(); c.strokeStyle = OL; c.lineWidth = 2; c.stroke();
+      for (const [i, up] of [[0, 1], [1, 0]]) { c.fillStyle = '#d7dce6'; c.beginPath(); c.arc(96, 462 + i * 62, 20, 0, 6.3); c.fill(); c.stroke(); c.fillStyle = '#2c3140'; c.beginPath(); if (up) { c.moveTo(96, 452); c.lineTo(106, 470); c.lineTo(86, 470); } else { c.moveTo(96, 536); c.lineTo(106, 518); c.lineTo(86, 518); } c.closePath(); c.fill(); }
+      // door frame on the right: lintel + jambs (leaves are drawn per frame)
+      c.fillStyle = '#4a505e'; c.fillRect(520, 480, 300, 40); c.fillRect(508, 480, 18, GY - 480); c.fillRect(814, 480, 18, GY - 480);
+      c.fillStyle = '#1f2330'; rr(c, 620, 436, 100, 34, 6); c.fill(); c.strokeStyle = OL; c.stroke();                                              // floor indicator housing
+    });
+  }
+  function hallway(c, bright) {   // what the open door shows at the office floor: window-lit hallway, gold light, (S06-5)
+    let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#f6d9a2'); g.addColorStop(1, '#c79a64'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
+    g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, 'rgba(255,240,200,.9)'); g.addColorStop(1, 'rgba(255,214,150,.0)'); c.fillStyle = g; c.fillRect(580, 540, 190, 260);          // window glare
+    c.fillStyle = '#b8895a'; c.fillRect(526, GY - 40, 288, 40);
+  }
+  function lobby(c) {   // ground floor: glass doors + morning gold + street (S06-7)
+    let g = c.createLinearGradient(0, 520, 0, GY); g.addColorStop(0, '#fff0c8'); g.addColorStop(.6, '#ffd89a'); g.addColorStop(1, '#d8a66a'); c.fillStyle = g; c.fillRect(526, 520, 288, GY - 520);
+    c.fillStyle = 'rgba(130,100,70,.35)'; c.fillRect(526, GY - 120, 288, 120); c.fillStyle = 'rgba(70,60,70,.5)'; for (let i = 0; i < 5; i++) c.fillRect(540 + i * 55, GY - 210 - hh(i) * 60, 36, 90 + hh(i) * 60);
+    c.strokeStyle = '#3a3f4e'; c.lineWidth = 8; c.strokeRect(540, 540, 260, GY - 560); c.beginPath(); c.moveTo(670, 540); c.lineTo(670, GY - 20); c.stroke();
+  }
+  const leaves = (c, open, over) => {   // two steel leaves of the door at x 526..814; open 0..1 slides them into the wall
+    const w = 144, o = open * (w - 10);
+    for (const [x0, dir] of [[526, -1], [670, 1]]) { const x = x0 + dir * o; c.save(); c.beginPath(); c.rect(526, 520, 288, GY - 520); c.clip(); const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#9aa3b2'); g.addColorStop(.5, '#cdd4df'); g.addColorStop(1, '#8c95a5'); c.fillStyle = g; c.fillRect(x, 520, w, GY - 520); c.strokeStyle = OL; c.lineWidth = 2.4; c.strokeRect(x, 520, w, GY - 520);
+      c.fillStyle = 'rgba(255,214,150,' + (.22 * over) + ')'; c.fillRect(x + 20, 540, 30, GY - 600); c.restore(); }
+  };
+  function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.lift = buildLift(RS * 1.4); ST.buildMs = Math.round(performance.now() - t0); } }
+
+  /* ---------- placeholder UI (tokens only; sender column left EMPTY on purpose) ---------- */
+  function uiPanel(c, x, y, w, h, o) {
+    c.save(); c.translate(x, y); c.fillStyle = '#eef1f6'; c.strokeStyle = OL; c.lineWidth = 3; rr(c, 0, 0, w, h, 12); c.fill(); c.stroke(); c.fillStyle = '#d5dae6'; rr(c, 0, 0, w, 44, [12, 12, 0, 0]); c.fill();
+    for (let i = 0; i < 3; i++) { c.fillStyle = ['#d98a8a', '#d9c07a', '#8ac49a'][i]; c.beginPath(); c.arc(22 + i * 22, 22, 6, 0, 6.3); c.fill(); }
+    c.font = '600 15px sans-serif'; c.fillStyle = '#4a5368'; c.fillText('[COL_1]', 24, 82); c.fillText('[COL_2]', w * .42, 82); c.fillText('[COL_3]', w * .72, 82); c.strokeStyle = '#b8c0d0'; c.lineWidth = 2; c.beginPath(); c.moveTo(14, 94); c.lineTo(w - 14, 94); c.stroke();
+    const rows = o.rows || 3; for (let i = 0; i < rows; i++) { const ry = 112 + i * 52, nw = i === 0 && o.fresh ? 1 : 1; c.fillStyle = i === 0 && o.fresh ? 'rgba(120,200,150,.22)' : 'rgba(0,0,0,0)'; c.fillRect(10, ry - 8, w - 20, 46);
+      c.fillStyle = '#7d9ac8'; rr(c, 24, ry, 22, 26, 3); c.fill(); c.fillStyle = '#9aa6bd'; rr(c, 58, ry + 6, 60 + hh(i) * 40, 12, 3); c.fill(); rr(c, w * .42, ry + 6, 46 + hh(i + 3) * 30, 12, 3); c.fill();
+      c.strokeStyle = '#c4ccdc'; c.lineWidth = 1.6; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(w * .72, ry + 22); c.lineTo(w * .72 + 96, ry + 22); c.stroke(); c.setLineDash([]); }       // sender cell = empty dashed line
+    if (o.ok) { c.fillStyle = '#2f8a5a'; c.font = '700 40px sans-serif'; c.fillText('✓', w - 64, 150); c.font = '600 14px sans-serif'; c.fillText('[UPLOAD_OK]', w - 118, 176); }
+    if (o.btn) { const bx = w * .5 - 120, by = h - 92; c.fillStyle = '#3f6fd6'; rr(c, bx, by, 240, 56, 14); c.fill(); c.strokeStyle = OL; c.stroke(); c.fillStyle = '#fff'; c.font = '700 18px sans-serif'; c.fillText('[UPLOAD_BTN]', bx + 52, by + 35); }
+    c.restore();
+  }
+
+  const HEAD = () => [NX + 13, GY - 227];
+  const at = (z, hy, dx) => { const h = HEAD(); return { z, cx: h[0] + (dx == null ? 26 : dx), cy: h[1] + (.5 - hy) * 1280 / z }; };
+
+  /* ---------- shots ---------- */
+  function drawOffice(t, i, C, nst) {
+    begin(C.cx, C.cy, C.z); ctx.drawImage(CA.off, 0, 0, CA.off.width, CA.off.height, 0, 0, SW, SH);
+    ctx.save(); ctx.translate(NX, GY); const f = { fw: 1 }; NP.chair()(ctx, f); NP.desk()(ctx, f); ctx.restore();
+    if (i === 2) { ctx.save(); ctx.translate(NX + 120, DT); ctx.fillStyle = '#aab1bd'; ctx.strokeStyle = OL; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(70, -2); ctx.lineTo(84, -9); ctx.lineTo(14, -9); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8c94a2'; ctx.fillRect(0, -2, 70, 4); ctx.strokeRect(0, -2, 70, 4); ctx.restore(); } else { ctx.save(); ctx.translate(NX, GY); NP.laptop()(ctx, f); ctx.restore(); }
+    let rig = null; if (nst) rig = N.draw(ctx, NX, GY, 1, nst);
+    shafts(t, lerpf(.7, 1, pk(t, 231, 268))); ctx.restore();
+    dust(t, 16, 120, 420, 520, 520, .26, 91); return rig;
+  }
+  function drawLift(t, i, C, mode) {
+    begin(C.cx, C.cy, C.z); ctx.drawImage(CA.lift, 0, 0, CA.lift.width, CA.lift.height, 0, 0, SW, SH);
+    return C;
+  }
+  function shot_lift(t, i) {
+    const k = pk(t, SHOTS_T[i][0], SHOTS_T[i][1]); const LX = 380, hw = [LX, GY - 311];
+    let open = 0, scene = 'hall';
+    if (i === 4) open = sst(248.2, 249.6, t); else if (i === 5) open = 0; else { open = t < 259.0 ? 0 : t < 262.0 ? 0 : sst(262.2, 263.8, t); scene = 'lobby'; }
+    const z = i === 4 ? 1.55 * (1 + .08 * k) : i === 5 ? 2.6 * (1 + .07 * k) : 1.5 * (1 - .04 * k);
+    const C = i === 5 ? { z, cx: LX + 10, cy: hw[1] + (.5 - .42) * 1280 / z } : { z, cx: i === 4 ? 520 : 540, cy: hw[1] + (.5 - .42) * 1280 / z };
+    begin(C.cx, C.cy, C.z); ctx.drawImage(CA.lift, 0, 0, CA.lift.width, CA.lift.height, 0, 0, SW, SH);
+    if (i !== 5) { ctx.save(); if (scene === 'hall') hallway(ctx); else lobby(ctx); ctx.restore(); leaves(ctx, open, i === 4 ? 1 : 0); }
+    const E = i === 5 ? (() => { const kk = OPT.k * sst(255.0, 255.8, t); const e = N.exprMix(N.EXPR.neutral, N.EXPR.happy, kk); e.blush = 0; e.bags = .25; e.m.c += OPT.mb * sst(255.0, 255.8, t); e.lid = [e.lid[0] + .06 * (kk / Math.max(OPT.k, .01)), e.lid[1]]; return e; })()
+      : i === 4 ? N.exprMix(N.EXPR.tiredPolite, N.EXPR.neutral, .3 * k) : N.exprMix(N.exprMix(N.EXPR.neutral, N.EXPR.happy, OPT.k * (1 - sst(259, 263, t))), N.EXPR.resolute, .3 * sst(259, 264, t));
+    const base = N.POSE[i === 5 ? 'standStill' : 'standBreath'](t);
+    const st = nBase(t, Object.assign(base, { dir: i === 5 ? .0 : .55, E, mouth: i === 5 ? undefined : 'mm', look: i === 5 ? [0, .05] : [.7, -.05], breath: 1, blink: (t % 3.6) < .13 ? Math.sin((t % 3.6) / .13 * Math.PI) : 0 }));
+    ctx.save(); ctx.fillStyle = 'rgba(20,24,34,.25)'; ctx.beginPath(); ctx.ellipse(LX + 10, GY + 4, 70, 9, 0, 0, 6.3); ctx.fill(); ctx.restore();
+    const rig = N.draw(ctx, LX, GY, 1, st);
+    // gold light pouring in from the door side, a metal sheen on the wall
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(820, 0, 120, 0); g.addColorStop(0, 'rgba(255,205,130,' + (.34 * (i === 4 ? open : i === 5 ? .35 : .25 + .5 * (open > 0 ? open : 0)) + ')')); g.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY);
+    if (i === 5) { const s2 = ctx.createLinearGradient(0, 0, 700, 900); s2.addColorStop(0, 'rgba(255,255,255,0)'); s2.addColorStop(.45, 'rgba(255,240,215,.13)'); s2.addColorStop(.6, 'rgba(255,255,255,0)'); ctx.fillStyle = s2; ctx.fillRect(0, 0, SW, GY); }
+    ctx.restore(); ctx.restore();
+    dust(t, 10, 120, 420, 520, 520, .22, 77); ST.rig = rig; ST.cam = C; return rig;
+  }
+  function draw(t, i) {
+    ensure(); ST.t = t; ST.shot = i + 1;
+    if (i === 2) { const C = at(1.9 * (1 + .05 * pk(t, 236.91, 244.6)), .46); const rig = drawOffice(t, i, C, slumpState(t)); ST.rig = rig; ST.cam = C; return; }
+    if (i >= 4) return shot_lift(t, i);
+    // S06-1/2/4: office dimmed behind a big placeholder UI panel (stub for the next stage)
+    const C = at(1.4, .5, 200); drawOffice(t, i, C, i === 3 ? null : nBase(t, Object.assign(N.POSE.mouse(t), { dir: .45, E: 'resolute', look: [.3, .4] })));
+    ctx.save(); ctx.fillStyle = 'rgba(30,24,40,.55)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); uiPanel(ctx, 60, 300, 600, 460, { rows: i === 0 ? 2 : 3, ok: i === 1, fresh: i === 1, btn: i === 0 }); ctx.restore(); ST.cam = C; ST.rig = null;
+  }
+  return { draw, SHOTS_T, ST, OPT, NX, GY };
+})();
+window.S06E2 = S06E2;
