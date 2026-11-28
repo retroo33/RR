@@ -69,17 +69,26 @@ const S04E2 = (() => {
     if (kind === 'fah') { c.beginPath(); c.moveTo(-hd * .7, -hd * .2); c.quadraticCurveTo(-hd * 1.5, hd * 2.2, -hd * .4, hd * 3.1); c.lineTo(hd * .1, hd * 1.4); c.closePath(); c.fill(); }   // fah: long hair mass at the back
     c.restore(); c.restore();
   }
-  const SPR = {};   // pre-blurred silhouette sprites (a per-frame canvas blur filter cost ~250 ms/frame in the first full render); built once per kind, then drawn with a small lean
+  const SPR = {};   // 3 cached sprites: the real module's standing pose (TON1/FAH2/OAT1 stand), flood-filled one muted violet-grey, soft edge; built once per kind
+  const SIL_COL = { ton: '#34344a', fah: '#454560', oat: '#3d3c55' }, SIL_MOD = { ton: () => window.TON1, fah: () => window.FAH2, oat: () => window.OAT1 };
   function silSpr(c, x, base, s, kind, act, ph) {
     const K = 3, key = kind + s; let sp = SPR[key];
-    if (!sp) { const cv = document.createElement('canvas'); cv.width = 180 * K; cv.height = 400 * K; const g = cv.getContext('2d'); g.scale(K, K); sil(g, 90, 396, s, kind, 0, 0, 1.3 * K); sp = SPR[key] = cv; }
-    const lean = act * 5 * Math.sin(ph); c.save(); c.translate(x, base); c.rotate(lean * .008); c.translate(lean * .5, 0); c.drawImage(sp, -90, -396, 180, 400); c.restore();
+    if (!sp) {
+      const M = SIL_MOD[kind](), W = 220, H = 420, a = document.createElement('canvas'); a.width = W * K; a.height = H * K; const g = a.getContext('2d');
+      g.scale(K, K); M.draw(g, W / 2, H - 4, s, Object.assign(M.POSE.standBreath(.4), { blink: 0 })); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = SIL_COL[kind]; g.fillRect(0, 0, W * K, H * K);   // one colour, no face/hands/detail
+      const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; const h = cv.getContext('2d'); h.filter = 'blur(' + (1.6 * K) + 'px)'; h.drawImage(a, 0, 0);
+      sp = SPR[key] = cv;
+    }
+    const lean = act * 5 * Math.sin(ph); c.save(); c.translate(x, base); c.rotate(lean * .008); c.translate(lean * .5, 0); c.drawImage(sp, -110, -416, 220, 420); c.restore();
   }
   function door(t, k, shadows) {   // k = how far the heavy leaf has swung open (0 closed … 1 ajar); drawn in world coords inside begin()
-    const gx0 = 340 - 6 - 90 * k, gx1 = 340 - 6, L = ctx;
+    const gx0 = 340 - 6 - 132 * k, gx1 = 340 - 6, L = ctx;
     // room interior seen through the gap: cold white, no yellow (card §4); a vertical gradient + a far line
     if (k > 0) { let g = L.createLinearGradient(0, DOOR.top, 0, LY); g.addColorStop(0, '#dfe9f1'); g.addColorStop(1, '#bfcdda'); L.fillStyle = g; L.fillRect(gx0, DOOR.top, gx1 - gx0, LY - DOOR.top);
-      if (shadows) for (const sd of shadows) silSpr(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph);
+      if (shadows) { L.save(); L.beginPath(); L.rect(gx0, DOOR.top, gx1 - gx0, LY - DOOR.top); L.clip(); }
+      if (shadows) for (const sd of shadows.slice().sort((p, q) => (p.kind === 'ton') - (q.kind === 'ton'))) silSpr(L, sd.x, LY - 4, sd.s, sd.kind, sd.act, sd.ph);
+      if (shadows) L.restore();
       L.fillStyle = 'rgba(255,255,255,.18)'; L.fillRect(gx0, DOOR.top, 5, LY - DOOR.top); }
     // heavy steel leaf (dull green-grey, dents, edge guard, push bar, hinges) over the closed part: painter's order, no clip
     L.fillStyle = '#58645f'; L.strokeStyle = OL; L.lineWidth = 3; L.fillRect(DOOR.x0, DOOR.top, gx0 - DOOR.x0, LY - DOOR.top); L.strokeRect(DOOR.x0, DOOR.top, gx0 - DOOR.x0, LY - DOOR.top);
@@ -92,7 +101,7 @@ const S04E2 = (() => {
   }
   function shadowSet(t) {   // positions inside the gap (world x), the one that speaks leans/turns (act); entrances staggered; they leave after O2 (162.26)
     const gap = env(t, 148.60, 163.0, .7), out = 1 - sst(162.3, 162.7, t);
-    const sp = [{ kind: 'ton', x: 296, s: 1.0, a: [151.40, 154.95], enter: 149.0 }, { kind: 'fah', x: 276, s: .94, a: [155.66, 159.00], enter: 149.5 }, { kind: 'oat', x: 316, s: .9, a: [159.82, 162.26], enter: 150.0 }];
+    const sp = [{ kind: 'ton', x: 302, s: 1.04, a: [151.40, 154.95], enter: 149.0 }, { kind: 'fah', x: 262, s: .96, a: [155.66, 159.00], enter: 149.5 }, { kind: 'oat', x: 228, s: .94, a: [159.82, 162.26], enter: 150.0 }];
     return sp.map((d, i) => { const e = sst(d.enter, d.enter + .5, t) * out, ac = env(t, d.a[0] - .05, d.a[1] + .15, .15); return e < .02 ? null : { kind: d.kind, x: d.x + (1 - e) * 34 + Math.sin(t * 1.1 + i) * 1.2 + ac * (i === 0 ? 6 : -4), s: d.s, act: ac, ph: t * 7 + i * 2 }; }).filter(Boolean);
   }
   const doorK = t => sst(148.5, 149.7, t) * 1;   // heavy: ~1.2 s to swing ajar; it then stays ajar (S04-5…7 keep the thin light strip)
@@ -191,7 +200,7 @@ const S04E2 = (() => {
     switch (i) {
       case 1: return { z: 1.35 * (1 + .06 * kk), cx: 520, cy: 790 };                                  // S04-2 medium, Natee low-right, lots of wall + stair
       case 2: return { z: 1.12 * (1 + .05 * kk), cx: 340, cy: 740 };                                  // S04-3 door + Natee in one frame
-      case 3: return { z: 2.3 * (1 + .07 * kk), cx: hw[0] - 6, cy: hw[1] + (.5 - .43) * 1280 / (2.3 * (1 + .07 * kk)) };   // S04-4 face close, head on the 3/4 line, gap at the left edge
+      case 3: return { z: 2.0 * (1 + .07 * kk), cx: hw[0] - 66, cy: hw[1] + (.5 - .43) * 1280 / (2.0 * (1 + .07 * kk)) };   // S04-4 face close, head on the 3/4 line, gap at the left edge
       case 4: return { z: 2.1 * (1 + .06 * kk), cx: 478, cy: 842 };                                   // S04-5 hands + face
       case 5: return { z: 3.4 * (1 + .07 * kk), cx: hw[0] + 4, cy: hw[1] + (.5 - .43) * 1280 / (3.4 * (1 + .07 * kk)) };   // S04-6 closest
       case 6: return { z: 3.0 * (1 + .05 * kk), cx: hw[0] + 4, cy: hw[1] + (.5 - .43) * 1280 / (3.0 * (1 + .05 * kk)) };   // S04-7
