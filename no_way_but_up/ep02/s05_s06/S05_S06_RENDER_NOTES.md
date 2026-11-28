@@ -10,3 +10,8 @@
 - Lift reflection of Natee removed from all shots; S06-5/7 now show a real space beyond the doors (receding walls, floor lines, gold window glare / lobby glass doors).
 - S05 coffee: per-cup level (full + faint steam on arrival, drains slowly, empty before the next cup lands; cup 4 empty by 208.4, before S05-5); empty = ring at the bowl bottom + a thin run on the side.
 - Re-rendered 198–231 and 248–268, spliced into the earlier mp4 → `nwbu_ep02_s05_s06_silent_v2.mp4` (82.00 s, 2460 frames, project files only).
+
+## Round 4 (concept change: no lift)
+- S06-5 = concrete wall breaks open in 3 pulses (249.0/249.9/250.9), person-sized hole, rebar, debris away from Natee, dust, gold light. S06-6 = quiet small smile facing the opening (no reflection). S06-7 = one-colour silhouette flattened from the real Natee module pose (standBreath), slow drift + small sway toward/through the hole, shrinking, closes on a smooth gold light fade (264.8–267.7). Lift code removed from the build path (no reflection anywhere).
+- Re-rendered 248–268 and spliced → `nwbu_ep02_s05_s06_silent_v3.mp4` (82.00 s, 2460 frames; project files only). Coffee levels per cup are included (round 3).
+- Not re-benched after the concept change.

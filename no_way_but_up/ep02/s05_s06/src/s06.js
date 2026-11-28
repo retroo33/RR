@@ -110,7 +110,7 @@ const S06E2 = (() => {
       c.strokeStyle = 'rgba(40,46,60,.5)'; c.lineWidth = 2; c.strokeRect(x + 14, 560, w - 28, 180); c.strokeRect(x + 14, 770, w - 28, 190); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x + 14, 560, w - 28, 5);
       c.fillStyle = 'rgba(255,214,150,' + (.22 * over) + ')'; c.fillRect(x + 20, 540, 30, GY - 600); c.restore(); }
   };
-  function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.lift = buildLift(RS * 1.4); CA.wall = buildWall(RS * 1.3); ST.buildMs = Math.round(performance.now() - t0); } }
+  function ensure() { if (CA.rs !== RS) { CA.rs = RS; const t0 = performance.now(); CA.off = buildOffice(RS * 1.5); CA.wall = buildWall(RS * 1.3); ST.buildMs = Math.round(performance.now() - t0); } }
 
   /* ---------- placeholder UI (tokens only; sender column left EMPTY on purpose) ---------- */
   function uiPanel(c, x, y, w, h, o) {
@@ -233,11 +233,37 @@ const S06E2 = (() => {
     g = ctx.createLinearGradient(HOLE.x, GY - 40, HOLE.x - 560, GY + 20); g.addColorStop(0, 'rgba(255,215,150,' + .2 * Math.min(1, o * 1.3) + ')'); g.addColorStop(1, 'rgba(255,215,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(HOLE.x - 90, GY - 30); ctx.lineTo(HOLE.x + 120, GY - 30); ctx.lineTo(HOLE.x - 200, GY + 120); ctx.lineTo(HOLE.x - 700, GY + 60); ctx.closePath(); ctx.fill();   // gold spill on the floor
     ctx.restore(); ctx.restore(); dust(t, 12, 120, 420, 520, 520, .2, 61); ST.rig = rig; ST.cam = C; return rig;
   }
+  function shot_smile(t, i) {   // S06-6: quiet small smile facing the opening; gold light on the face; no reflection, no second Natee
+    const LX = 380, hw = [LX, GY - 311], z = 2.2, C = { z, cx: 480, cy: hw[1] + (.5 - .42) * 1280 / z };
+    begin(C.cx, C.cy, C.z); wallScene(t, 1);
+    const sm = sst(255.0, 255.8, t), kk = OPT.k * sm, e = N.exprMix(N.EXPR.neutral, N.EXPR.happy, kk); e.blush = 0; e.bags = .25; e.m.c += OPT.mb * sm; e.lid = [e.lid[0] * (1 - .9 * sm), e.lid[1]]; e.bl = [e.bl[0] - 1.2 * sm, e.bl[1] * (1 - .6 * sm), e.bl[2]]; e.br = [e.br[0] - 1.2 * sm, e.br[1] * (1 - .6 * sm), e.br[2]];
+    const st = nBase(t, Object.assign(N.POSE.standStill(t), { dir: .55, E: e, mouth: undefined, look: [.7, -.08], breath: 1, blink: (t % 3.6) < .13 ? Math.sin((t % 3.6) / .13 * Math.PI) : 0 }));
+    const rig = N.draw(ctx, LX, GY, 1, st);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(HOLE.x, 0, 200, 0); g.addColorStop(0, 'rgba(255,205,130,.26)'); g.addColorStop(1, 'rgba(255,205,130,.04)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY); ctx.restore();
+    ctx.restore(); dust(t, 10, 120, 420, 520, 520, .22, 77); ST.rig = rig; ST.cam = C; return rig;
+  }
+  function silSprite() {   // Natee from the real module (standBreath pose), flattened to one colour
+    if (CA.sil && CA.silRs === RS) return CA.sil; const k = RS * 1.3, cv = document.createElement('canvas'); cv.width = Math.ceil(420 * k); cv.height = Math.ceil(560 * k); const c = cv.getContext('2d'); c.scale(k, k); c.translate(210, 500);
+    N.draw(c, 0, 0, 1, nBase(.4, Object.assign(N.POSE.standBreath(.4), { dir: .55, E: N.EXPR.neutral, mouth: 'mm', look: [.5, 0], breath: 1, blink: 0 })));
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#241c2c'; c.fillRect(0, 0, cv.width, cv.height); CA.sil = cv; CA.silRs = RS; return cv;
+  }
+  function shot_exit(t, i) {   // S06-7: Natee as a one-colour silhouette (real module pose) drifts slowly to the opening and out into the dawn; closes on gold light, no flicker
+    const k = pk(t, SHOTS_T[i][0], SHOTS_T[i][1]), mv = sst(259.4, 265.0, t), z = lerpf(1.45, 1.2, k), C = { z, cx: lerpf(520, 600, mv), cy: lerpf(GY - 311 + (.5 - .42) * 1280 / z, GY - 330, mv * .6) };
+    begin(C.cx, C.cy, C.z); wallScene(t, 1);
+    const sp = silSprite(), x = lerpf(400, 655, mv), sc = lerpf(1, .5, mv), y = GY - 70 * mv, sway = Math.sin((t - 259.4) * 1.6 * 6.2832) * .018 * sst(259.4, 260.2, t) * (1 - sst(264.2, 265.0, t)), bob = Math.abs(Math.sin((t - 259.4) * 1.6 * 3.1416)) * 4 * sc * sst(259.4, 260.2, t) * (1 - sst(264.2, 265.0, t));
+    ctx.save(); ctx.fillStyle = 'rgba(20,24,34,' + .25 * (1 - mv * .6) + ')'; ctx.beginPath(); ctx.ellipse(x + 10 * sc, y + 4, 70 * sc, 9 * sc, 0, 0, 6.3); ctx.fill();
+    ctx.translate(x, y - bob); ctx.rotate(sway); ctx.scale(sc, sc); ctx.drawImage(sp, 0, 0, sp.width, sp.height, -210, -500, 420, 560); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(HOLE.x, 0, 160, 0); g.addColorStop(0, 'rgba(255,205,130,.22)'); g.addColorStop(1, 'rgba(255,205,130,.03)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, GY); ctx.restore();
+    ctx.restore(); dust(t, 10, 120, 420, 520, 520, .22, 83);
+    const fl = sst(264.8, 267.7, t); if (fl > 0) { ctx.save(); ctx.fillStyle = 'rgba(255,226,160,' + fl + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    ST.rig = null; ST.cam = C;
+  }
   function draw(t, i) {
     ensure(); ST.t = t; ST.shot = i + 1;
     if (i === 2) { const C = at(1.9 * (1 + .05 * pk(t, 236.91, 244.6)), .46); const rig = drawOffice(t, i, C, slumpState(t)); ST.rig = rig; ST.cam = C; return; }
     if (i === 4) return shot_wall(t, i);
-    if (i >= 5) return shot_lift(t, i);
+    if (i === 5) return shot_smile(t, i);
+    if (i === 6) return shot_exit(t, i);
     if (i === 3) return shot_boss(t, i);
     return shot_ui(t, i);
   }
