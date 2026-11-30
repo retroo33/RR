@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v8 head proto</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
+<script src="../../natee_v7/natee_v7.js"></script><script src="../head3d.js"></script>
+<script>
+const H = NATEE8HEAD, N = NATEE7, cv = document.getElementById('cv'), BG = '#b9c6d3';
+function mk(w, h) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = BG; c.fillRect(0, 0, w, h); return c; }
+function lab(c, t, x, y, sz) { c.font = (sz || 13) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); }
+function cellAt(c, x, y, w, h, l) { c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, w, h); lab(c, l, x + 6, y + 16, 12); }
+window.sheet = () => {
+  const W = 1560, c = mk(W, 40 + 300 + 250 + 4 * 300 + 360 + 30); let y = 22; lab(c, 'NATEE v8 head3d prototype - 3D skull + decal face + 3D nose/ears/hair', 10, y, 15); y = 30;
+  for (let i = 0; i < 8; i++) { const w = W / 8; cellAt(c, i * w, y, w, 300, 'turnaround yaw ' + i * 45); H.draw(c, i * w + w / 2, y + 160, 2.2, { yaw: i * 45, E: 'neutral' }); } y += 300;
+  for (let i = 0; i <= 12; i++) { const w = W / 13; cellAt(c, i * w, y, w, 250, 'yaw ' + i * 15); H.draw(c, i * w + w / 2, y + 125, 1.45, { yaw: i * 15, E: 'neutral' }); } y += 250;
+  [['shock'], ['exhausted'], ['cry'], ['betrayed']].forEach(([e], r) => { [0, 30, 60, 90, 150, 180].forEach((yw, i) => { const w = W / 6; cellAt(c, i * w, y, w, 300, e + ' yaw ' + yw); H.draw(c, i * w + w / 2, y + 165, 2.2, { yaw: yw, E: e }); }); y += 300; });
+  [0, 45, 90, 135].forEach((yw, i) => { const w = W / 4; cellAt(c, i * w, y, w, 360, 'zoom 3x yaw ' + yw + ' (cry)'); H.draw(c, i * w + w / 2, y + 190, 4.2, { yaw: yw, E: 'cry' }); });
+  return cv.toDataURL('image/jpeg', .86);
+};
+window.timeHead = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const t0 = performance.now(); for (let i = 0; i < 200; i++) { g.clearRect(0, 0, 1080, 1920); H.draw(g, 540, 900, 2.6, { yaw: i * 7, E: 'cry' }); } return ((performance.now() - t0) / 200).toFixed(2); };
+</script></body></html>

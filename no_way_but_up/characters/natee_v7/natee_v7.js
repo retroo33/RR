@@ -805,5 +805,5 @@
   };
   const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], typing: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
 
-  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, HK, capSub, softEllipse, O, LT, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
+  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, HK, eye, brow, getE, capSub, softEllipse, O, LT, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
 })(typeof window !== 'undefined' ? window : globalThis);
