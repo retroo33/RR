@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><title>NWBU EP02 cover v2</title>
+<style>
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}
+</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../characters/natee/natee_v6b.js"></script>
+<script>
+/* NO WAY BUT UP — EP.02 cover v2 (1080x1920). v1 is untouched; this file only composes.
+   Natee = locked v6b module (POSE.lookUp), unmodified; warm light is an overlay composited on his silhouette only. */
+const W = 1080, H = 1920;
+const GOLD = '#d9a441', CREAM = '#f4f1ea';
+const L = {                       // layout (px). TikTok safe: top 220, bottom 380 (y<=1540), sides 60
+  titleCap1: 242, titleCap2: 452,   // top of cap line of "NO WAY" / "BUT UP"
+  badge: { y: 672, h: 104 },
+  sub: { capTop: 822 },
+  crack: { x0: 560, y0: 992 },      // top tip of the crack (>=40 px under the last text pixel)
+  wallBase: 1470,                   // wall/floor line
+  feet: { x: 730, y: 1528 },        // natee ground contact
+  natH: 384                         // target natee height = 20% of 1920
+};
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+/* ---- crack geometry (world px) : main path + 3 branches; light comes from here ---- */
+const MAIN = [[560,992],[548,1040],[566,1098],[540,1160],[572,1226],[532,1290],[552,1352],[512,1410],[530,1470]];
+const BR = [ [[566,1098],[606,1128],[622,1172]], [[540,1160],[494,1194],[480,1250]], [[572,1226],[612,1250],[640,1296]] ];
+function strokePath(pts, w0, w1, style, blur, bc) {
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; if (blur) { c.shadowColor = bc; c.shadowBlur = blur; }
+  c.strokeStyle = style;
+  for (let i = 1; i < pts.length; i++) { c.lineWidth = w0 + (w1 - w0) * (i / (pts.length - 1)); c.beginPath(); c.moveTo(pts[i-1][0], pts[i-1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+  c.restore();
+}
+function bricks(x0, y0, x1, y1) {
+  const bh = 84, bw = 270;
+  for (let r = 0, y = y0; y < y1; r++, y += bh) {
+    const off = (r % 2) ? bw / 2 : 0;
+    for (let x = -bw + off; x < W; x += bw) {
+      const j = (rnd() - .5) * 8; c.fillStyle = `rgb(${34 + j},${33 + j},${37 + j})`; c.fillRect(x + 2, y + 2, bw - 4, bh - 4);
+      c.fillStyle = 'rgba(255,255,255,.025)'; c.fillRect(x + 2, y + 2, bw - 4, 3);
+    }
+  }
+}
+function drawBG() {
+  c.fillStyle = '#0a0a0c'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#121214'; c.fillRect(0, 0, W, L.wallBase); bricks(0, -30, W, L.wallBase);
+  // mortar seams
+  c.fillStyle = '#0b0b0d'; for (let y = -30 + 84; y < L.wallBase; y += 84) c.fillRect(0, y - 2, W, 4);
+  // wall shading: dark at top (title area) and edges
+  let g = c.createLinearGradient(0, 0, 0, L.wallBase); g.addColorStop(0, 'rgba(5,5,7,.88)'); g.addColorStop(.42, 'rgba(5,5,7,.55)'); g.addColorStop(.7, 'rgba(5,5,7,.12)'); g.addColorStop(1, 'rgba(5,5,7,.35)'); c.fillStyle = g; c.fillRect(0, 0, W, L.wallBase);
+  g = c.createRadialGradient(540, 1200, 160, 540, 1200, 900); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = g; c.fillRect(0, 0, W, L.wallBase);
+  // warm glow on the wall around the crack (additive)
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [x, y, rx, ry, a] of [[548, 1230, 330, 330, .20], [548, 1230, 170, 260, .22], [548, 1320, 120, 190, .12]]) {
+    c.save(); c.translate(x, y); c.scale(rx / ry, 1); g = c.createRadialGradient(0, 0, 0, 0, 0, ry); g.addColorStop(0, `rgba(217,164,65,${a})`); g.addColorStop(1, 'rgba(217,164,65,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, ry, 0, 7); c.fill(); c.restore();
+  }
+  c.restore();
+  // floor
+  g = c.createLinearGradient(0, L.wallBase, 0, H); g.addColorStop(0, '#1b1a1c'); g.addColorStop(.35, '#131315'); g.addColorStop(1, '#070708'); c.fillStyle = g; c.fillRect(0, L.wallBase, W, H - L.wallBase);
+  c.fillStyle = '#0a0a0c'; c.fillRect(0, L.wallBase - 4, W, 10);   // skirting line
+  c.save(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=3; for (let i=-6;i<=6;i++){ c.beginPath(); c.moveTo(540+i*70, L.wallBase+8); c.lineTo(540+i*260, H); c.stroke(); }
+  for (let k=1;k<=6;k++){ const y=L.wallBase+8+Math.pow(k/6,1.8)*(H-L.wallBase-8); c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); } c.restore();
+  // warm pool on the floor where the crack meets it
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(520, 1510); c.scale(1, .22);
+  g = c.createRadialGradient(0, 0, 0, 0, 0, 420); g.addColorStop(0, 'rgba(217,164,65,.34)'); g.addColorStop(1, 'rgba(217,164,65,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 420, 0, 7); c.fill(); c.restore();
+}
+function drawCrack() {
+  const a = [MAIN, ...BR];
+  for (const p of a) strokePath(p, p === MAIN ? 5 : 3, p === MAIN ? 26 : 13, 'rgba(217,164,65,.7)', 60, 'rgba(255,190,80,1)');   // glow
+  for (const p of a) strokePath(p, p === MAIN ? 5 : 3, p === MAIN ? 26 : 13, '#050505');                                              // fissure
+  for (const p of a) strokePath(p, p === MAIN ? 2 : 1.4, p === MAIN ? 9 : 5, '#f0d595');                                       // hot core
+}
+/* ---- natee (locked v6b, POSE.lookUp, facing the crack = left) ---- */
+function nateeState() {
+  const N = window.NATEE6B, st = Object.assign(N.POSE.lookUp(.4), { fw: -1, dir: -.55, headTilt: .04, headFwd: 1.5, E: 'neutral', hair: 'A', props: {} });
+  st.handN = N.HANDS.lookUp[0]; st.handF = N.HANDS.lookUp[1]; return st;
+}
+function drawNatee(sc) {
+  const N = window.NATEE6B, st = nateeState();
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const x = o.getContext('2d');
+  N.draw(x, L.feet.x, L.feet.y, sc, st);                       // 1:1 pixels, no resampling
+  const bb = bbox(o), cx = bb.x0, cw = bb.x1 - bb.x0;
+  // floor shadow: silhouette flattened + sheared away from the crack (light is on the crack side)
+  const sil = document.createElement('canvas'); sil.width = W; sil.height = H; const s = sil.getContext('2d');
+  s.drawImage(o, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#000'; s.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = .55; c.filter = 'blur(7px)'; c.setTransform(1, 0, -.85, -.26, L.feet.x, L.feet.y + 6); c.drawImage(sil, -L.feet.x, -L.feet.y); c.restore();
+  c.save(); c.filter = 'blur(10px)'; c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.ellipse(L.feet.x + 6, L.feet.y + 4, 74, 15, 0, 0, 7); c.fill(); c.restore();   // contact shadow
+  // warm key from the crack (left): overlay clipped to his own pixels only
+  x.globalCompositeOperation = 'source-atop';
+  let g = x.createLinearGradient(cx - 6, 0, cx + cw * .95, 0); g.addColorStop(0, 'rgba(255,184,84,.52)'); g.addColorStop(.45, 'rgba(255,170,70,.20)'); g.addColorStop(1, 'rgba(255,160,60,.04)'); x.fillStyle = g; x.fillRect(bb.x0 - 4, bb.y0 - 4, cw + 8, bb.y1 - bb.y0 + 8);
+  g = x.createLinearGradient(0, bb.y1 - 60, 0, bb.y0); g.addColorStop(0, 'rgba(0,0,0,.06)'); g.addColorStop(1, 'rgba(255,170,70,.07)'); x.fillStyle = g; x.fillRect(bb.x0, bb.y0, cw, bb.y1 - bb.y0);
+  g = x.createLinearGradient(cx + cw * .45, 0, cx + cw, 0); g.addColorStop(0, 'rgba(6,8,20,0)'); g.addColorStop(1, 'rgba(6,8,20,.34)'); x.fillStyle = g; x.fillRect(cx, bb.y0, cw, bb.y1 - bb.y0);   // cool core shadow on the far side
+  c.drawImage(o, 0, 0);
+  return { bb, sc };
+}
+function bbox(cvs) { const d = cvs.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { x0, x1, y0, y1 }; }
+function capText(txt, cy, size, col, ls, glow) {   // cy = top of cap height
+  c.save(); c.font = `${size}px Anton`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = col; if (c.letterSpacing !== undefined) c.letterSpacing = ls + 'px';
+  const cap = c.measureText('H').actualBoundingBoxAscent; if (glow) { c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 24; c.shadowOffsetY = 4; }
+  const m = c.measureText(txt); const w = m.width - ls; c.fillText(txt, W / 2 + ls / 2, cy + cap); c.restore(); return { x0: W / 2 - w / 2, x1: W / 2 + w / 2, y0: cy, y1: cy + cap };
+}
+const R = {};
+async function main() {
+  await document.fonts.load('200px Anton');
+  drawBG();
+  R.t1 = capText('NO WAY', L.titleCap1, 200, CREAM, 0, true);
+  R.t2 = capText('BUT UP', L.titleCap2, 200, GOLD, 0, true);
+  // badge EP.02 — bigger, gold plate, near-black bold text, cream hairline for separation
+  const bw = 270, bx = W / 2 - bw / 2, by = L.badge.y, bh = L.badge.h;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 22; c.shadowOffsetY = 6; c.fillStyle = GOLD; c.fillRect(bx, by, bw, bh); c.restore();
+  c.strokeStyle = 'rgba(244,241,234,.9)'; c.lineWidth = 3; c.strokeRect(bx + 8, by + 8, bw - 16, bh - 16);
+  R.badge = { x0: bx, x1: bx + bw, y0: by, y1: by + bh };
+  c.save(); c.font = '66px Anton'; c.letterSpacing = '6px'; c.textAlign = 'center'; c.fillStyle = '#070707';
+  const cap = c.measureText('H').actualBoundingBoxAscent; c.fillText('EP.02', W / 2 + 3, by + bh / 2 + cap / 2); R.badgeTxt = { y0: by + bh / 2 - cap / 2, y1: by + bh / 2 + cap / 2 }; c.restore();
+  R.sub = capText('THE FIRST WALL', L.sub.capTop, 92, CREAM, 8, true);
+  drawCrack();
+  R.nat = drawNatee(L.natH / 340);
+  window.R = R; window.READY = true;
+}
+main();
+</script>
