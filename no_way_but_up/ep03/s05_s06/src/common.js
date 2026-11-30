@@ -56,8 +56,10 @@ function personSil(c, x, fy, h, o) {
 
 /* ---- subtitle (embedded). text, colour, local start/end; y band .668-.746 of the frame ---- */
 function drawSub(c, text, col, t, t0, t1, o) {
-  if (t < t0 || t >= t1) return; o = o || {}; const a = t - t0, pop = .9 + .1 * (1 - Math.pow(1 - clamp(a / .16), 3)), fs = o.small ? 40 : 60, yc = H * .707;
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.translate(W / 2, yc); c.scale(pop, pop); c.font = `800 ${fs}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  /* EP.02 engine caption style (drawCaption): 800 50px, black stroke fs*.24, round join, y=H*.72, pop-in .9->1 over .16 s, shrink to 82% width; no speaker label; fill = speaker colour */
+  if (t < t0 || t >= t1) return; const a = t - t0, pop = .9 + .1 * (1 - Math.pow(1 - clamp(a / .16), 3)), yc = H * .72;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); let fs = 50; c.font = `800 ${fs}px ${FONT}`; const mw = c.measureText(text).width; if (mw > W * .82) { fs = Math.floor(fs * W * .82 / mw); c.font = `800 ${fs}px ${FONT}`; }
+  c.translate(W / 2, yc); c.scale(pop, pop); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   c.lineWidth = fs * .24; c.strokeStyle = '#000'; c.strokeText(text, 0, 0); c.fillStyle = col; c.fillText(text, 0, 0); c.restore();
 }
 
