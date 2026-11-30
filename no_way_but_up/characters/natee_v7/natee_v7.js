@@ -99,6 +99,18 @@
     const elbowDef = (c1, c2) => (p.elbowUp ? (c1[1] <= c2[1] ? c1 : c2) : (c1[1] - fw * c1[0] * .2 >= c2[1] - fw * c2[0] * .2 ? c1 : c2));
     const tN = tgt(hN, hNr, s.shN, [-4, 98], p.hNs, p.hNw), tFF = tgt(hF, hFr, s.shF, [3, 98], p.hFs, p.hFw);
     const aN = ik2(s.shN, tN, LEN.ua, LEN.fa, p.elbowPrefN ? prefPick(p.elbowPrefN) : elbowDef), aF = ik2(s.shF, tFF, LEN.ua, LEN.fa, p.elbowPrefF ? prefPick(p.elbowPrefF) : elbowDef);
+    // v7 FK arm: shA (upper-arm angle) + elA (elbow bend) + wrA (wrist bend), degrees, SCREEN axes: 0 = pointing down, +90 = toward +x, 180 = up; forearm = shA+elA, hand = shA+elA+wrA.
+    // Used instead of IK when shA and elA are both given for that side (wrA default 0); otherwise the IK result above is kept unchanged.
+    const dirA = a => rotv([Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)], -rot);
+    for (const [sd, sh, ik] of [['N', s.shN, aN], ['F', s.shF, aF]]) {
+      const A = p['shA' + sd], B = p['elA' + sd], C = p['wrA' + sd] || 0; if (A === undefined || B === undefined) continue;
+      const d1 = dirA(A), el = [sh[0] + d1[0] * LEN.ua, sh[1] + d1[1] * LEN.ua], d2 = dirA(A + B), wr = [el[0] + d2[0] * LEN.fa, el[1] + d2[1] * LEN.fa];
+      ik.j = el; ik.e = wr; s['hd' + sd] = dirA(A + B + C); s.fk = true;
+    }
+    for (const [sd, ik] of [['N', aN], ['F', aF]]) {   // wrA alone (IK arm, e.g. after holdAt): hand bends relative to the IK forearm
+      if (p['shA' + sd] !== undefined && p['elA' + sd] !== undefined) continue; const C = p['wrA' + sd]; if (C === undefined) continue;
+      const u = unit(ik.j, ik.e), us = rotv(u, rot); s['hd' + sd] = dirA(Math.atan2(us[0], us[1]) * 180 / Math.PI + C);
+    }
     s.reachErrN = Math.max(0, Math.hypot(tN[0] - s.shN[0], tN[1] - s.shN[1]) - (LEN.ua + LEN.fa - .05)); s.reachErrF = Math.max(0, Math.hypot(tFF[0] - s.shF[0], tFF[1] - s.shF[1]) - (LEN.ua + LEN.fa - .05));   // >0 = target beyond arm reach (hand stops short)
     s.elN = aN.j; s.wrN = aN.e; s.elF = aF.j; s.wrF = aF.e; s.sit = !!p.sit;
     return s;
@@ -169,7 +181,7 @@
   /* ---------- arms / legs part lists ---------- */
   function armGeom(s, side, kind) {
     const sh = s['sh' + side], el = s['el' + side], wr = s['wr' + side], fw = s.fw, u = unit(el, wr), nrm = [-u[1], u[0]];
-    const mid = add(el, u, LEN.fa * .42), H = handGeom(wr, u, kind || 'relax', fw);
+    const mid = add(el, u, LEN.fa * .42), H = handGeom(wr, s['hd' + side] || u, kind || 'relax', fw);
     const skin = [[el, 7.0, wr, 4.7]].concat(H.parts);
     const sleeve = [[sh, 9.4, el, 8.1], [el, 8.1, mid, 7.5]];
     // inner side of the elbow bend (for the shade fold)
