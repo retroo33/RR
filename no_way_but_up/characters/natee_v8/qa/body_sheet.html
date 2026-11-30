@@ -34,5 +34,16 @@ window.sheetCompare = () => {
       if (m) B.drawPoseF(c, px, py, sc, st, {}); else N.draw(c, px, py, sc, st); }); });
   return cv.toDataURL('image/jpeg', .86);
 };
+
+window.sheetLie = () => {
+  const cw = 400, ch = 330, c = mk(cw * 4, ch * 2 + 30); lab(c, 'lieSide head check (v7 ref, v8 yaw 0 / 90 / 180) + grab with flat hand', 10, 20, 15);
+  const st0 = () => P.pose('lieSide', { side: -1 });
+  const cells = [['v7 lieSide', (x, y) => N.draw(c, x + 280, y + 260, .9, st0())], ['v8 yaw 0', (x, y) => B.drawPoseF(c, x + 280, y + 260, .9, st0(), { yaw: 0 })], ['v8 yaw 90', (x, y) => B.drawPoseF(c, x + 280, y + 260, .9, st0(), { yaw: 90 })], ['v8 yaw 180', (x, y) => B.drawPoseF(c, x + 280, y + 260, .9, st0(), { yaw: 180 })]];
+  cells.forEach(([l, f], i) => { const x = i * cw, y = 30; cellAt(c, x, y, cw, ch, l, ch - 70); f(x, y); });
+  const sc = 1.0, cx0 = 180;
+  [0, 1].forEach(m => [0, 1].forEach(k2 => { const x = (m * 2 + k2) * cw, y = 30 + ch, gy = y + ch - 60, cl = { x: x + cx0 + 74 * sc, y: gy, o: PR.waterCooler({ fw: 1, cups: 3 }) }; cellAt(c, x, y, cw, ch, (m ? 'v8' : 'v7') + ' grab flat hand k=' + (k2 ? .4 : 0), ch - 60);
+    const st = P.pose('grab', { k: k2 ? .4 : 0 }); Object.assign(st, { prof: 1, hprof: 1, dir: 1 }); const q = cl.o.along('topEdgeN', 'sideMid', .1, cl.x, cl.y, sc); P.holdAt(st, x + cx0, gy, sc, 'N', q[0], q[1]); st.handN = 'flat'; st.palmN = 'down'; cl.o.draw(c, cl.x, cl.y, sc, 'back'); if (m) B.drawPoseF(c, x + cx0, gy, sc, st, {}); else N.draw(c, x + cx0, gy, sc, st); }));
+  return cv.toDataURL('image/jpeg', .86);
+};
 window.timeBody = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const st = P.pose('kneel', {}); B.drawPoseF(g, 540, 1750, 2.6, st); const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); B.drawPoseF(g, 540, 1750, 2.6, st, { yaw: 0 }); } return ((performance.now() - t0) / 100).toFixed(2); };
 </script></body></html>

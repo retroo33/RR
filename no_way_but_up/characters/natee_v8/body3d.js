@@ -64,11 +64,12 @@
     const hip = s.hip, rot = s.rot || 0, sinP = Math.sin(prof * PI / 2);
     const V = (pt, lat, sd) => { const r = rot2([pt[0] - hip[0], pt[1] - hip[1]], rot); return [r[0], r[1], (sd === 'N' ? 1 : -1) * lat * sinP * fw]; };   // N = near the camera in a profile
     const nkv = rot2([s.neck[0] - hip[0], s.neck[1] - hip[1]], rot), aT = Math.atan2(nkv[0], -nkv[1]);
-    const P = { phi, rot, aT, fw, prof, hipY: hip[1], s, st, legs: {}, arms: {}, wk: 1 };
+    const hp = Math.max(0, Math.min(1, s.hprof === undefined ? prof : s.hprof)), psiH = back ? 180 : (s.dir >= 0 ? 1 : -1) * (hp * 90 + (1 - hp) * (Math.abs(s.dir) > .3 ? 45 : 0));   // authored head direction (v7 head asset choice)
+    const P = { phi, rot, aT, fw, prof, psiH, hipY: hip[1], s, st, legs: {}, arms: {}, wk: 1 };
     for (const sd of ['N', 'F']) {
       P.legs[sd] = { H: V(s['hp' + sd], LAT.hp, sd), K: V(s['kn' + sd], LAT.kn, sd), A: V(s['an' + sd], LAT.an, sd), fa: s['fa' + sd] === undefined ? (st['fa' + sd] || 0) : s['fa' + sd] };
       const u2 = s['hd' + sd] || (() => { const d = [s['wr' + sd][0] - s['el' + sd][0], s['wr' + sd][1] - s['el' + sd][1]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l]; })(), ur = rot2(u2, rot);
-      P.arms[sd] = { S: V(s['sh' + sd], LAT.sh, sd), E: V(s['el' + sd], LAT.el, sd), W: V(s['wr' + sd], LAT.wr, sd), u: [ur[0], ur[1], 0], kind: st['hand' + sd] };
+      P.arms[sd] = { S: V(s['sh' + sd], LAT.sh, sd), E: V(s['el' + sd], LAT.el, sd), W: V(s['wr' + sd], LAT.wr, sd), u: [ur[0], ur[1], 0], kind: st['hand' + sd], palm: st['palm' + sd] };
     }
     return P;
   }
@@ -98,11 +99,11 @@
       const f0 = Rz2(g.fa, [Math.sin(P.phi), 0, Math.cos(P.phi)]), dn0 = Rz2(g.fa, [0, 1, 0]);
       const f = T0(f0), dn = T0(dn0), sv = nrm3(cross3(dn, f)), Pf = (o, y, q) => [A[0] + f[0] * o + dn[0] * y + sv[0] * q, A[1] + f[1] * o + dn[1] * y + sv[1] * q, A[2] + f[2] * o + dn[2] * y + sv[2] * q];
       const calfOff = [back[0] * 3.2, back[1] * 3.2, back[2] * 3.2], thighOff = [-back[0] * 1.6, -back[1] * 1.6, -back[2] * 1.6];
-      const thigh = chain(H, 17.8, K, 13.6, [[.11, .4, .28]], thighOff, kf * .3), shin = chain(K, 13.6, hem, 10.6, [[.13, .24, .2]], calfOff, kf * .3);
+      const thigh = chain(H, 17.8, K, 13.6, [[.2, .4, .28]], thighOff, kf * .35), shin = chain(K, 13.6, hem, 10.6, [[.22, .24, .2]], calfOff, kf * .35);
       const cap = (a, ra, b, rb) => ({ a, b, ra, rb }); const ring = y => { const o = []; for (let k = 0; k < 28; k++) { const a = TAU * k / 28; o.push(Pf(9 + 17.5 * Math.cos(a), y, 7.3 * Math.sin(a))); } return o; };
       legG[sd] = { z: H[2], thigh, shin, sock: cap(sk, 6.4, A, 6.1), shoe: [cap(Pf(-6, -1, 0), 7.2, Pf(-1, 1, 0), 7.2), cap(Pf(-1, 1, 0), 7.4, Pf(10, 2, 0), 7.4), cap(Pf(10, 2.5, 0), 6.4, Pf(23, 4.5, 0), 5.6)], top: ring(5), bot: ring(10), K, hem, f, Pf, dn };
       const a = P.arms[sd], S = cam(a.S), E = cam(a.E), W = cam(a.W), u = nrm3(T0(a.u)), d2 = nrm3(sub3(W, E)), d1 = nrm3(sub3(E, S)), sgnB = sd === 'N' ? -1 : 1;
-      const nPalm = perp3(u, T0(Rt(Rb([-sgnB, 0, 0])))), vv = nrm3(cross3(u, nPalm).map(q => q * sgnB));
+      let pn = T0(Rt(Rb([-sgnB, 0, 0]))); if (a.palm === 'down') pn = T0([0, 1, 0]); if (Math.abs(dot3(pn, u)) > .95) pn = T0([0, 0, 1]); const nPalm = perp3(u, pn), vv = nrm3(cross3(u, nPalm).map(q => q * sgnB));
       armG[sd] = { A: { S, E, W, u, n: nPalm, v: vv, d1, d2, L: { ua: len3(sub3(E, S)), fa: len3(sub3(W, E)) }, sgn: sgnB }, z: S[2], kind: a.kind };
     }
     // ---- draw order: far limbs, [outline underlay], far legs, pelvis, near legs, torso, decals, neck+head, near arms
@@ -122,6 +123,7 @@
       quads.sort((a, b) => a.z - b.z); for (const o of quads) { poly(c, o.q); c.fillStyle = c.strokeStyle = dotL(o.n) > THR ? COL.sole : COL.soleLn; c.lineWidth = .8; c.fill(); c.stroke(); }
       // line of the welt on top of the sole + the 3 upper pieces + sock + trousers
       two(g.shoe, COL.shoe, COL.shoeSh); two([g.sock], COL.sock, '#cfc7b4'); two(g.thigh.concat(g.shin), COL.pants, COL.pantsSh);
+      for (const [seg, i0, i1] of [[g.thigh, 2, 5], [g.shin, 1, 4]]) { const a0 = seg[i0], a1 = seg[i1]; c.save(); c.beginPath(); for (const q of g.thigh.concat(g.shin)) cp(c, q); c.clip(); c.globalAlpha = .3; c.fillStyle = COL.pantsHi; c.beginPath(); N.capSub(c, [a0.a[0] + N.LT[0] * 2.4, a0.a[1] + N.LT[1] * 2.4], a0.ra * .34, [a1.b[0] + N.LT[0] * 2.4, a1.b[1] + N.LT[1] * 2.4], a1.rb * .3); c.fill(); c.restore(); }   // 1 highlight sheet per muscle mass
       // heel counter: ONE collar arc + ONE centre seam, only when the heel faces the camera
       const fz = g.f[2], fx = g.f[0]; if (fz < -.25 || (opts.heel && 0)) { const al = Math.min(1, (-fz - .25) / .4), P0 = g.Pf(-10, -6, -6.4), P1 = g.Pf(-13, -7.6, 0), P2 = g.Pf(-10, -6, 6.4), Q0 = g.Pf(-13.2, -6, 0), Q1 = g.Pf(-13.2, 3, 0);
         c.save(); c.globalAlpha = al; c.lineCap = 'round'; c.strokeStyle = '#6a574a'; c.lineWidth = 2; c.beginPath(); c.moveTo(P0[0], P0[1]); c.quadraticCurveTo(P1[0], P1[1] - 1, P2[0], P2[1]); c.stroke(); c.strokeStyle = '#241a17'; c.lineWidth = 1; c.beginPath(); c.moveTo(Q0[0], Q0[1]); c.lineTo(Q1[0], Q1[1]); c.stroke(); c.restore(); }
@@ -155,7 +157,7 @@
     const paintDecals = (list, clip) => { c.save(); if (clip) c.clip(clip); for (const d of list.filter(Boolean)) { c.save(); c.globalAlpha = d.a; c.transform(d.e1[0], d.e1[1], d.e2[0], d.e2[1], d.pc[0], d.pc[1]); d.fn(c); c.restore(); } c.restore(); };
     paintDecals(pel, pelClip); 
     // ---- neck + v7 head on the 3D neck top
-    const nk = TT([0, -108, 1]), totYaw = P.phi / D2R + (opts.yaw || 0), hst = headState(P, totYaw, P.st), s0 = N.rig(hst);
+    const nk = TT([0, -108, 1]), totYaw = P.psiH + (opts.yaw || 0), hst = headState(P, totYaw, P.st), s0 = N.rig(hst);
     c.save(); c.translate(nk[0], nk[1]); c.rotate(P.rot); c.translate(-s0.neck[0], -s0.neck[1]); N.drawHeadOnly(c, hst, { neck: true }); c.restore();
     paintDecals(tor, toClip);
     A3.drawJ(c, armG[nearArm].A, nearArm, armG[nearArm].kind, P.st);

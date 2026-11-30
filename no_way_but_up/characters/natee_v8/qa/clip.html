@@ -6,18 +6,16 @@ const sc = 2.7, cx = 560, gy = 1640, cl = { x: cx + 78 * sc, y: gy, o: PR.waterC
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const standSide = () => Object.assign(P.pose('stand', {}), { prof: 1, hprof: 1, dir: 1 });
 function holdPt(k) { return cl.o.along('topEdgeN', 'sideMid', k, cl.x, cl.y, sc); }
-function stateAt(t) {
-  let st;
-  if (t < .9) st = standSide();
-  else if (t < 1.9) { const u = ss(t - .9); st = P.blend(standSide(), P.faintAt(0), u); const q = holdPt(0); P.holdBlend(st, cx, gy, sc, 'N', q[0], q[1], u); st.handN = u > .5 ? 'grip' : 'relax'; }
-  else if (t < 5.4) { const p = P.faintEase((t - 1.9) / 3.5); st = P.faintAt(p); const w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1); if (w > 0) { const q = holdPt(kk); P.holdBlend(st, cx, gy, sc, 'N', q[0], q[1], w); st.handN = 'grip'; } }
-  else st = P.faintAt(1);
+void 0;
+function stateAt(t) {   // fall only, pure side: hold the cooler (flat hand), collapse with gravity timing (slow start, fast near the floor), rest
+  const p = t < .5 ? 0 : t > 5.3 ? 1 : P.faintEase((t - .5) / 4.8), st = P.faintAt(p), w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1);
+  if (w > 0) { const q = holdPt(Math.max(.1, kk)); P.holdBlend(st, cx, gy, sc, 'N', q[0], q[1], w); st.handN = 'flat'; st.palmN = 'down'; }
   return st;
 }
 function scene() { c.fillStyle = '#d3dae2'; c.fillRect(0, 0, 1080, gy); c.fillStyle = '#c5cdd7'; c.fillRect(0, gy - 90, 1080, 90); c.fillStyle = '#aebbc8'; c.fillRect(0, gy - 26, 1080, 26);   // wall, wainscot, skirting
   c.fillStyle = '#9fadbb'; c.fillRect(0, gy, 1080, 1920 - gy); c.fillStyle = '#8a98a7'; c.fillRect(0, gy, 1080, 6);
   c.fillStyle = '#e8eef4'; c.strokeStyle = '#1c2232'; c.lineWidth = 6; c.beginPath(); c.roundRect(120, 300, 360, 520, 6); c.fill(); c.stroke(); c.fillStyle = '#c8dcea'; c.fillRect(132, 312, 336, 496); c.strokeStyle = '#1c2232'; c.lineWidth = 4; c.beginPath(); c.moveTo(300, 312); c.lineTo(300, 808); c.moveTo(132, 560); c.lineTo(468, 560); c.stroke(); }   // plain window
-let times = [], STILLS = [24, 48, 84, 120, 150, 176];
+let times = [], STILLS = [8, 40, 75, 110, 140, 176];
 window.frame = (i) => { const t = i / 30, st = stateAt(t); const t0 = performance.now(); scene(); cl.o.draw(c, cl.x, cl.y, sc, 'back'); B.drawPoseF(c, cx, gy, sc, st, {}); times.push(performance.now() - t0);
   const k = STILLS.indexOf(i); if (k >= 0) { mt.width = 6 * 360; mc.drawImage(cv, k * 360, 0, 360, 640); window._m = window._m || {}; window._m[k] = 1; mtDraw(k); }
   return cv.toDataURL('image/jpeg', .9); };

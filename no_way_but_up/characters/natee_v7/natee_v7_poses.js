@@ -89,11 +89,11 @@
   const HEADK = ['headTilt', 'headFwd', 'headDrop', 'headW', 'shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF'];
   /* p in 0..1 along the keys (0 = holding the cooler, 1 = lying on the side). Head and arms follow `lag` later than the body: they hit the floor last. */
   function faintAt(pp, lag) {
-    FKEYS = FKEYS || faintKeys(); const n = FKEYS.length - 1, at = q => { q = Math.max(0, Math.min(1, q)) * n; const i = Math.min(n - 1, Math.floor(q)); return blend(FKEYS[i], FKEYS[i + 1], q - i); };
+    FKEYS = FKEYS || faintKeys(); const n = FKEYS.length - 1, at = q => { q = Math.max(0, Math.min(1, q)) * n; const i = Math.min(n - 1, Math.floor(q)); return blend(FKEYS[i], FKEYS[i + 1], q - i, true); };   // linear inside a segment: the body keeps moving through the keys (no stop-start)
     const st = at(pp), lg = at(pp - (lag === undefined ? .12 : lag)); for (const k of HEADK) if (lg[k] !== undefined) st[k] = lg[k];
     st.t = 0; st.hair = 'A'; return st;
   }
-  const faintEase = u => u * u * 0.6 + u * u * u * u * 0.4;   // slow start, fast near the floor (gravity)
+  const faintEase = u => { u = Math.max(0, Math.min(1, u)); return u * u * 0.45 + u * u * u * u * 0.55; };   // slow start, fast near the floor (gravity)
 
   function mirror(st) {
     st.fw = -1; st.dir = -st.dir; st.rot = -st.rot; for (const k of FKK) if (st[k] !== undefined) st[k] = -st[k];
@@ -114,9 +114,9 @@
     const a1 = ang(sh, el), a2 = ang(el, wr), wrap = v => { while (v > 180) v -= 360; while (v < -180) v += 360; return v; };
     return { ['shA' + sd]: a1, ['elA' + sd]: wrap(a2 - a1), ['wrA' + sd]: st['wrA' + sd] || 0 };
   }
-  function blend(a, b, k) {
+  function blend(a, b, k, lin) {
     for (const sd of ['N', 'F']) { const ha = a['shA' + sd] !== undefined, hb = b['shA' + sd] !== undefined; if (ha !== hb) { if (ha) b = Object.assign({}, b, toFK(b, sd)); else a = Object.assign({}, a, toFK(a, sd)); } }
-    const e = ss(Math.max(0, Math.min(1, k))), o = Object.assign({}, k < .5 ? a : b);
+    const e = lin ? Math.max(0, Math.min(1, k)) : ss(Math.max(0, Math.min(1, k))), o = Object.assign({}, k < .5 ? a : b);
     for (const key of NUM.concat(['pitch', 'faN', 'faF'])) if (a[key] !== undefined && b[key] !== undefined) o[key] = lerp(a[key], b[key], e);
     for (const key of VEC) if (a[key] && b[key]) o[key] = [lerp(a[key][0], b[key][0], e), lerp(a[key][1], b[key][1], e)];
     if (a.E !== b.E && N()) { const X = N(); const ea = typeof a.E === 'string' ? X.EXPR[a.E] : a.E, eb = typeof b.E === 'string' ? X.EXPR[b.E] : b.E; o.E = X.exprMix(ea || X.EXPR.neutral, eb || X.EXPR.neutral, e); }

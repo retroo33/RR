@@ -43,15 +43,16 @@
     const push = (a, ra, b, rb, col, shd, z0, ln) => { const pa = pj(a), pb = pj(b); parts.push({ a: pa, b: pb, ra, rb, col, shd, ln, z: (pa[2] + pb[2]) / 2 + (z0 || 0) }); };
     const SK = [env.COL.skin, env.COL.skinSh, env.COL.skinDk], far = side === 'F', shirt = far ? env.COL.shirtSh : env.COL.shirt, shirtSh = far ? '#7aa2c8' : env.COL.shirtSh;
     const mid = add3(A.E, A.d2, A.L.fa * .42), W = A.W;
-    const chain = (a, ra, b, rb, bumps, col, shd, z0, ln, k) => { const n = 6; let pp = null; for (let i = 0; i <= n; i++) { const t = i / n; let g = 1; for (const [m, c, w] of bumps) g += (root.NATEE8_MUSCLE === undefined ? 1 : root.NATEE8_MUSCLE) * m * (1 + (k || 0)) * bmp(t, c, w); const q = pj(add3(a, sub3(b, a), t)), r = (ra + (rb - ra) * t) * g;
-        if (pp) parts.push({ a: pp[0], b: q, ra: pp[1], rb: r, col, shd, ln, z: (pp[0][2] + q[2]) / 2 + (z0 || 0) }); pp = [q, r]; } };
+    const chain = (a, ra, b, rb, bumps, col, shd, z0, ln, k, hi) => { const n = 8, gid = parts.length + ':' + (z0 || 0); let pp = null; for (let i = 0; i <= n; i++) { const t = i / n; let g = 1; for (const [m, c, w] of bumps) g += (root.NATEE8_MUSCLE === undefined ? 1 : root.NATEE8_MUSCLE) * m * (1 + (k || 0)) * bmp(t, c, w); const q = pj(add3(a, sub3(b, a), t)), r = (ra + (rb - ra) * t) * g;
+        if (pp) parts.push({ a: pp[0], b: q, ra: pp[1], rb: r, col, shd, ln, grp: gid, hi, seg: i, z: (pp[0][2] + q[2]) / 2 + (z0 || 0) }); pp = [q, r]; } };
     // muscle mass: radius profile along the bone (deltoid + biceps/triceps on the upper arm, forearm belly near the elbow); max +12% (+ a little more when the elbow bends)
-    chain(A.S, 9.4, A.E, 8.1, [[.1, .06, .16], [.12, .38, .22]], shirt, shirtSh, .6, env.COL.shirtLn, flex * .35);   // upper sleeve
-    chain(A.E, 7.0, W, 4.7, [[.11, .14, .2]], SK[0], SK[1], 0, SK[2], flex * .3);                                  // forearm skin
-    chain(A.E, 8.1, mid, 7.5, [[.08, .1, .2]], shirt, shirtSh, .7, env.COL.shirtLn, flex * .3);                    // forearm sleeve (rolled)
+    chain(A.S, 9.4, A.E, 8.1, [[.14, .06, .16], [.2, .38, .22]], shirt, shirtSh, .6, env.COL.shirtLn, flex * .45, env.COL.shirtHi);   // upper sleeve
+    chain(A.E, 7.0, W, 4.7, [[.19, .14, .2]], SK[0], SK[1], 0, SK[2], flex * .35, env.COL.skinHi);                                  // forearm skin
+    chain(A.E, 8.1, mid, 7.5, [[.12, .1, .2]], shirt, shirtSh, .7, env.COL.shirtLn, flex * .3, env.COL.shirtHi);                    // forearm sleeve (rolled)
     for (const [o0, o1, col, z0] of [[-9.5, -4.5, shirt, .8], [-.5, 4.5, env.COL.shirtHi, .9]]) {   // rolled cuff = 2 FLAT bands wrapped around the forearm (never wider than the sleeve + .5)
       const pa = pj(add3(mid, A.d2, o0)), pb = pj(add3(mid, A.d2, o1)); parts.push({ band: true, a: pa, b: pb, r: 7.9, col, shd: shirtSh, ln: env.COL.shirtLn, z: (pa[2] + pb[2]) / 2 + z0 });
     }
+    for (const sg of [-1, 1]) { const q0 = pj(add3(add3(W, A.v, sg * 1.7), A.d2, -10)), q1 = pj(add3(add3(W, A.v, sg * 1.2), A.d2, -1.5)); parts.push({ sep: true, a: q0, b: q1, z: q0[2] + .35, ln: SK[2], tendon: true }); }   // 2 wrist tendons
     // hand
     const u = A.u, n = A.n, v = A.v, P = (o, m) => add3(add3(W, u, o * H), v, m * H);
     push(P(0, 0), 4.9 * H * 1.15, P(3.6, 0), 5.2 * H * 1.15, SK[0], SK[1], .05, SK[2]);              // wrist base
@@ -86,10 +87,19 @@
     parts.sort((a, b) => a.z - b.z);
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     c.fillStyle = env.COL.ol; c.beginPath(); for (const p of parts) if (!p.sep) capPath(c, p, env.O); c.fill();   // ONE merged outline
-    for (const p of parts) {
-      if (p.sep) { c.save(); c.strokeStyle = p.ln; c.globalAlpha = .5; c.lineWidth = .9; c.beginPath(); c.moveTo(p.a[0], p.a[1]); c.lineTo(p.b[0], p.b[1]); c.stroke(); c.restore(); continue; }
+    // group the chain segments of one limb piece: ONE union shape per piece (flat 2-tone) + ONE highlight sheet; no inner lines
+    const items = [], G = {}; for (const p of parts) { if (p.grp) { (G[p.grp] = G[p.grp] || { grp: [], z: 0 }).grp.push(p); } else items.push({ z: p.z, p }); }
+    for (const k in G) { const g = G[k]; g.z = g.grp.reduce((t, p) => t + p.z, 0) / g.grp.length; items.push({ z: g.z, g }); }
+    items.sort((a, b) => a.z - b.z);
+    for (const it of items) {
+      if (it.g) { const g = it.g, f = g.grp[0], U = () => { c.beginPath(); for (const p of g.grp) capPath(c, p); };
+        c.save(); U(); c.fillStyle = f.shd; c.fill(); c.clip(); c.translate(env.LT[0], env.LT[1]); U(); c.fillStyle = f.col; c.fill(); c.translate(-env.LT[0], -env.LT[1]);
+        if (f.hi) { const a0 = g.grp[2], a1 = g.grp[5], dx = env.LT[0] * 2.4, dy = env.LT[1] * 2.4; c.globalAlpha = .5; c.fillStyle = f.hi; c.beginPath(); env.capSub(c, [a0.a[0] + dx, a0.a[1] + dy], a0.ra * .34, [a1.b[0] + dx, a1.b[1] + dy], a1.rb * .3); c.fill(); }
+        c.restore(); continue; }
+      const p = it.p;
+      if (p.sep) { c.save(); c.strokeStyle = p.ln; c.globalAlpha = p.tendon ? .38 : .5; c.lineWidth = p.tendon ? .8 : .9; c.beginPath(); c.moveTo(p.a[0], p.a[1]); c.lineTo(p.b[0], p.b[1]); c.stroke(); c.restore(); continue; }
       c.save(); c.beginPath(); capPath(c, p); c.fillStyle = p.shd; c.fill(); c.clip(); c.translate(env.LT[0], env.LT[1]); c.beginPath(); capPath(c, p); c.fillStyle = p.col; c.fill(); c.restore();
-      if (p.ln !== env.COL.skinDk) { c.save(); c.beginPath(); capPath(c, p); c.strokeStyle = p.ln; c.globalAlpha = p.band ? .6 : .3; c.lineWidth = .8; c.stroke(); c.restore(); }   // only sleeves/cuff get an inner edge; skin/hand = flat fill
+      if (p.band) { c.save(); c.beginPath(); capPath(c, p); c.strokeStyle = p.ln; c.globalAlpha = .6; c.lineWidth = .8; c.stroke(); c.restore(); }
     }
     c.restore();
   }
