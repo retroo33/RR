@@ -758,6 +758,22 @@
     c.restore();
   }
 
+  /* v8 hook: draw ONLY the v7 head (+ the v7 neck capsule when opts.neck) for the state `st`, in the local frame of rig(st) (caller translates so that rig.neck lands on its 3D neck). */
+  function drawHeadOnly(c, st, opts) {
+    const s = rig(st), E = getE(st), sg = s.dir >= 0 ? 1 : -1, ht = hFade(s); const lr = rotv(LT0, -(s.rot || 0)); LT[0] = lr[0]; LT[1] = lr[1];
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (opts && opts.neck) { const nP = [[[s.neck[0], s.neck[1] + 6], 9.3, [s.head[0] - sg * 6 * ht, s.head[1] + 8], 8.6]]; fillParts(c, nP, COL.ol, O); shadeParts(c, nP, COL.skin, COL.skinSh); }
+    c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc);
+    if (ht < 1) { c.fillStyle = c.strokeStyle = COL.ol; headPath(c, s); c.lineWidth = FO_W(); c.stroke(); c.fill();
+      c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6 + EO(), 8.5 + EO(), 0, 0, TAU); c.fill();
+      if (s.fr > .5 || s.view === 'back') { c.beginPath(); c.ellipse(sg * 25.5, 4.4, 6 + EO(), 8.5 + EO(), 0, 0, TAU); c.fill(); }
+      c.save(); hstretch(c); hairPath(c, s); c.lineWidth = HO_W(); c.stroke(); c.restore(); }
+    if (ht > 0) profileOutline(c, s);
+    c.restore();
+    c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc); headDispatch(c, s, E); c.restore();
+    c.restore(); return s;
+  }
+
   /* ---------- public draw ---------- */
   function draw(c, x, y, sc, st) {
     st = st || {}; const s = rig(st), E = getE(st), pr = st.props || {}; if (st.arm3d) s.a3 = st;
@@ -805,5 +821,5 @@
   };
   const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], typing: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
 
-  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, HK, eye, brow, getE, capSub, softEllipse, O, LT, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
+  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, HK, eye, brow, getE, drawHeadOnly, capSub, softEllipse, O, LT, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
 })(typeof window !== 'undefined' ? window : globalThis);

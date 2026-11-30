@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v8 body step2</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
+<script src="../../natee_v7/natee_v7.js"></script><script src="../../natee_v7/arm3d.js"></script><script src="../body3d.js"></script>
+<script>
+const B = NATEE8BODY, N = NATEE7, cv = document.getElementById('cv'), BG = '#b9c6d3', FL = '#9fadbb';
+function mk(w, h) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = BG; c.fillRect(0, 0, w, h); return c; }
+function lab(c, t, x, y, sz) { c.font = (sz || 13) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); }
+function cellAt(c, x, y, w, h, l, fl) { c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, w, h); if (fl) { c.fillStyle = FL; c.fillRect(x + 1, y + fl, w - 2, h - fl - 1); } lab(c, l, x + 6, y + 16, 12); }
+window.sheet = () => {
+  const W = 1600, cw = W / 8, c = mk(W, 30 + 440 + 3 * 0 + 360 + 360 + 10); lab(c, 'NATEE v8 step 2 - 3D torso + pelvis/seat, v7 head (nearest view) on v7 neck, arm3d arms, STAND-IN legs (step 3)', 10, 20, 15);
+  for (let i = 0; i < 8; i++) { const x = i * cw; cellAt(c, x, 30, cw, 440, 'yaw ' + i * 45, 395); B.draw(c, x + cw / 2, 30 + 395, 1.2, { yaw: i * 45 }); }
+  // 3x zoom: torso/hip/seat
+  const zs = [[0, 'front'], [45, '3/4'], [90, 'side'], [135, 'back 3/4'], [180, 'back']], zw = W / 5; 
+  zs.forEach(([yw, l], i) => { const x = i * zw, y = 480; cellAt(c, x, y, zw, 360, 'zoom 3x hip/seat yaw ' + yw + ' ' + l); c.save(); c.beginPath(); c.rect(x + 2, y + 22, zw - 4, 336); c.clip(); B.draw(c, x + zw / 2, y + 22 + 168 + 163 * 3 - 5 * 3, 3, { yaw: yw }); c.restore(); });
+  zs.forEach(([yw, l], i) => { const x = i * zw, y = 840; cellAt(c, x, y, zw, 360, 'zoom 3x chest/neck/shoulder yaw ' + yw); c.save(); c.beginPath(); c.rect(x + 2, y + 22, zw - 4, 336); c.clip(); B.draw(c, x + zw / 2, y + 22 + 190 + 163 * 3 + 96 * 3, 3, { yaw: yw }); c.restore(); });
+  return cv.toDataURL('image/jpeg', .86);
+};
+window.timeBody = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); B.draw(g, 540, 1750, 2.6, { yaw: 10 }); const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); B.draw(g, 540, 1750, 2.6, { yaw: i * 7, E: 'cry' }); } return ((performance.now() - t0) / 100).toFixed(2); };
+</script></body></html>
