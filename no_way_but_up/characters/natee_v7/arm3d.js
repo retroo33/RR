@@ -7,7 +7,7 @@
    Hand presets: st.handN / st.handF (relax, grip, open, flat, point, ...) as in v7. */
 (function (root) {
   'use strict';
-  const D2R = Math.PI / 180, TAU = Math.PI * 2, HW = 46;   // HW = half shoulder width used for the 3D shoulder anchor
+  const D2R = Math.PI / 180, TAU = Math.PI * 2, HW = 47.9;   // HW = half shoulder width used for the 3D shoulder anchor
   const N7 = () => root.NATEE7;
   const v3 = (x, y, z) => [x, y, z], add3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
