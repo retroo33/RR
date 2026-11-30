@@ -1,0 +1,336 @@
+{
+ "config": "ep03/mix/mix_config_ep03.json",
+ "total_s": 175.0,
+ "mix_trim_db_for_peak": -0.23,
+ "pre_trim_peak_dbfs": -1.97,
+ "files": {
+  "wav": "ep03/build/mix/nwbu_ep03_mix_v1.wav",
+  "voice": "ep03/build/mix/nwbu_ep03_mix_v1_stem_voice.flac",
+  "sfx": "ep03/build/mix/nwbu_ep03_mix_v1_stem_sfx.flac",
+  "music": "ep03/build/mix/nwbu_ep03_mix_v1_stem_music.flac"
+ },
+ "stems": {
+  "voice": {
+   "lufs_i": -17.5,
+   "sample_peak_dbfs": -2.28
+  },
+  "sfx_incl_ambience": {
+   "lufs_i": -26.6,
+   "sample_peak_dbfs": -2.74
+  },
+  "music": {
+   "lufs_i": -28.9,
+   "sample_peak_dbfs": -13.01
+  },
+  "mix_wav": {
+   "lufs_i": -23.3,
+   "sample_peak_dbfs": -2.2
+  }
+ },
+ "voice_cues": [
+  {
+   "id": "S01_inner_1",
+   "target": 10.0,
+   "onset_in_mix": 10.0,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S02_guard_1",
+   "target": 47.5,
+   "onset_in_mix": 47.5,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S03_inner_1",
+   "target": 56.5,
+   "onset_in_mix": 56.5,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S03_nurse_1",
+   "target": 66.0,
+   "onset_in_mix": 66.0,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S04_inner_1",
+   "target": 89.5,
+   "onset_in_mix": 89.5,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S04_natee_1",
+   "target": 102.4,
+   "onset_in_mix": 102.4,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S04_mom_1",
+   "target": 106.1,
+   "onset_in_mix": 106.1,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S05_inner_1",
+   "target": 138.0,
+   "onset_in_mix": 138.0,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S06_nurse_1",
+   "target": 154.3,
+   "onset_in_mix": 154.3,
+   "delta_s": 0.0
+  },
+  {
+   "id": "S06_inner_1",
+   "target": 165.0,
+   "onset_in_mix": 165.0,
+   "delta_s": 0.0
+  }
+ ],
+ "silence_windows": [
+  {
+   "window": [
+    39.2,
+    41.2
+   ],
+   "gate": {
+    "window": [
+     39.2,
+     41.2
+    ],
+    "rms_before_gate_dbfs": {
+     "voice": -240.0,
+     "sfx": -240.0,
+     "music": -240.0
+    }
+   },
+   "rms_mix_wav_dbfs": -50.2,
+   "rms_voice_dbfs": -240.0,
+   "rms_sfx_dbfs": -50.2,
+   "rms_music_dbfs": -240.0
+  },
+  {
+   "window": [
+    134.0,
+    136.0
+   ],
+   "gate": {
+    "window": [
+     134.0,
+     136.0
+    ],
+    "rms_before_gate_dbfs": {
+     "voice": -240.0,
+     "sfx": -240.0,
+     "music": -240.0
+    }
+   },
+   "rms_mix_wav_dbfs": -240.0,
+   "rms_voice_dbfs": -240.0,
+   "rms_sfx_dbfs": -240.0,
+   "rms_music_dbfs": -240.0
+  }
+ ],
+ "voice_events": [
+  {
+   "id": "S01_inner_1",
+   "t_target": 10.0,
+   "lead_trimmed_s": 0.127,
+   "fx": null,
+   "gain_db": 2.0,
+   "lufs_after": -17.5,
+   "peak_after_dbfs": -6.3,
+   "clip_s": 2.146,
+   "internal_gaps_s [start,len]": [
+    [
+     0.59,
+     0.18
+    ]
+   ]
+  },
+  {
+   "id": "S02_guard_1",
+   "t_target": 47.5,
+   "lead_trimmed_s": 0.122,
+   "fx": "lowpass=f=4500,aecho=0.8:0.7:90|200|420:0.4|0.3|0.2",
+   "gain_db": 5.2,
+   "lufs_after": -16.0,
+   "peak_after_dbfs": -2.6,
+   "clip_s": 2.465,
+   "internal_gaps_s [start,len]": []
+  },
+  {
+   "id": "S03_inner_1",
+   "t_target": 56.5,
+   "lead_trimmed_s": 0.098,
+   "fx": null,
+   "gain_db": 0.3,
+   "lufs_after": -17.5,
+   "peak_after_dbfs": -6.0,
+   "clip_s": 1.208,
+   "internal_gaps_s [start,len]": []
+  },
+  {
+   "id": "S03_nurse_1",
+   "t_target": 66.0,
+   "lead_trimmed_s": 0.192,
+   "fx": "aecho=0.8:0.6:45|90|180|380:0.32|0.26|0.2|0.14,lowpass=f=7000",
+   "gain_db": 11.6,
+   "lufs_after": -16.0,
+   "peak_after_dbfs": -5.3,
+   "clip_s": 4.262,
+   "internal_gaps_s [start,len]": [
+    [
+     1.28,
+     0.19
+    ]
+   ]
+  },
+  {
+   "id": "S04_inner_1",
+   "t_target": 89.5,
+   "lead_trimmed_s": 0.18,
+   "fx": null,
+   "gain_db": 4.5,
+   "lufs_after": -17.5,
+   "peak_after_dbfs": -4.5,
+   "clip_s": 1.857,
+   "internal_gaps_s [start,len]": []
+  },
+  {
+   "id": "S04_natee_1",
+   "t_target": 102.4,
+   "lead_trimmed_s": 0.1,
+   "fx": null,
+   "gain_db": 2.8,
+   "lufs_after": -16.0,
+   "peak_after_dbfs": -2.5,
+   "clip_s": 3.14,
+   "internal_gaps_s [start,len]": [
+    [
+     0.94,
+     0.12
+    ],
+    [
+     1.21,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "S04_mom_1",
+   "t_target": 106.1,
+   "lead_trimmed_s": 0.273,
+   "fx": "highpass=f=300,lowpass=f=3400,volume=2.5,asoftclip=type=tanh,volume=0.5",
+   "gain_db": 7.1,
+   "lufs_after": -19.0,
+   "peak_after_dbfs": -6.7,
+   "clip_s": 3.593,
+   "internal_gaps_s [start,len]": [
+    [
+     1.97,
+     0.3
+    ]
+   ]
+  },
+  {
+   "id": "S05_inner_1",
+   "t_target": 138.0,
+   "lead_trimmed_s": 0.086,
+   "fx": null,
+   "gain_db": 1.7,
+   "lufs_after": -17.5,
+   "peak_after_dbfs": -6.2,
+   "clip_s": 3.388,
+   "internal_gaps_s [start,len]": [
+    [
+     0.3,
+     0.16
+    ],
+    [
+     0.74,
+     0.17
+    ]
+   ]
+  },
+  {
+   "id": "S06_nurse_1",
+   "t_target": 154.3,
+   "lead_trimmed_s": 0.1,
+   "fx": "aecho=0.8:0.65:60|130|260|420:0.4|0.3|0.22|0.15,lowpass=f=6000",
+   "gain_db": 7.5,
+   "lufs_after": -16.0,
+   "peak_after_dbfs": -4.4,
+   "clip_s": 3.768,
+   "internal_gaps_s [start,len]": []
+  },
+  {
+   "id": "S06_inner_1",
+   "t_target": 165.0,
+   "lead_trimmed_s": 0.139,
+   "fx": null,
+   "gain_db": 4.3,
+   "lufs_after": -19.3,
+   "peak_after_dbfs": -2.0,
+   "clip_s": 1.167,
+   "internal_gaps_s [start,len]": [],
+   "limited_by": "peak_cap -2.0"
+  }
+ ],
+ "music": [
+  {
+   "id": "M1",
+   "file": "M1 — S05-8 ถึง S06.mp3",
+   "placed": [
+    138.0,
+    162.5
+   ],
+   "file_len_s": 45.04,
+   "looped": false,
+   "target_lufs": -30,
+   "gain_db": -9.9,
+   "fade_in": 2.0,
+   "fade_out": 2.0,
+   "duck": []
+  },
+  {
+   "id": "M2",
+   "file": "M2 — S08 ช็อต 9  end-card.mp3",
+   "placed": [
+    163.0,
+    175.0
+   ],
+   "file_len_s": 20.04,
+   "looped": false,
+   "target_lufs": -28,
+   "gain_db": -9.4,
+   "fade_in": 0.5,
+   "fade_out": 2.0,
+   "duck": [
+    [
+     165.0,
+     166.31,
+     -4
+    ]
+   ]
+  }
+ ],
+ "missing_files": [],
+ "sfx_limited": [
+  [
+   "S01-1",
+   "peak_cap -3.0 dBFS"
+  ],
+  [
+   "S03-3",
+   "max_boost 22 dB (needs 23.2)"
+  ],
+  [
+   "A06b",
+   "peak_cap -6.0 dBFS"
+  ]
+ ],
+ "sfx_unused_files": []
+}

@@ -1,0 +1,568 @@
+{
+ "total_s": 175.0,
+ "audio_dir": "ep03/audio",
+ "music_dir": "ep02/music",
+ "out_dir": "ep03/build/mix",
+ "slug": "nwbu_ep03_mix_v1",
+ "peak_ceiling_dbfs": -1.8,
+ "encode_margin_db": 0.4,
+ "defaults": {
+  "trim_head_dbfs": -50,
+  "hit_tail_fade_s": 0.04,
+  "sfx_default_lufs": -30,
+  "sfx_peak_cap": -3.0,
+  "bed_peak_cap": -6.0,
+  "voice_peak_cap": -2.0,
+  "max_boost_db": 22,
+  "voice_ref_lufs": -16
+ },
+ "silences": [
+  [
+   39.2,
+   41.2
+  ],
+  [
+   134.0,
+   136.0
+  ]
+ ],
+ "voice": [
+  {
+   "id": "S01_inner_1",
+   "t": 10.0,
+   "target_lufs": -17.5,
+   "fx": null,
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S02_guard_1",
+   "t": 47.5,
+   "target_lufs": -16,
+   "fx": "lowpass=f=4500,aecho=0.8:0.7:90|200|420:0.4|0.3|0.2",
+   "tail_pad_s": 0.6
+  },
+  {
+   "id": "S03_inner_1",
+   "t": 56.5,
+   "target_lufs": -17.5,
+   "fx": null,
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S03_nurse_1",
+   "t": 66.0,
+   "target_lufs": -16,
+   "fx": "aecho=0.8:0.6:45|90|180|380:0.32|0.26|0.2|0.14,lowpass=f=7000",
+   "tail_pad_s": 0.6
+  },
+  {
+   "id": "S04_inner_1",
+   "t": 89.5,
+   "target_lufs": -17.5,
+   "fx": null,
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S04_natee_1",
+   "t": 102.4,
+   "target_lufs": -16,
+   "fx": null,
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S04_mom_1",
+   "t": 106.1,
+   "target_lufs": -19,
+   "fx": "highpass=f=300,lowpass=f=3400,volume=2.5,asoftclip=type=tanh,volume=0.5",
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S05_inner_1",
+   "t": 138.0,
+   "target_lufs": -17.5,
+   "fx": null,
+   "tail_pad_s": 0.0
+  },
+  {
+   "id": "S06_nurse_1",
+   "t": 154.3,
+   "target_lufs": -16,
+   "fx": "aecho=0.8:0.65:60|130|260|420:0.4|0.3|0.22|0.15,lowpass=f=6000",
+   "tail_pad_s": 0.6
+  },
+  {
+   "id": "S06_inner_1",
+   "t": 165.0,
+   "target_lufs": -17.5,
+   "fx": null,
+   "tail_pad_s": 0.0
+  }
+ ],
+ "sfx": [
+  {
+   "id": "A01",
+   "file": "amb_office_night",
+   "type": "BED",
+   "t": 0.0,
+   "end": 39.2,
+   "target_lufs": -28,
+   "fade_in": 0.05,
+   "fade_out": 0.15,
+   "note": "S01-S02 until silence"
+  },
+  {
+   "id": "S01-1",
+   "file": "sfx_ep03_sweat_drop",
+   "type": "HIT",
+   "t": 2.65,
+   "target_lufs": -26,
+   "note": "splash ~2.7"
+  },
+  {
+   "id": "S01-2",
+   "file": "sfx_ep03_heartbeat_soft",
+   "type": "BED",
+   "t": 4.0,
+   "end": 9.0,
+   "target_lufs": -34,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "S01-3",
+   "file": "sfx_ep03_keyboard_typing_tired",
+   "type": "HIT",
+   "t": 9.5,
+   "end": 14.0,
+   "target_lufs": -34,
+   "fade_out": 0.3
+  },
+  {
+   "id": "S01-4",
+   "file": "sfx_ep03_chat_notify",
+   "type": "HIT",
+   "t": 14.0,
+   "target_lufs": -28
+  },
+  {
+   "id": "S01-5a",
+   "file": "sfx_ep03_heartbeat_soft",
+   "type": "BED",
+   "t": 17.0,
+   "end": 28.0,
+   "target_lufs": -32,
+   "fade_in": 0.5,
+   "fade_out": 1.0
+  },
+  {
+   "id": "S01-5b",
+   "file": "sfx_ep03_tinnitus_rise",
+   "type": "HOLD",
+   "t": 18.0,
+   "end": 39.2,
+   "max_st_lufs": -19,
+   "fade_in": 1.0,
+   "fade_out": 0.15,
+   "hold_s": 2.0,
+   "note": "rise then hold to fall; cap -19 LUFS short-term"
+  },
+  {
+   "id": "S02-1",
+   "file": "sfx_ep03_chair_drag",
+   "type": "HIT",
+   "t": 20.3,
+   "target_lufs": -32
+  },
+  {
+   "id": "S02-2",
+   "file": "sfx_ep03_slow_steps_office",
+   "type": "HIT",
+   "t": 23.0,
+   "end": 28.0,
+   "target_lufs": -34,
+   "fade_out": 0.3
+  },
+  {
+   "id": "S02-3",
+   "file": "sfx_ep03_heartbeat_hard",
+   "type": "HOLD",
+   "t": 28.0,
+   "end": 38.0,
+   "target_lufs": -26,
+   "fade_in": 0.2,
+   "fade_out": 0.5,
+   "hold_s": 2.0,
+   "peak_cap": -3.0
+  },
+  {
+   "id": "S02-4",
+   "file": "sfx_ep03_fingers_slide_metal",
+   "type": "HIT",
+   "t": 33.0,
+   "target_lufs": -34
+  },
+  {
+   "id": "S02-5a",
+   "file": "sfx_ep03_body_fall_thud",
+   "type": "HIT",
+   "t": 39.05,
+   "end": 39.2,
+   "trim_dbfs": -40,
+   "gain_db": -2.5,
+   "fade_out": 0.03,
+   "note": "hit lands 0.15 s before the silence and is cut by it (silence window must be zero)"
+  },
+  {
+   "id": "S02-5b",
+   "file": "sfx_ep03_cup_roll",
+   "type": "HIT",
+   "t": 39.2,
+   "end": 41.15,
+   "src_tail": 1.95,
+   "align_end": true,
+   "target_lufs": -46,
+   "fade_in": 0.1,
+   "silence_exception": true,
+   "note": "only exception inside 39.2-41.2; quiet"
+  },
+  {
+   "id": "A02",
+   "file": "sfx_ep03_fan_only",
+   "type": "BED",
+   "t": 41.2,
+   "end": 50.25,
+   "target_lufs": -32,
+   "fade_in": 0.3,
+   "fade_out": 0.5,
+   "note": "S02-6 fan only"
+  },
+  {
+   "id": "S02-7a",
+   "file": "sfx_ep03_guard_run",
+   "type": "HIT",
+   "t": 46.0,
+   "end": 50.0,
+   "target_lufs": -33,
+   "fade_out": 0.3
+  },
+  {
+   "id": "S02-7b",
+   "file": "sfx_ep03_flashlight_click",
+   "type": "HIT",
+   "t": 46.4,
+   "target_lufs": -30
+  },
+  {
+   "id": "A03",
+   "file": "amb_hospital_hall",
+   "type": "BED",
+   "t": 49.75,
+   "end": 55.25,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "S03-1",
+   "file": "sfx_ep03_gurney_wheels",
+   "type": "HIT",
+   "t": 50.0,
+   "end": 55.2,
+   "target_lufs": -30,
+   "fade_out": 0.4
+  },
+  {
+   "id": "A04",
+   "file": "amb_hospital_room_night",
+   "type": "BED",
+   "t": 54.75,
+   "end": 110.25,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.5,
+   "note": "S03-2..S04"
+  },
+  {
+   "id": "S03-2",
+   "file": "sfx_ep03_ecg_beep",
+   "type": "BED",
+   "t": 55.0,
+   "end": 71.0,
+   "target_lufs": -34,
+   "fade_in": 0.3,
+   "fade_out": 0.3
+  },
+  {
+   "id": "S03-3",
+   "file": "sfx_ep03_iv_drip",
+   "type": "BED",
+   "t": 60.0,
+   "end": 66.0,
+   "target_lufs": -36,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "S03-4",
+   "file": "sfx_ep03_paper_place",
+   "type": "HIT",
+   "t": 65.3,
+   "target_lufs": -32
+  },
+  {
+   "id": "S03-5",
+   "file": "sfx_ep03_ecg_beep_faster",
+   "type": "HIT",
+   "t": 71.0,
+   "end": 75.0,
+   "target_lufs": -31,
+   "fade_out": 0.15
+  },
+  {
+   "id": "S03-6",
+   "file": "sfx_ep03_phone_vibrate",
+   "type": "HIT",
+   "t": 75.0,
+   "end": 80.0,
+   "target_lufs": -26
+  },
+  {
+   "id": "S04-1",
+   "file": "sfx_ep03_blanket_rustle",
+   "type": "HIT",
+   "t": 80.3,
+   "target_lufs": -34
+  },
+  {
+   "id": "S04-2",
+   "file": "sfx_ep03_chat_notify",
+   "type": "HIT",
+   "t": 84.3,
+   "target_lufs": -30,
+   "note": "boss msg pops at 84.3"
+  },
+  {
+   "id": "S04-4a",
+   "file": "sfx_ep03_phone_type_delete",
+   "type": "HIT",
+   "t": 88.0,
+   "target_lufs": -34,
+   "note": "type/delete"
+  },
+  {
+   "id": "S04-4b",
+   "file": "sfx_ep03_phone_type_delete",
+   "type": "HIT",
+   "t": 91.0,
+   "end": 92.9,
+   "src_len": 1.9,
+   "target_lufs": -34,
+   "fade_out": 0.15,
+   "note": "retype"
+  },
+  {
+   "id": "S04-5",
+   "file": "sfx_ep03_ringtone_plain",
+   "type": "HIT",
+   "t": 98.0,
+   "end": 100.0,
+   "target_lufs": -22,
+   "fade_out": 0.05,
+   "note": "ring #1 (file has 2.12 s silent lead; ring burst ~1.9 s); raw peak 0 dBFS -> -14 dB"
+  },
+  {
+   "id": "S04-5b",
+   "file": "sfx_ep03_ringtone_plain",
+   "type": "HIT",
+   "t": 100.0,
+   "end": 102.0,
+   "target_lufs": -22,
+   "fade_out": 0.05,
+   "note": "ring #2 (same file) to fill 98-102"
+  },
+  {
+   "id": "S04-6",
+   "file": "sfx_ep03_call_answer_tap",
+   "type": "HIT",
+   "t": 102.0,
+   "target_lufs": -28
+  },
+  {
+   "id": "S05-1",
+   "file": "sfx_ep03_fire_door",
+   "type": "HIT",
+   "t": 110.3,
+   "target_lufs": -26
+  },
+  {
+   "id": "A05a",
+   "file": "amb_stairwell_wind",
+   "type": "BED",
+   "t": 109.75,
+   "end": 134.0,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.15
+  },
+  {
+   "id": "A05b",
+   "file": "amb_stairwell_wind",
+   "type": "BED",
+   "t": 136.0,
+   "end": 150.25,
+   "target_lufs": -28,
+   "fade_in": 0.3,
+   "fade_out": 0.5
+  },
+  {
+   "id": "A06a",
+   "file": "amb_light_buzz_flicker",
+   "type": "BED",
+   "t": 109.75,
+   "end": 134.0,
+   "target_lufs": -35,
+   "fade_in": 0.5,
+   "fade_out": 0.15
+  },
+  {
+   "id": "A06b",
+   "file": "amb_light_buzz_flicker",
+   "type": "BED",
+   "t": 136.0,
+   "end": 150.25,
+   "target_lufs": -35,
+   "fade_in": 0.3,
+   "fade_out": 0.5
+  },
+  {
+   "id": "S05-3",
+   "file": "sfx_ep03_slide_down_wall",
+   "type": "HIT",
+   "t": 123.9,
+   "target_lufs": -30
+  },
+  {
+   "id": "S05-4a",
+   "file": "sfx_ep03_fist_concrete",
+   "type": "HIT",
+   "t": 127.6,
+   "target_lufs": -26,
+   "note": "time estimated from picture (fist on concrete early in shot 4)"
+  },
+  {
+   "id": "S05-4b",
+   "file": "sfx_ep03_breathing_gasp",
+   "type": "HIT",
+   "t": 128.4,
+   "end": 133.85,
+   "target_lufs": -32,
+   "fade_out": 0.15
+  },
+  {
+   "id": "S05-6",
+   "file": "sfx_ep03_breathing_gasp",
+   "type": "HIT",
+   "t": 136.5,
+   "end": 142.0,
+   "target_lufs": -30,
+   "fade_out": 0.5
+  },
+  {
+   "id": "S05-8",
+   "file": "sfx_ep03_paper_crumple",
+   "type": "HIT",
+   "t": 147.5,
+   "target_lufs": -32
+  },
+  {
+   "id": "A07",
+   "file": "amb_morning_outside",
+   "type": "BED",
+   "t": 149.75,
+   "end": 154.25,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "A08",
+   "file": "amb_hospital_hall",
+   "type": "BED",
+   "t": 153.75,
+   "end": 159.25,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "A09",
+   "file": "amb_morning_outside",
+   "type": "BED",
+   "t": 158.75,
+   "end": 168.25,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 0.5
+  },
+  {
+   "id": "A10",
+   "file": "amb_office_morning",
+   "type": "BED",
+   "t": 167.75,
+   "end": 175.0,
+   "target_lufs": -28,
+   "fade_in": 0.5,
+   "fade_out": 2.0
+  },
+  {
+   "id": "S06-2",
+   "file": "sfx_ep03_hospital_steps",
+   "type": "HIT",
+   "t": 154.0,
+   "end": 159.0,
+   "target_lufs": -32,
+   "fade_out": 0.3
+  },
+  {
+   "id": "S06-3",
+   "file": "sfx_ep03_auto_door",
+   "type": "HIT",
+   "t": 159.6,
+   "target_lufs": -30
+  },
+  {
+   "id": "S06-5",
+   "file": "sfx_ep03_elevator_ding",
+   "type": "HIT",
+   "t": 168.0,
+   "target_lufs": -28
+  }
+ ],
+ "music": [
+  {
+   "id": "M1",
+   "file": "M1 — S05-8 ถึง S06.mp3",
+   "t": 138.0,
+   "end": 162.5,
+   "fade_in": 2.0,
+   "fade_out": 2.0,
+   "below_voice_db": 14
+  },
+  {
+   "id": "M2",
+   "file": "M2 — S08 ช็อต 9  end-card.mp3",
+   "t": 163.0,
+   "end": 175.0,
+   "fade_in": 0.5,
+   "fade_out": 2.0,
+   "below_voice_db": 12,
+   "duck": [
+    [
+     165.0,
+     166.31,
+     -4
+    ]
+   ]
+  }
+ ]
+}
