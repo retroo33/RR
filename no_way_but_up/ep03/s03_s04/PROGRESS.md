@@ -3,7 +3,7 @@
 | Scene | Shots | Length | Status |
 |---|---|---|---|
 | S03 เพดานสีขาว | 1-6 | 30.000 s, 1080x1920, 30 fps (900 frames, ffprobe) | done — `nwbu_ep03_s03_silent_v1.mp4` |
-| S04 ข้อความที่ไม่ถามอะไร | 1-7 | 30.000 s, 1080x1920, 30 fps (900 frames, ffprobe) | done — `nwbu_ep03_s04_silent_v1.mp4` |
+| S04 ข้อความที่ไม่ถามอะไร | 1-7 | 30.000 s, 1080x1920, 30 fps (900 frames, ffprobe) | done — `nwbu_ep03_s04_silent_v2.mp4` (v2: only shot 3 re-rendered and spliced — whole bed in frame, raised back section, pillow 35%x9%, body shadow, near hand holds phone at the chest; shots 1/6/7 still use the flat-bed state of v1) |
 
 Mp4 files are in /mnt/project-files/ep03/ (not committed). Stills: `frames/s03_stills_8.jpg`, `frames/s04_stills_8.jpg`.
 Render: `NODE_PATH=$(npm root -g) node qa/render.js <s03|s04> video build/out.mp4` (frames / bench modes as in S05/S06). ~20 ms/frame.
