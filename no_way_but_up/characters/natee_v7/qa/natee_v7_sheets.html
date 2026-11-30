@@ -133,5 +133,10 @@ function sheetTurn() {   // standing turnaround (front / left / right / back) + 
   cells.forEach(([l, o], i) => { const x = i * cw, y = 34; cell(c, x, y, cw, ch, gy, 0); const st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) { const f = o.fw; Object.assign(st, o); if (f) st.fw = f; } st.E = 'neutral'; N.draw(c, x + cw / 2, y + gy, .95, st); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cw, ch); });
   [0, .25, .5, .75, 1].forEach((k, i) => { const x = i * (cw * 4 / 5), w = cw * 4 / 5, y = 34 + ch + 6; cell(c, x, y, w, ch, gy, 0); const st = P.pose('stand', {}); st.prof = k; st.hprof = k; st.dir = lerp(.55, 1, k); N.draw(c, x + w / 2, y + gy, .95, st); lab(c, 'prof=' + k, x + 8, y + 18, 13); frame(c, x, y, w, ch); });
 }
-window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
+function sheetBackZoom() {   // 3x zoom, back view: hands / seat / heels, + front hands
+  const cs = 330, items = [['BACK: hand N', 'standBack', 'wrN', 3], ['BACK: seat (pockets, seam, loops)', 'standBack', 'hip', 3, [0, 22]], ['BACK: heels', 'standBack', 'anN', 3, [20, 0]], ['BACK: hand F', 'standBack', 'wrF', 3], ['FRONT 3/4: hands', 'stand', 'wrN', 3, [26, 0]]], c = mk(cs * items.length, cs + 30);
+  lab(c, 'NATEE v7 - 3x zoom: back view hand / seat / heels, front hands', 10, 20, 15);
+  items.forEach(([l, pn, k, z, off], i) => { const st = P.pose(pn, {}), s0 = N.rig(st), pt = N.toWorld(s0, s0[k], 0, 0, 1), o = off || [0, 0], x = i * cs, y = 30; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - (pt[0] + o[0]) * z, y + cs / 2 - (pt[1] + o[1]) * z, z, st); c.restore(); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cs, cs); });
+}
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
 </script></body></html>

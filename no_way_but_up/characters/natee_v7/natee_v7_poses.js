@@ -19,7 +19,7 @@
   }
   /* FK arm values (deg, screen axes, 0 = down, +90 = toward +x): shA upper arm, elA elbow bend (+ = forearm swings toward +x), wrA wrist bend.
      Natural hang (rule): elbow bent >= 8-15 deg and the hand droops a little with gravity. hang(side, fw) returns the 3 values for one arm. */
-  const hang = (sd, fw) => { const o = sd === 'N' ? -1 : 1, f = fw || 1; return { ['shA' + sd]: f * (o * 3 + 2), ['elA' + sd]: f * 12, ['wrA' + sd]: -f * 5 }; };
+  const hang = (sd, fw) => { const o = sd === 'N' ? -1 : 1, f = fw || 1; return { ['shA' + sd]: -f * o * 8, ['elA' + sd]: f * o * 7, ['wrA' + sd]: -f * o * 3 }; };
   const FKK = ['shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF'];
   const floorY = (hipH, lift) => hipH - (lift === undefined ? 10 : lift);   // ankle y relative to the hip when the ankle is `lift` above the floor
 
@@ -32,9 +32,9 @@
     sitChair: o => Object.assign(base(), { sit: 1, hipH: o.hipH || 80, lean: .16, headTilt: .05, headDrop: 2, dir: .5, fNw: V(58, (o.hipH || 80) - 10), fFw: V(76, (o.hipH || 80) - 10), shAN: 6, elAN: 45, wrAN: -15, shAF: 2, elAF: 40, wrAF: -10, E: 'exhausted' }),
 
     /* back view (view:'back', symmetric torso, dir 0). Geometry is front/back-symmetric poses only; forward lean is not available from behind */
-    standBack: o => Object.assign(base(), { view: 'back', front: 1, dir: 0, fNw: V(-20, 153), fFw: V(20, 153), shAN: -4, elAN: 10, wrAN: -3, shAF: 4, elAF: -10, wrAF: 3, kneePrefN: V(0, -1), kneePrefF: V(0, -1) }),
-    walkBack: o => { const k = o.k || 0, q = k ? 1 : 0; return Object.assign(POSES.standBack(o), { hipH: 160, fNw: V(-20, 153 - 9 * q), fFw: V(20, 153 - 9 * (1 - q)), shAN: -4 + (q ? 7 : -6), elAN: 10 + (q ? 6 : 0), wrAN: -3, shAF: 4 + (q ? 6 : -7), elAF: -10 - (q ? 0 : 6), wrAF: 3, lean: .0 }); },
-    slumpBack: o => Object.assign(POSES.standBack(o), { headW: V(0, -33), headDrop: 0, hipH: 158, shAN: -3, elAN: 14, wrAN: -6, shAF: 3, elAF: -14, wrAF: 6, fNw: V(-20, 148), fFw: V(20, 148), E: 'exhausted' }),
+    standBack: o => Object.assign(base(), { view: 'back', front: 1, dir: 0, fNw: V(-21, 153.5), fFw: V(20, 153.5), kneePrefN: V(0, -1), kneePrefF: V(0, -1) }, hang('N'), hang('F')),
+    walkBack: o => { const k = o.k || 0, q = k ? 1 : 0; return Object.assign(POSES.standBack(o), { hipH: 160, fNw: V(-21, 153 - 9 * q), fFw: V(20, 153 - 9 * (1 - q)), shAN: 8 + (q ? 7 : -6), elAN: -7 - (q ? 4 : 0), wrAN: 3, shAF: -8 + (q ? 6 : -7), elAF: 7 + (q ? 0 : 4), wrAF: -3, lean: .0 }); },
+    slumpBack: o => Object.assign(POSES.standBack(o), { headW: V(0, -33), headDrop: 0, hipH: 158, shAN: 8, elAN: -9, wrAN: 4, shAF: -8, elAF: 9, wrAF: -4, fNw: V(-21, 148), fFw: V(20, 148), E: 'exhausted' }),
     armOutBack: o => Object.assign(POSES.standBack(o), { shAN: -100, elAN: -30, wrAN: 0, handN: 'grip' }),
 
     /* hold on to something (hand target set by holdAt / default = a point in front at chest height) */

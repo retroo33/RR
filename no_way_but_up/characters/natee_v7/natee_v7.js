@@ -295,9 +295,12 @@
     crease(G.hp, G.kn, .24, .66); crease(G.kn, G.hem, .22, .8);
     // knee: soft cap highlight at the front, shade pocket on the inside of the bend
     const inner = unit(G.kn, [(G.hp[0] + G.an[0]) / 2, (G.hp[1] + G.an[1]) / 2]), bend = Math.abs(unit(G.hp, G.kn)[0] * unit(G.kn, G.an)[1] - unit(G.hp, G.kn)[1] * unit(G.kn, G.an)[0]);
-    if (bend > .06) { softEllipse(c, G.kn[0] + inner[0] * 9, G.kn[1] + inner[1] * 9, 5 + bend * 3, 4 + bend * 9, Math.atan2(inner[1], inner[0]) + 1.57, COL.pantsSh, Math.min(.85, bend * 1.6));
+    const backV = s.view === 'back';
+    if (backV) { for (let i = 0; i < 2; i++) { const y0 = G.kn[1] + 1 + i * 4.4; c.save(); c.lineCap = 'round'; c.strokeStyle = '#141722'; c.globalAlpha = .34 - i * .1; c.lineWidth = 1; c.beginPath(); c.moveTo(G.kn[0] - 8.2 + i, y0); c.quadraticCurveTo(G.kn[0], y0 + 3.4, G.kn[0] + 8.2 - i, y0); c.stroke(); c.restore(); }
+      softEllipse(c, G.kn[0], G.kn[1] + 3, 8.4, 5.6, 0, COL.pantsSh, .35); }
+    else if (bend > .06) { softEllipse(c, G.kn[0] + inner[0] * 9, G.kn[1] + inner[1] * 9, 5 + bend * 3, 4 + bend * 9, Math.atan2(inner[1], inner[0]) + 1.57, COL.pantsSh, Math.min(.85, bend * 1.6));
       softEllipse(c, G.kn[0] - inner[0] * 4, G.kn[1] - inner[1] * 4, 5, 4.4, 0, COL.pantsHi, Math.min(.45, bend * 1.1)); }
-    if (bend > .13) {   // knee creases: short radial folds at the inner side of the bend (none when the leg is nearly straight)
+    if (!backV && bend > .13) {   // knee creases: short radial folds at the inner side of the bend (none when the leg is nearly straight)
       const t1 = unit(G.hp, G.kn), al = (.18 + .4 * Math.min(1, (bend - .13) * 2.2)) * (far ? .8 : 1);
       for (let i = 0; i < 3; i++) { const b0 = add(add(G.kn, inner, 9.6 - (i % 2) * .9), t1, (i - 1) * 4.4), b1 = add(b0, inner, -(3.5 + bend * 8)), m2 = add(add(b0, inner, -1.4), t1, 1); c.save(); c.lineCap = 'round'; c.strokeStyle = '#141722'; c.globalAlpha = al; c.lineWidth = 1; c.beginPath(); c.moveTo(b0[0], b0[1]); c.quadraticCurveTo(m2[0], m2[1], b1[0], b1[1]); c.stroke(); c.restore(); line(c, add(b0, t1, 1.6), add(b1, t1, 1.6), COL.pantsHi, 1, .22 + al * .3); } }
     { const t1 = unit(G.hp, G.kn), hangT = t1[1], flexH = clamp((.8 - hangT) / .55, 0, 1);   // thigh creases near the hip when the thigh is flexed (sitting / swing leg)
@@ -316,7 +319,7 @@
     if (upright) {   // v6b: restore the shirt-hem outline where the thigh top was drawn right below it (outer half only, same weight as the body outline)
       c.save(); c.beginPath(); c.rect(-4000, s.hip[1] - 14, 8000, 8000); c.clip(); c.beginPath(); c.rect(-4000, -4000, 8000, 8000); torsoPath(c, s, true); c.clip('evenodd');
       c.strokeStyle = COL.ol; c.lineWidth = 2 * O; c.lineJoin = 'round'; torsoPath(c, s); c.stroke(); c.restore(); }
-    if (!far) { const q0 = [s.hpN[0] + fw * 10, s.hip[1] + 4], q1 = [s.hpN[0] + fw * 19, s.hip[1] + 24]; c.save(); unionPath(c, G.trou); c.clip(); c.strokeStyle = COL.pantsSh;   // v6b: pocket slit clipped to the trouser leg (it stuck out below the thigh when seated)
+    if (!far && s.view !== 'back') { const q0 = [s.hpN[0] + fw * 10, s.hip[1] + 4], q1 = [s.hpN[0] + fw * 19, s.hip[1] + 24]; c.save(); unionPath(c, G.trou); c.clip(); c.strokeStyle = COL.pantsSh;   // v6b: pocket slit clipped to the trouser leg (it stuck out below the thigh when seated)
        c.lineWidth = 1.3; c.globalAlpha = .9; c.beginPath(); c.moveTo(q0[0], q0[1]); c.quadraticCurveTo(q0[0] + fw * 8, q0[1] + 8, q1[0], q1[1]); c.stroke(); c.restore(); }
   }
   function drawBelt(c, s) {   // v6b: slimmer belt (6.6 tall, v5d 8) with smaller loops and buckle; still around the whole waist
@@ -351,7 +354,7 @@
   function torsoFrame(c, s, fn) { // local frame on the chest: origin = neck base, x across (toward facing), y along the torso (down)
     c.save(); c.translate(s.neck[0] + s.dir * 3, s.neck[1] + 5); c.rotate(s.la); fn(); c.restore();
   }
-  function pelvisParts(s) { return [[[s.hip[0] - s.fw * s.hs * .55, s.hip[1] + 1], 17.4, [s.hip[0] + s.fw * s.hs * .55, s.hip[1] + 1], 17.4]]; }
+  function pelvisParts(s) { const r = s.view === 'back' ? 19.6 : 17.4; return [[[s.hip[0] - s.fw * s.hs * .55, s.hip[1] + 1], r, [s.hip[0] + s.fw * s.hs * .55, s.hip[1] + 1], r]]; }   // v7: back view = hips a little wider than the waist
   function drawBody(c, s, E) {
     const fw = s.fw, sg = s.dir >= 0 ? 1 : -1, hip = s.hip;
     const pel = pelvisParts(s), ht = hFade(s), neckP = [[[s.neck[0], s.neck[1] + 6], 9.3, [s.head[0] - sg * 6 * ht, s.head[1] + 8], 8.6]];
@@ -617,13 +620,31 @@
     c.strokeStyle = COL.shirtSh; c.lineWidth = 1.2; c.globalAlpha = .55; c.beginPath(); c.moveTo(0, 17); c.lineTo(0.6, 94); c.stroke(); c.globalAlpha = 1;       // centre-back crease
     softEllipse(c, -w * .55, 52, 5, 22, .08, COL.shirtSh, .25); softEllipse(c, w * .55, 52, 5, 22, -.08, COL.shirtSh, .2);
   }
+  function backPantsDetail(c, s) {   // v7 back view: waistband + belt loops, centre seam, seat curve, 2 back pockets (no fly / front shape). Drawn over both legs, below the shirt hem.
+    const hx = s.hip[0], hy = s.hip[1]; c.save(); c.beginPath(); c.rect(hx - 60, hy - 6.5, 120, 300); c.clip();
+    c.save(); unionPath(c, pelvisParts(s).concat(legGeom(s, 'N').trou, legGeom(s, 'F').trou)); c.clip(); c.lineCap = 'round'; c.lineJoin = 'round';
+    softEllipse(c, hx - 11, hy + 14, 11.5, 15, .06, COL.pantsHi, .32); softEllipse(c, hx + 11, hy + 14, 11.5, 15, -.06, COL.pantsHi, .26);    // two seat cheeks
+    softEllipse(c, hx, hy + 12, 3, 17, 0, COL.pantsSh, .7);                                                                                       // cleft
+    for (const sx of [-1, 1]) { c.strokeStyle = COL.pantsSh; c.globalAlpha = .75; c.lineWidth = 2; c.beginPath(); c.moveTo(hx + sx * 2, hy + 31); c.quadraticCurveTo(hx + sx * 15, hy + 36, hx + sx * 27, hy + 29); c.stroke(); }   // under-seat crease
+    c.globalAlpha = .85; c.strokeStyle = COL.pantsSh; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx, hy - 6); c.lineTo(hx + .4, hy + 28); c.stroke(); c.globalAlpha = 1;       // centre seam
+    for (const sx of [-1, 1]) {   // back pockets: pentagon welt with flap line + stitch
+      const px = hx + sx * 13.5, py = hy + 6.5; c.beginPath(); c.moveTo(px - 7.2, py); c.lineTo(px + 7.2, py); c.lineTo(px + 7.2, py + 10.5); c.lineTo(px, py + 14.2); c.lineTo(px - 7.2, py + 10.5); c.closePath();
+      c.fillStyle = 'rgba(8,10,20,.16)'; c.fill(); c.strokeStyle = '#141722'; c.globalAlpha = .7; c.lineWidth = 1.1; c.stroke(); c.globalAlpha = .45; c.lineWidth = .9; c.beginPath(); c.moveTo(px - 7.2, py + 2.6); c.lineTo(px + 7.2, py + 2.6); c.stroke();
+      c.strokeStyle = COL.pantsHi; c.globalAlpha = .5; c.lineWidth = .7; c.setLineDash([1.6, 1.6]); c.beginPath(); c.moveTo(px - 5.6, py + 4.2); c.lineTo(px - 5.6, py + 9.8); c.lineTo(px, py + 12.6); c.lineTo(px + 5.6, py + 9.8); c.lineTo(px + 5.6, py + 4.2); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+    c.fillStyle = '#1b2030'; c.fillRect(hx - 40, hy - 6.5, 80, 7.2); c.fillStyle = COL.pantsHi; c.globalAlpha = .4; c.fillRect(hx - 40, hy - 6.5, 80, 1.2); c.globalAlpha = 1;   // waistband
+    c.strokeStyle = '#141722'; c.lineWidth = 1; c.globalAlpha = .8; c.beginPath(); c.moveTo(hx - 40, hy + .7); c.lineTo(hx + 40, hy + .7); c.stroke(); c.globalAlpha = 1;
+    for (const lx of [-25, -13, 0, 13, 25]) { c.fillStyle = '#141722'; c.fillRect(hx + lx - 2.2, hy - 7.4, 4.4, 9.6); c.fillStyle = '#272d40'; c.fillRect(hx + lx - 1.4, hy - 6.6, 2.8, 8); }   // belt loops
+    c.restore(); c.restore();
+  }
   function shoeBack(c, s, side, pass) {   // shoe seen from behind / front: rounded heel block + cream sole
     const an = s['an' + side], far = side === 'F'; c.save(); c.translate(an[0], an[1]); c.lineJoin = 'round';
     if (pass === 'ol') { c.fillStyle = c.strokeStyle = COL.ol; c.lineWidth = 2 * O; c.beginPath(); c.roundRect(-13, -6, 26, 16, 6); c.fill(); c.stroke(); }
     else { c.fillStyle = COL.sole; c.beginPath(); c.roundRect(-12.4, 3.4, 24.8, 6.6, 3); c.fill(); c.strokeStyle = COL.soleLn; c.lineWidth = 1; c.beginPath(); c.moveTo(-11, 6.8); c.lineTo(11, 6.8); c.stroke();
       c.fillStyle = COL.shoeSh; c.beginPath(); c.roundRect(-12, -6, 24, 11, [6, 6, 2, 2]); c.fill(); c.save(); c.clip(); c.translate(LT[0] * .8, LT[1] * .8); c.fillStyle = far ? '#3d3029' : COL.shoe; c.beginPath(); c.roundRect(-12, -6, 24, 11, [6, 6, 2, 2]); c.fill(); c.restore();
-      c.strokeStyle = '#6a574a'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-9, -4.4); c.quadraticCurveTo(0, -7.6, 9, -4.4); c.stroke();
-      c.strokeStyle = '#241a17'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -3); c.lineTo(0, 3.4); c.stroke(); }
+      c.strokeStyle = '#6a574a'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-9.4, -4.6); c.quadraticCurveTo(0, -7.2, 9.4, -4.6); c.stroke();   // heel collar (back of the opening)
+      c.strokeStyle = '#241a17'; c.lineWidth = 1.1; c.globalAlpha = .75; c.beginPath(); c.moveTo(0, -5.5); c.lineTo(0, 3.2); c.stroke(); c.globalAlpha = 1;   // heel seam
+      c.fillStyle = '#5b4a40'; c.beginPath(); c.roundRect(-7.6, -2.2, 15.2, 5.2, 2.4); c.fill(); c.strokeStyle = '#241a17'; c.lineWidth = .8; c.globalAlpha = .6; c.stroke(); c.globalAlpha = 1;   // heel counter (stiffener) panel
+      c.strokeStyle = '#9a8a76'; c.lineWidth = .8; c.globalAlpha = .55; c.beginPath(); c.moveTo(-10.4, 3.1); c.lineTo(10.4, 3.1); c.stroke(); c.globalAlpha = 1; }   // welt line above the back edge of the sole
     c.restore();
   }
 
@@ -748,7 +769,7 @@
     if (k('body')) drawBody(c, s, E); run(pr.mid);
     const thighUp = unit(s.hpN, s.knN)[1] > .55;   // standing/walking: belt over the leg tops; sitting: the near thigh covers the belt
     /* v6b: belt removed */
-    if (k('legN')) drawLeg(c, s, 'N'); run(pr.N); if (k('armN')) drawArm(c, s, 'N', st.handN, true); run(pr.top);
+    if (k('legN')) drawLeg(c, s, 'N'); if (s.view === 'back' && k('legN')) backPantsDetail(c, s); run(pr.N); if (k('armN')) drawArm(c, s, 'N', st.handN, true); run(pr.top);
     c.restore();
     s.world = p => toWorld(s, p, x, y, sc);
     return s;

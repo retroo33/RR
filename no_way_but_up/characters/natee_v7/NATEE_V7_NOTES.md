@@ -90,3 +90,8 @@ NATEE7P.blend(a, b, k)   // ผสมสองท่า (ตัวเลข/เ�
 - Defaults now `prof:1,hprof:1`: fall (keys 0-4, body turns to `prof` 0 by the end), kneel, grab. lieSide keeps the broad on-side torso (`prof:0`) with a profile head.
 - Cry/shock/exhausted/tear stream work in the profile head. Sheets 7 (4-angle turnaround + blend row) and 8 (8-frame pure-side fall).
 - Limitations: faint dark neck-outline line under the chin in profile; hair rim/detail simpler than 3/4; cross-fade ghosting at prof≈.5; profile torso detail is minimal (collar, buttons); lieSide head profile faces slightly up (not floor).
+
+## Back view / hang fixes (round 5)
+- `hang()` now: upper arm tilts inward 8°, forearm ~vertical (elbow bend 7°), wrist 3° toward the thigh (front and back views; hands no longer splay). standBack/walkBack/slumpBack use it; armOutBack unchanged.
+- Back view only: hips wider (pelvis r 19.6), waistband + 5 belt loops, centre seam, seat cheeks/under-seat crease, 2 back pockets; no side-pocket slit/knee cap; back-of-knee creases; legs parallel; shoe = heel counter + seam + sole edge (no laces).
+- Limitations: back hands reuse the front hand drawing (fingers curled toward thigh, no distinct back-of-hand shape); belt/waistband partly hidden by the shirt hem; sheet 9 = 3x zoom.

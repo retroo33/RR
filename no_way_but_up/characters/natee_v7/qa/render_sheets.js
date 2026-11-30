@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
   const out = process.argv[2] || path.join(__dirname, 'frames'); fs.mkdirSync(out, { recursive: true });
-  const files = { poses: 'v7_sheet1_poses_34.jpg', expr: 'v7_sheet2_expressions.jpg', views: 'v7_sheet3_back_front.jpg', strips: 'v7_sheet4_strips.jpg', joints: 'v7_joint_zoom_3x.jpg', arms: 'v7_sheet5_arm_FK_before_after.jpg', faint: 'v7_sheet6_faint_profile.jpg', turn: 'v7_sheet7_turnaround_4angles.jpg', side: 'v7_sheet8_fall_pure_side_8f.jpg' };
+  const files = { poses: 'v7_sheet1_poses_34.jpg', expr: 'v7_sheet2_expressions.jpg', views: 'v7_sheet3_back_front.jpg', strips: 'v7_sheet4_strips.jpg', joints: 'v7_joint_zoom_3x.jpg', arms: 'v7_sheet5_arm_FK_before_after.jpg', faint: 'v7_sheet6_faint_profile.jpg', turn: 'v7_sheet7_turnaround_4angles.jpg', side: 'v7_sheet8_fall_pure_side_8f.jpg', backzoom: 'v7_sheet9_back_zoom_3x.jpg' };
   const only = process.argv.slice(3); const b = await chromium.launch(); const pg = await b.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e))); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.goto('file://' + path.join(__dirname, 'natee_v7_sheets.html'));
