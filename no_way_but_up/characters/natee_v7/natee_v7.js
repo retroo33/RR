@@ -72,10 +72,12 @@
     const sp = 24 * (1 - .55 * Math.abs(dir)) + 3, nx = Math.cos(la);
     const wk = 1 - .6 * (Math.abs(dir) - .55), hs = p.sit ? [9, 8] : (walk ? [13, 12] : [16, 15]);
     const s = { fw, dir, t, sp, wk, la, ht, hip, neck, head, r: 28, hair: p.hair || 'A', hsc: p.headScale || 1, hs: (hs[0] + hs[1]) / 2 * wk, rot, fr, view: p.view || 'front' };
+    s.prof = p.prof || 0; s.hprof = p.hprof === undefined ? s.prof : p.hprof;   // v7: prof 0..1 = body turns to TRUE profile (shoulders overlap, thin torso); hprof = head profile (default follows prof)
     const spN = lerp(42, 36, fr), spF = lerp(31.5, 36, fr);   // v7: front/back view => symmetric shoulders
     s.shN = [neck[0] - fw * spN * wk * nx, neck[1] + 19 - br * .3];
     s.shF = [neck[0] + fw * spF * wk * nx, neck[1] + 19 - br * .3];
     s.hpN = [hip[0] - fw * hs[0] * wk, hip[1]]; s.hpF = [hip[0] + fw * hs[1] * wk, hip[1]];
+    if (s.prof) { const pr = s.prof; s.shN[0] = lerp(s.shN[0], neck[0] - fw * 2 * nx, pr); s.shF[0] = lerp(s.shF[0], neck[0] + fw * 5 * nx, pr); s.hpN[0] = lerp(s.hpN[0], hip[0] - fw * 1.5, pr); s.hpF[0] = lerp(s.hpF[0], hip[0] + fw * 4, pr); s.hs = lerp(s.hs, 4, pr); }
     let fN = p.fN, fF = p.fF, thN = p.faN || 0, thF = p.faF || 0;
     if (walk) {
       const a = footCycle(ph, S, p.lift), b = footCycle(ph + .5, S, p.lift);
@@ -338,10 +340,12 @@
     // v5c: soft V flank. chest corner -> waist is a gently bowed curve (widest at the chest, narrow at the waist), not a straight line
     const fr = s.fr || 0, cN = [sN[0] + fw * lerp(3, 2.5, fr), sN[1] + 30], cF = [sF[0] - fw * lerp(2, 2.5, fr), sF[1] + 30], wN = [h[0] - fw * lerp(32, 30, fr) * wk, h[1] - 20], wF = [h[0] + fw * lerp(28, 30, fr) * wk, h[1] - 20];
     const mN = mixp(cN, wN, .5), mF = mixp(cF, wF, .5), q1N = mixp(cN, wN, .28), q1F = mixp(cF, wF, .28);
-    return [
+    const P = [
       [nk[0] - fw * 9.4, nk[1] + 1], [nk[0] - fw * lerp(24, 19.5, fr) * wk, nk[1] + 8], [sN[0] - fw * 2, sN[1] - 8.5], cN,
       [q1N[0] - fw * 2.2, q1N[1]], [mN[0] - fw * 1.8, mN[1]], wN, [h[0] - fw * lerp(28.5, 27, fr) * wk, h[1] - 6.5], [h[0] + fw * lerp(25.5, 27, fr) * wk, h[1] - 6.5], wF,
       [mF[0] + fw * 1.8, mF[1]], [q1F[0] + fw * 2.2, q1F[1]], cF, [sF[0] + fw * 2, sF[1] - 8.5], [nk[0] + fw * lerp(15.5, 19.5, fr) * wk, nk[1] + 6], [nk[0] + fw * 9.4, nk[1] + 1]];
+    if (s.prof) { const px = [-8, -16, -20, -22, -21, -19, -17, -20, 20, 17, 17, 19, 21, 17, 12, 8], ay = y => nk[0] + (h[0] - nk[0]) * ((y - nk[1]) / ((h[1] - nk[1]) || 1)); P.forEach((q, i) => { q[0] = lerp(q[0], ay(q[1]) + fw * px[i], s.prof); }); }   // v7: true-profile torso (thin, chest forward)
+    return P;
   }
   function torsoPath(c, s, keep) { smoothPoly(c, torsoPts(s), keep); }
   function torsoFrame(c, s, fn) { // local frame on the chest: origin = neck base, x across (toward facing), y along the torso (down)
@@ -350,16 +354,19 @@
   function pelvisParts(s) { return [[[s.hip[0] - s.fw * s.hs * .55, s.hip[1] + 1], 17.4, [s.hip[0] + s.fw * s.hs * .55, s.hip[1] + 1], 17.4]]; }
   function drawBody(c, s, E) {
     const fw = s.fw, sg = s.dir >= 0 ? 1 : -1, hip = s.hip;
-    const pel = pelvisParts(s), neckP = [[[s.neck[0], s.neck[1] + 6], 9.3, [s.head[0], s.head[1] + 8], 8.6]];
+    const pel = pelvisParts(s), ht = hFade(s), neckP = [[[s.neck[0], s.neck[1] + 6], 9.3, [s.head[0] - sg * 6 * ht, s.head[1] + 8], 8.6]];
     // --- outline pass: one silhouette, no inner lines ---
     fillParts(c, pel, COL.ol, O);
     c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = COL.ol; torsoPath(c, s); c.lineWidth = 2 * O; c.stroke(); c.fill();
     fillParts(c, neckP, COL.ol, O);
     c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc);
+    if (ht < 1) {
     c.fillStyle = c.strokeStyle = COL.ol; headPath(c, s); c.lineWidth = FO_W(); c.stroke(); c.fill();
     c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6 + EO(), 8.5 + EO(), 0, 0, TAU); c.fill();
     if (s.fr > .5 || s.view === 'back') { c.beginPath(); c.ellipse(sg * 25.5, 4.4, 6 + EO(), 8.5 + EO(), 0, 0, TAU); c.fill(); }   // v7: both ears in front/back view
-    c.save(); hstretch(c); hairPath(c, s); c.lineWidth = HO_W(); c.stroke(); c.restore(); c.restore();
+    c.save(); hstretch(c); hairPath(c, s); c.lineWidth = HO_W(); c.stroke(); c.restore(); }
+    if (ht > 0) profileOutline(c, s);
+    c.restore();
     // --- pelvis + belt ---
     shadeParts(c, pel, COL.pants, COL.pantsSh);
     // --- neck + chin shadow (v6b: drawn BEFORE the shirt so the shirt covers the neck's lower cap and the V throat continues the neck cleanly) ---
@@ -383,7 +390,7 @@
         line(c, [xx, hy - .6], [xx + fw * side * 2.6, hy - up], COL.shirtLn, .9, .3 + .4 * flex); line(c, [xx + 1.5, hy - .6], [xx + 1.5 + fw * side * 2.6, hy - up + 1], COL.shirtHi, 1.1, .45); }
       softEllipse(c, hip[0] - fw * 1, hy - 3, 24 * s.wk, 2.6, 0, COL.shirtSh, .35 + .3 * flex); }
     // --- collar, placket, buttons, chest pocket ---
-    torsoFrame(c, s, s.view === 'back' ? () => backTorsoDetail(c, s) : () => {
+    torsoFrame(c, s, s.view === 'back' ? () => backTorsoDetail(c, s) : (s.prof > .5 ? () => sideTorsoDetail(c, s) : () => {
       const x0 = 0, xv = -s.dir * 3; c.lineJoin = 'round';
       // v6b: no collar. Shallow V neckline (reads as a plain work shirt): skin V + thin fabric binding, placket starts at the apex
       c.fillStyle = COL.skin; c.beginPath(); c.moveTo(xv - 9.1, -4.4); c.lineTo(xv + 9.1, -4.4); c.lineTo(x0 + 1, 9); c.closePath(); c.fill();
@@ -400,10 +407,13 @@
       c.beginPath(); c.moveTo(px - 6.4, py); c.lineTo(px + 6.4, py); c.lineTo(px + 6.4, py + 11); c.quadraticCurveTo(px, py + 15.5, px - 6.4, py + 11); c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(px - 6.4, py + 3.2); c.lineTo(px + 6.4, py + 3.2); c.globalAlpha = .6; c.stroke(); c.globalAlpha = 1;
       softEllipse(c, px + 2.4, py + 9, 3.2, 4.5, 0, COL.shirtSh, .35);
-    });
+    }));
     // --- head ---
-    c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc);
-    if (s.view === 'back') { backHead(c, s); c.restore(); return; }
+    c.save(); c.translate(s.head[0], s.head[1]); c.rotate(s.ht); c.scale(s.hsc, s.hsc); headDispatch(c, s, E); c.restore();
+  }
+  function frontHead(c, s, E) {
+    const sg = s.dir >= 0 ? 1 : -1;
+    if (s.view === 'back') { backHead(c, s); return; }
     if (s.fr > .5) { c.fillStyle = COL.skin; c.beginPath(); c.ellipse(sg * 25.5, 4.4, 6, 8.5, 0, 0, TAU); c.fill(); c.fillStyle = COL.skinSh; c.beginPath(); c.ellipse(sg * 25.5 - 1.2, 5.4, 4.6, 6.6, 0, 0, TAU); c.globalAlpha = .55; c.fill(); c.globalAlpha = 1; c.strokeStyle = COL.skinDk; c.lineWidth = 1.0; c.beginPath(); c.arc(sg * 25.5 - sg * 1, 3.6, 3.2, sg > 0 ? -.5 : 1.9, sg > 0 ? 2.4 : 4.5, false); c.stroke(); }   // v7: second ear (front view)
     // ear (back side): inner-ear line + lobe shade
     c.fillStyle = COL.skin; c.beginPath(); c.ellipse(-sg * 25.5, 4.4, 6, 8.5, 0, 0, TAU); c.fill();
@@ -424,7 +434,6 @@
     c.save(); hstretch(c); c.fillStyle = COL.hair; hairPath(c, s); c.fill(); hairDetail(c, s); c.restore();
     if (s.hair === 'A') { c.save(); hstretch(c); hairPath(c, s); c.clip(); hairRimA(c, sg); c.restore(); }
     face(c, s, E);
-    c.restore();
   }
 
   const FK = 1.09, FY = 2, fy = y => FY + (y - FY) * FK;   // v6b: face stretched vertically (oval), width unchanged
@@ -517,6 +526,67 @@
     edgeSeg(c, E, H); c.stroke(); c.restore();
   }
 
+
+
+  /* ---------- v7: TRUE PROFILE (view 'side': prof/hprof 1, dir = +-1). Torso = thin profile (see torsoPts), head = single eye, one ear, side hair, nose/lips/chin in the silhouette. ---------- */
+  const hFade = s => { const h = Math.max(0, Math.min(1, ((s.hprof || 0) - .3) / .4)); return h * h * (3 - 2 * h); };   // 0 = 3/4 head, 1 = profile head, smooth in between (cross-fade)
+  let PROF = null;
+  function profPaths() {
+    return PROF || (PROF = {
+      skin: new Path2D('M-26,-3 C-26,-20 -14,-31 2,-31 C16,-31 23.5,-23 24,-14 C24.6,-11 24.8,-9.5 23.2,-6.5 C22.2,-4.4 22.6,-2.2 24.6,0.4 C27.6,3.4 31.2,5.8 30.6,8 C30.2,9.6 27.6,10.2 25.6,10.2 C25.2,11.8 25.8,13.4 26.2,14.4 C25.6,15.6 24.8,16.2 24.4,16.8 C25.4,17.8 26,19 25.4,20.2 C24.2,21.4 23.4,22.4 23.4,24.6 C23.4,28 20,31.2 15,31.8 C9,32.4 4,30.6 -1,27 C-10,24 -18,19 -23,10 C-25.4,5.4 -26,1 -26,-3 Z'),
+      hair: new Path2D('M24.2,-13.4 C25.6,-27 14,-35.4 -1,-35.4 C-18,-35.4 -29,-22 -28,-4 C-27.6,8 -24,16.4 -19,21 C-15,17 -12.4,10.4 -9.6,4.4 L-8.6,-1 C-5.4,-3.6 0.6,-5.6 5,-8.4 C11.4,-10.6 18.4,-9.4 24.2,-13.4 Z')
+    });
+  }
+  function profileOutline(c, s) {
+    const P = profPaths(), sg = s.dir >= 0 ? 1 : -1; c.save(); c.scale(sg, 1); c.fillStyle = c.strokeStyle = COL.ol; c.lineJoin = 'round';
+    c.lineWidth = FO_W(); c.stroke(P.skin); c.fill(P.skin); c.lineWidth = HO_W(); c.stroke(P.hair); c.restore();
+  }
+  function headDispatch(c, s, E) {
+    const t = hFade(s); if (t <= 0) return frontHead(c, s, E); if (t >= 1) return profileHead(c, s, E);
+    const m = c.getTransform(), k = Math.hypot(m.a, m.b), R = 64, sz = Math.ceil(2 * R * k);
+    for (const [fn, al] of [[frontHead, 1 - t], [profileHead, t]]) {
+      const o = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(sz, sz) : Object.assign(document.createElement('canvas'), { width: sz, height: sz }), g = o.getContext('2d');
+      g.translate(sz / 2, sz / 2); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round'; fn(g, s, E); c.save(); c.globalAlpha = al; c.drawImage(o, -R, -R, 2 * R, 2 * R); c.restore();
+    }
+  }
+  function profileHead(c, s, E) {
+    const P = profPaths(), sg = s.dir >= 0 ? 1 : -1; c.save(); c.scale(sg, 1); c.lineJoin = 'round';
+    // skin 2-tone (light upper-left stays in world space: undo the mirror for the offset)
+    c.fillStyle = COL.skinSh; c.fill(P.skin); c.save(); c.clip(P.skin); c.translate(LT[0] * sg * .9, LT[1] * .9); c.fillStyle = COL.skin; c.fill(P.skin); c.translate(-LT[0] * sg * .9, -LT[1] * .9);
+    softEllipse(c, 8, 22, 17, 5, 0, COL.skinSh, .5); softEllipse(c, 6, 11, 9, 6, 0, COL.skinSh, .28); softEllipse(c, 24, 25, 4, 3, 0, COL.skinHi, .4);
+    c.strokeStyle = COL.skinDk; c.lineWidth = 1.1; c.globalAlpha = .4; c.beginPath(); c.moveTo(-14, 19); c.quadraticCurveTo(-3, 24, 7, 27.5); c.stroke(); c.globalAlpha = 1; c.restore();   // jaw line
+    c.strokeStyle = COL.ol; c.lineWidth = FO_W(); c.stroke(P.skin);   // keep the face contour crisp over the neck
+    // ear (single)
+    c.fillStyle = COL.skin; c.beginPath(); c.ellipse(-3.5, 6.5, 5.4, 8, .1, 0, TAU); c.fill(); c.strokeStyle = COL.skinDk; c.lineWidth = 1; c.stroke();
+    c.fillStyle = COL.skinSh; c.beginPath(); c.ellipse(-4.4, 7.3, 3.4, 5.6, .1, 0, TAU); c.globalAlpha = .6; c.fill(); c.globalAlpha = 1;
+    c.beginPath(); c.arc(-3.4, 6, 2.2, 3.5, 6, false); c.stroke();
+    // hair: dark mass, mid locks, soft highlight, crisp hairline
+    c.fillStyle = COL.hair; c.fill(P.hair); c.save(); c.clip(P.hair);
+    for (const [a, m, b, t0] of [[[-27, -2], [-26, -26], [-4, -35], 5.4], [[-15, -10], [-9, -31], [12, -35], 5.6], [[-4, -8], [8, -29], [24, -14], 5]]) { c.globalAlpha = .95; c.fillStyle = HT.mid; lens(c, a, m, b, t0 * .8); c.fill(); }
+    c.globalAlpha = 1; c.strokeStyle = HT.groove; c.lineWidth = 1.1; c.lineCap = 'round';
+    for (const q of [[[-22, 14], [-27, -6], [-12, -31]], [[-12, 6], [-18, -14], [2, -34]], [[2, -7], [8, -22], [18, -30]]]) { c.globalAlpha = .8; c.beginPath(); c.moveTo(q[0][0], q[0][1]); c.quadraticCurveTo(q[1][0], q[1][1], q[2][0], q[2][1]); c.stroke(); }
+    c.globalAlpha = 1; for (const [a, m, b, t] of [[[-20, -24], [-4, -37], [16, -31], 3]]) for (const [k, al] of [[1.9, .09], [1.3, .2], [.8, .44]]) { c.fillStyle = 'rgba(' + HT.hi + ',' + al + ')'; lens(c, a, m, b, t * k); c.fill(); }
+    c.restore(); c.strokeStyle = '#0d0f17'; c.lineWidth = 1.9; c.lineCap = 'round'; c.beginPath(); c.moveTo(5, -8.4); c.bezierCurveTo(11.4, -10.6, 18.4, -9.4, 24.2, -13.4); c.stroke();
+    // face features (single eye, brow, nostril, mouth)
+    const e = Object.assign({}, E, { look: [(E.look ? E.look[0] : 0) + .9, E.look ? E.look[1] : 0] }), ey = -4 + (E.pitch || 0) * .6; c.save(); c.translate(0, E.pitch || 0);
+    if (E.pale) { c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse(6, 4, 19, 22, 0, 0, TAU); c.fill(); }
+    eye(c, 14.5, ey, .62, e); brow(c, 13.6, ey - 3.5 + E.bl[0] + 2, E.bl[1], E.bl[2], -1, 11);
+    if (E.bags) { c.strokeStyle = COL.skinDk; c.lineWidth = 1; c.globalAlpha = .4 * Math.min(1, E.bags); c.beginPath(); c.moveTo(10.5, ey + 10.2); c.quadraticCurveTo(14.5, ey + 12.4, 18.4, ey + 10.2); c.stroke(); c.globalAlpha = 1; }
+    if (E.stream) { const k = E.stream, x0 = 15.5, y0 = ey + 9.2, len = 5 + 4 * k; c.lineCap = 'round'; c.strokeStyle = 'rgba(143,176,200,' + (.55 * Math.min(1, k)) + ')'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 1.2, y0 + len * .5, x0 + .6, y0 + len); c.stroke(); c.strokeStyle = 'rgba(214,236,250,' + (.85 * Math.min(1, k)) + ')'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 1.2, y0 + len * .5, x0 + .6, y0 + len); c.stroke(); c.fillStyle = 'rgba(220,240,252,.95)'; c.strokeStyle = '#8fb0c8'; c.lineWidth = .8; c.beginPath(); c.ellipse(x0 + .6, y0 + len + 2.2, 2.1, 3, 0, 0, TAU); c.fill(); c.stroke(); }
+    c.strokeStyle = COL.skinDk; c.lineWidth = 1; c.globalAlpha = .7; c.lineCap = 'round'; c.beginPath(); c.moveTo(26.8, 8); c.quadraticCurveTo(27.8, 9.6, 25.6, 9.8); c.stroke(); c.globalAlpha = 1;   // nostril
+    const m = E.m; softEllipse(c, 21, 26, 7, 2.4, 0, COL.skinSh, .5);
+    if (m.cry) { c.fillStyle = COL.mouth; c.strokeStyle = COL.ol; c.lineWidth = 1.4; c.beginPath(); c.moveTo(24.6, 16.6); c.quadraticCurveTo(19, 14.2, 15.8, 19.6); c.quadraticCurveTo(19, 22.6, 25.2, 20.6); c.quadraticCurveTo(23.4, 18.6, 24.6, 16.6); c.fill(); c.stroke(); }
+    else if (m.o > 2.5) { c.fillStyle = COL.mouth; c.strokeStyle = COL.ol; c.lineWidth = 1.4; c.beginPath(); c.ellipse(22, 18.2, Math.min(5, m.o * .62 + 1.4), m.o * .8 + .8, 0, 0, TAU); c.fill(); c.stroke(); }
+    else { c.strokeStyle = COL.mouth; c.lineWidth = 1.8 + (E.tense || 0) * .25; c.beginPath(); c.moveTo(24.6, 17); c.quadraticCurveTo(22 - (m.w - 6) * .2, 17.2 - (m.c || 0) * 2.5, 24.6 - m.w * 1.05, 17.2 + Math.max(0, -(m.c || 0)) * 2.4 - Math.max(0, m.c || 0) * 2.2); c.stroke(); }
+    c.restore(); c.restore();
+  }
+  function sideTorsoDetail(c, s) {   // inside torsoFrame: front placket edge + buttons at the chest edge, side seam
+    const sg = s.dir >= 0 ? 1 : -1; c.lineCap = 'round';
+    c.strokeStyle = COL.shirtLn; c.lineWidth = 1.4; c.beginPath(); c.moveTo(sg * 6, -3); c.lineTo(sg * 12.5, 8.4); c.stroke();   // collar notch
+    c.strokeStyle = COL.shirtSh; c.lineWidth = 1.2; c.globalAlpha = .9; c.beginPath(); c.moveTo(sg * 13.5, 9); c.lineTo(sg * 15.5, 93); c.stroke(); c.globalAlpha = .5; c.beginPath(); c.moveTo(-sg * 6, 22); c.quadraticCurveTo(-sg * 8, 58, -sg * 6, 92); c.stroke(); c.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) { const by = 17 + i * 18; c.fillStyle = COL.cream; c.strokeStyle = COL.shirtLn; c.lineWidth = .9; c.beginPath(); c.ellipse(sg * 14.4, by, 1.2, 1.9, 0, 0, TAU); c.fill(); c.stroke(); }
+    softEllipse(c, -sg * 10, 40, 5, 22, 0, COL.shirtSh, .3);
+  }
 
   /* ---------- v7: back view helpers ---------- */
   function backHairPath(c) {   // hair mass seen from behind (local head frame, before hstretch): skull cap + tapered nape

@@ -127,5 +127,11 @@ function sheetArms() {
     if (!r && n === 'fall') it.pose = 'stand';
     poseCell(c, i * cs, top + r * 380, cs, 380, it); }));
 }
-window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
+function sheetTurn() {   // standing turnaround (front / left / right / back) + 3/4 -> side blend row
+  const cw = 270, ch = 440, c = mk(cw * 4, ch * 2 + 40); lab(c, 'NATEE v7 - turnaround: FRONT / SIDE LEFT / SIDE RIGHT / BACK   (row 2: continuous blend 3/4 -> true side, prof = 0 .25 .5 .75 1)', 10, 22, 14);
+  const gy = ch - 40, cells = [['FRONT', { front: 1, dir: 0 }], ['SIDE LEFT (faces left)', { prof: 1, hprof: 1, dir: -1, fw: -1 }], ['SIDE RIGHT (faces right)', { prof: 1, hprof: 1, dir: 1 }], ['BACK', null]];
+  cells.forEach(([l, o], i) => { const x = i * cw, y = 34; cell(c, x, y, cw, ch, gy, 0); const st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) { const f = o.fw; Object.assign(st, o); if (f) st.fw = f; } st.E = 'neutral'; N.draw(c, x + cw / 2, y + gy, .95, st); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cw, ch); });
+  [0, .25, .5, .75, 1].forEach((k, i) => { const x = i * (cw * 4 / 5), w = cw * 4 / 5, y = 34 + ch + 6; cell(c, x, y, w, ch, gy, 0); const st = P.pose('stand', {}); st.prof = k; st.hprof = k; st.dir = lerp(.55, 1, k); N.draw(c, x + w / 2, y + gy, .95, st); lab(c, 'prof=' + k, x + 8, y + 18, 13); frame(c, x, y, w, ch); });
+}
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
 </script></body></html>

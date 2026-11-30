@@ -84,3 +84,9 @@ NATEE7P.blend(a, b, k)   // ผสมสองท่า (ตัวเลข/เ�
 - สีหน้าอื่นในพรอมต์ (ฝืน/สะเทือนใจ/โกรธ=มีใน v6b เป็น forcedSmile/betrayed/heldAnger; ยิ้มทั้งน้ำตา ตะโกนเงียบ หน้าซีด เลือดกำเดา) — ระดับ 2; เลือดกำเดาเว้นไว้เพราะกฎโปรเจกต์ (ห้ามสร้างฉากเลือดจนกว่าผู้ใช้ตัดสินเรื่องแพลตฟอร์ม).
 - แสง: ปรับตามการหมุนแล้ว แต่ไฮไลต์ผม/แก้มบางจุดยังคงทิศตามหัวตัวละคร (ไม่ใช่ปัญหาที่เห็นในเฟรมที่ตรวจ).
 - ป้ายในภาพ QA เป็นภาษาอังกฤษ (เครื่องเรนเดอร์ไม่มีฟอนต์ไทย).
+
+## True side profile (view 'side')
+- Params: `prof` 0..1 (body: shoulders/hips overlap, thin chest-forward torso, far limbs offset slightly behind) and `hprof` 0..1 (head: single eye/ear, side nose/lips/chin/hair; defaults to `prof`). Use `dir: ±1` (or `fw:-1`) for the facing side. Both blend continuously; the head cross-fades (offscreen) between 3/4 and profile, so mid values (~.5) look ghosted: step through quickly.
+- Defaults now `prof:1,hprof:1`: fall (keys 0-4, body turns to `prof` 0 by the end), kneel, grab. lieSide keeps the broad on-side torso (`prof:0`) with a profile head.
+- Cry/shock/exhausted/tear stream work in the profile head. Sheets 7 (4-angle turnaround + blend row) and 8 (8-frame pure-side fall).
+- Limitations: faint dark neck-outline line under the chin in profile; hair rim/detail simpler than 3/4; cross-fade ghosting at prof≈.5; profile torso detail is minimal (collar, buttons); lieSide head profile faces slightly up (not floor).

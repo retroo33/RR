@@ -8,12 +8,12 @@
   'use strict';
   const N = () => root.NATEE7, lerp = (a, b, k) => a + (b - a) * k, ss = u => u * u * (3 - 2 * u), PI = Math.PI;
   const V = (x, y) => [x, y];
-  const NUM = ['blink', 'shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF', 'rot', 'lean', 'hipH', 'headTilt', 'headFwd', 'headDrop', 'dir', 'front'];
+  const NUM = ['blink', 'shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF', 'rot', 'lean', 'hipH', 'headTilt', 'headFwd', 'headDrop', 'dir', 'front', 'prof', 'hprof'];
   const VEC = ['headW', 'fNw', 'fFw', 'hNs', 'hFs', 'hNw', 'hFw', 'elbowPrefN', 'elbowPrefF', 'kneePrefN', 'kneePrefF', 'look'];
 
   /* default = relaxed stand, facing right */
   function base() {
-    return { fw: 1, rot: 0, lean: 0, hipH: 163, headTilt: 0, headFwd: 0, headDrop: 0, dir: .55, front: 0, view: 'front',
+    return { fw: 1, rot: 0, lean: 0, hipH: 163, headTilt: 0, headFwd: 0, headDrop: 0, dir: .55, front: 0, prof: 0, hprof: 0, view: 'front',
       fNw: V(-8, 153), fFw: V(9, 153), faN: 0, faF: 0, hNs: V(-4, 98), hFs: V(3, 98), elbowPrefN: V(-.2, 1), elbowPrefF: V(.2, 1), kneePrefN: V(1, -.3), kneePrefF: V(1, -.3),
       handN: 'relax', handF: 'relax', E: 'neutral' };
   }
@@ -38,18 +38,18 @@
     armOutBack: o => Object.assign(POSES.standBack(o), { shAN: -100, elAN: -30, wrAN: 0, handN: 'grip' }),
 
     /* hold on to something (hand target set by holdAt / default = a point in front at chest height) */
-    grab: o => Object.assign(base(), { lean: .10 + .2 * (o.k || 0), hipH: 158 - 36 * (o.k || 0), headTilt: .05, headDrop: 2, dir: .45,
+    grab: o => Object.assign(base(), { lean: .10 + .2 * (o.k || 0), hipH: 158 - 36 * (o.k || 0), headTilt: .05, headDrop: 2, dir: 1, prof: 1, hprof: 1,
       shAN: 35 + 15 * (o.k || 0), elAN: 55, wrAN: 30, shAF: 6, elAF: 25, wrAF: -10, fNw: V(-12, floorY(158 - 36 * (o.k || 0))), fFw: V(10, floorY(158 - 36 * (o.k || 0))), handN: 'grip', handF: 'relax', E: 'exhausted' }),
 
     /* both knees on the floor, shins behind, body slumped */
-    kneel: o => Object.assign(base(), { lean: .14, hipH: 94, headTilt: .22, headDrop: 5, headFwd: 2, dir: .45, shAN: 8, elAN: 14, wrAN: -8, shAF: 22, elAF: 22, wrAF: -10, fNw: V(-72, 78), fFw: V(-92, 78), faN: PI - .1, faF: PI - .1, kneePrefN: V(1, .1), kneePrefF: V(1, .1), E: 'exhausted' }),
+    kneel: o => Object.assign(base(), { lean: .14, hipH: 94, headTilt: .22, headDrop: 5, headFwd: 2, dir: 1, prof: 1, hprof: 1, shAN: 8, elAN: 14, wrAN: -8, shAF: 22, elAF: 22, wrAF: -10, fNw: V(-72, 78), fFw: V(-92, 78), faN: PI - .1, faF: PI - .1, kneePrefN: V(1, .1), kneePrefF: V(1, .1), E: 'exhausted' }),
 
     /* faint / collapse in pure profile (fw=1, dir 1), ends in lieSide(side -1). o.k = 0..1 progress along the 8 keys (use faintEase(u) for gravity timing). Falls AWAY from the facing direction (head ends on the left). */
     fall: o => faintAt(o.k === undefined ? .5 : o.k),
 
     /* lying on the side (belly toward camera), head on the floor, knees drawn up. side=+1: head on the right */
     lieSide: o => { const sd = o.side || 1, top = V(-sd * 11, -40), bot = V(sd * 150, 48), nTop = sd > 0;   // N shoulder is the upper one when the head is on the right
-      return Object.assign(base(), { rot: sd * PI / 2, hipH: 56, front: 1, dir: .12 * sd, headFwd: sd * 18, headTilt: sd * .12, lean: 0,
+      return Object.assign(base(), { rot: sd * PI / 2, hipH: 56, front: 1, prof: 0, hprof: 1, dir: -sd, headFwd: sd * 18, headTilt: sd * .12, lean: 0,
       fNw: V(-sd * 100, 40), fFw: V(-sd * 90, 44), faN: PI / 2, faF: PI / 2, kneePrefN: V(0, -1), kneePrefF: V(0, -1),
       hNw: nTop ? top : bot, hFw: nTop ? bot : top, elbowPrefN: V(0, -1), elbowPrefF: V(0, -1), handN: 'relax', handF: 'relax', E: 'exhausted' }); },
 
@@ -71,7 +71,7 @@
 
   /* ---- faint keys (profile). Arms hang by gravity (FK, slight elbow bend, wrist droop); head/arms lag behind the body (they land last, no bounce) ---- */
   const FA = (sN, eN, wN, sF, eF, wF) => ({ shAN: sN, elAN: eN, wrAN: wN, shAF: sF, elAF: eF, wrAF: wF });
-  const fk = (o, kk) => Object.assign(base(), { dir: 1, handN: 'relax', handF: 'relax', E: 'exhausted', kneePrefN: V(.3, -1), kneePrefF: V(.3, -1) }, o, kk);
+  const fk = (o, kk) => Object.assign(base(), { dir: 1, prof: 1, hprof: 1, handN: 'relax', handF: 'relax', E: 'exhausted', kneePrefN: V(.3, -1), kneePrefF: V(.3, -1) }, o, kk);
   function faintKeys() {
     const L = POSES.lieSide({ side: -1 }); L.blink = 1; L.pose = 'lieSide';
     return [
@@ -79,9 +79,9 @@
       fk({ lean: .22, hipH: 134, headTilt: .15, headDrop: 3, fNw: V(-12, 124), fFw: V(8, 124), blink: .3, handN: 'grip' }, FA(30, 40, 20, 6, 14, -6)),
       fk({ lean: .32, hipH: 96, headTilt: .3, headDrop: 7, fNw: V(-30, 86), fFw: V(-8, 86), kneePrefN: V(1, .2), kneePrefF: V(1, .2), blink: .6 }, FA(14, 20, -8, 18, 22, -8)),
       fk({ lean: .35, hipH: 54, rot: -.25, headTilt: .35, headDrop: 8, fNw: V(30, 44), fFw: V(46, 42), blink: 1 }, FA(8, 15, -8, 14, 15, -8)),
-      fk({ lean: .30, hipH: 42, rot: -.7, headTilt: .3, headDrop: 8, dir: .9, front: .15, fNw: V(52, 34), fFw: V(64, 32), blink: 1 }, FA(30, 12, -8, 45, 12, -8)),
-      fk({ lean: .1, hipH: 46, rot: -1.15, headTilt: .2, headFwd: -4, headDrop: 6, dir: .6, front: .5, fNw: V(86, 40), fFw: V(78, 44), blink: 1 }, FA(58, 10, -8, 68, 10, -8)),
-      fk({ lean: 0, hipH: 54, rot: -1.5, headTilt: -.1, headFwd: -9, headDrop: 2, dir: .3, front: .85, fNw: V(100, 42), fFw: V(90, 46), blink: 1 }, FA(76, 8, -8, 84, 8, -8)),
+      fk({ lean: .30, hipH: 42, rot: -.7, headTilt: .3, headDrop: 8, dir: 1, prof: .75, front: .15, fNw: V(52, 34), fFw: V(64, 32), blink: 1 }, FA(30, 12, -8, 45, 12, -8)),
+      fk({ lean: .1, hipH: 46, rot: -1.15, headTilt: .2, headFwd: -4, headDrop: 6, dir: 1, prof: .4, front: .5, fNw: V(86, 40), fFw: V(78, 44), blink: 1 }, FA(58, 10, -8, 68, 10, -8)),
+      fk({ lean: 0, hipH: 54, rot: -1.5, headTilt: -.1, headFwd: -9, headDrop: 2, dir: 1, prof: .12, front: .85, fNw: V(100, 42), fFw: V(90, 46), blink: 1 }, FA(76, 8, -8, 84, 8, -8)),
       L
     ];
   }
