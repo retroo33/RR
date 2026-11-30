@@ -44,37 +44,47 @@
     push(A.S, 9.4, A.E, 8.1, shirt, shirtSh, .6, env.COL.shirtLn);                                   // upper sleeve
     push(A.E, 7.0, W, 4.7, SK[0], SK[1], 0, SK[2]);                                                 // forearm skin
     push(A.E, 8.1, mid, 7.5, shirt, shirtSh, .7, env.COL.shirtLn);                                  // forearm sleeve (rolled)
-    push(add3(mid, A.d2, -5), 8.6, add3(mid, A.d2, 3), 8.4, env.COL.shirtHi, shirtSh, .8, env.COL.shirtLn);   // cuff band
+    for (const [o0, o1, col, z0] of [[-9.5, -4.5, shirt, .8], [-.5, 4.5, env.COL.shirtHi, .9]]) {   // rolled cuff = 2 FLAT bands wrapped around the forearm (never wider than the sleeve + .5)
+      const pa = pj(add3(mid, A.d2, o0)), pb = pj(add3(mid, A.d2, o1)); parts.push({ band: true, a: pa, b: pb, r: 7.9, col, shd: shirtSh, ln: env.COL.shirtLn, z: (pa[2] + pb[2]) / 2 + z0 });
+    }
     // hand
     const u = A.u, n = A.n, v = A.v, P = (o, m) => add3(add3(W, u, o * H), v, m * H);
     push(P(0, 0), 4.9 * H * 1.15, P(3.6, 0), 5.2 * H * 1.15, SK[0], SK[1], .05, SK[2]);              // wrist base
-    const offs = [4.6, 1.5, -1.6, -4.6], L1 = [9.5, 10.5, 9.8, 7.8], L2 = [8, 8.8, 8.2, 6.6], rad = [3.5, 3.5, 3.3, 3.0], tips = [];
+    const offs = [5.6, 1.9, -1.9, -5.6], L1 = [9.5, 10.5, 9.8, 7.8], L2 = [8, 8.8, 8.2, 6.6], rad = [3.9, 3.9, 3.6, 3.3], tips = [];
     for (let i = 0; i < 4; i++) {
       const b = P(16, offs[i]), root = P(4.4, offs[i] * .78); push(root, 3.6 * H, b, rad[i] * H, SK[0], SK[1], .1, SK[2]);      // palm slab strip
-      const sp = (1.5 - i) * (HK.sp || 0), cr = HK.c1[i], d1 = nrm3([0, 0, 0].map((_, k) => (u[k] * Math.cos(cr) + n[k] * Math.sin(cr)) * Math.cos(sp) + v[k] * Math.sin(sp)));
+      const sp = (1.5 - i) * ((HK.sp || 0) + .07), cr = HK.c1[i], d1 = nrm3([0, 0, 0].map((_, k) => (u[k] * Math.cos(cr) + n[k] * Math.sin(cr)) * Math.cos(sp) + v[k] * Math.sin(sp)));
       const p1 = add3(b, d1, L1[i] * H), cr2 = HK.c1[i] + HK.c2[i], d2 = nrm3([0, 0, 0].map((_, k) => (u[k] * Math.cos(cr2) + n[k] * Math.sin(cr2)) * Math.cos(sp) + v[k] * Math.sin(sp))), p2 = add3(p1, d2, L2[i] * H), r = rad[i] * H;
       push(b, r, p1, r - .2, SK[0], SK[1], .2, SK[2]); push(p1, r - .2, p2, r - .6, SK[0], SK[1], .3, SK[2]);
     }
-    const t0 = P(6, 7.2), th = HK.th, tc = HK.tc, td = nrm3([0, 0, 0].map((_, k) => u[k] * Math.cos(th) + v[k] * Math.sin(th) + n[k] * .18)), t1 = add3(t0, td, 8.5 * H),
+    const t0 = P(6, 8.6), th = Math.max(HK.th, .5) + .12, tc = HK.tc, td = nrm3([0, 0, 0].map((_, k) => u[k] * Math.cos(th) + v[k] * Math.sin(th) + n[k] * .18)), t1 = add3(t0, td, 8.5 * H),
       td2 = nrm3([0, 0, 0].map((_, k) => u[k] * Math.cos(th + tc) + v[k] * Math.sin(th + tc) + n[k] * Math.sin(tc) * .6)), t2 = add3(t1, td2, 7.5 * H);
-    push(P(2, 3), 4.3 * H, t0, 4.4 * H, SK[0], SK[1], .12, SK[2]); push(t0, 4.4 * H, t1, 3.8 * H, SK[0], SK[1], .22, SK[2]); push(t1, 3.8 * H, t2, 3.2 * H, SK[0], SK[1], .32, SK[2]);
+    push(P(2, 4), 4.3 * H, t0, 4.4 * H, SK[0], SK[1], .12, SK[2]); push(t0, 4.4 * H, t1, 3.8 * H, SK[0], SK[1], .22, SK[2]); push(t1, 3.8 * H, t2, 3.2 * H, SK[0], SK[1], .32, SK[2]);
+    for (let i = 0; i < 3; i++) {   // thin finger separation lines (same idea as v7): between neighbouring fingers, from the knuckle line to the first joint
+      const q0 = pj(add3(add3(W, u, 16 * H), v, (offs[i] + offs[i + 1]) / 2 * H)), q1 = pj(add3(add3(W, u, (16 + 9) * H), v, (offs[i] + offs[i + 1]) / 2 * H)); parts.push({ sep: true, a: q0, b: q1, z: q0[2] + .45, ln: SK[2] });
+    }
     return parts;
   }
 
-  function capPath(c, p, g) { N7().capSub(c, p.a, p.ra + (g || 0), p.b, p.rb + (g || 0)); }
+  function capPath(c, p, g) {
+    if (p.band) { const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], d = Math.hypot(dx, dy) || 1e-3, ax = dx / d, ay = dy / d, nx = -ay, ny = ax, h = d / 2 + (g || 0) * .5, w = p.r + (g || 0) * .5, cx = (p.a[0] + p.b[0]) / 2, cy = (p.a[1] + p.b[1]) / 2;
+      c.moveTo(cx - ax * h - nx * w, cy - ay * h - ny * w); c.lineTo(cx + ax * h - nx * w, cy + ay * h - ny * w); c.lineTo(cx + ax * h + nx * w, cy + ay * h + ny * w); c.lineTo(cx - ax * h + nx * w, cy - ay * h + ny * w); c.closePath(); return; }
+    N7().capSub(c, p.a, p.ra + (g || 0), p.b, p.rb + (g || 0)); }
+  function wrist2d(s, st, side) { const yaw = yawOf(s, st), A = solve(s, st, side), sh2 = [s.neck[0] + A.S[0] * Math.cos(yaw), s['sh' + side][1]], q = proj(A.W, yaw, sh2, A.S); return [q[0], q[1]]; }
   /* draw one arm (c = local body frame, like drawArm). near/far order is decided by the caller via depth(). */
   function drawArm(c, s, side, kind, near, st) {
     const env = N7(), yaw = yawOf(s, st), A = solve(s, st, side), neckX = s.neck[0], shy = s['sh' + side][1];
     const sh2 = [neckX + A.S[0] * Math.cos(yaw), shy], parts = buildParts(s, st, side, kind, A, yaw, sh2);
     parts.sort((a, b) => a.z - b.z);
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
-    c.fillStyle = env.COL.ol; c.beginPath(); for (const p of parts) capPath(c, p, env.O); c.fill();   // ONE merged outline
+    c.fillStyle = env.COL.ol; c.beginPath(); for (const p of parts) if (!p.sep) capPath(c, p, env.O); c.fill();   // ONE merged outline
     for (const p of parts) {
+      if (p.sep) { c.save(); c.strokeStyle = p.ln; c.globalAlpha = .5; c.lineWidth = .9; c.beginPath(); c.moveTo(p.a[0], p.a[1]); c.lineTo(p.b[0], p.b[1]); c.stroke(); c.restore(); continue; }
       c.save(); c.beginPath(); capPath(c, p); c.fillStyle = p.shd; c.fill(); c.clip(); c.translate(env.LT[0], env.LT[1]); c.beginPath(); capPath(c, p); c.fillStyle = p.col; c.fill(); c.restore();
-      c.save(); c.beginPath(); capPath(c, p); c.strokeStyle = p.ln; c.globalAlpha = .32; c.lineWidth = .8; c.stroke(); c.restore();
+      if (p.ln !== env.COL.skinDk) { c.save(); c.beginPath(); capPath(c, p); c.strokeStyle = p.ln; c.globalAlpha = p.band ? .6 : .3; c.lineWidth = .8; c.stroke(); c.restore(); }   // only sleeves/cuff get an inner edge; skin/hand = flat fill
     }
     c.restore();
   }
   function depth(s, st, side) { const sgn = side === 'N' ? -1 : 1; return -sgn * HW * Math.sin(yawOf(s, st)); }
-  root.NATEE7ARM3D = { drawArm, depth, solve, VERSION: 'proto1' };
+  root.NATEE7ARM3D = { drawArm, depth, solve, wrist2d, VERSION: 'proto1' };
 })(typeof window !== 'undefined' ? window : globalThis);

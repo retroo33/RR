@@ -151,7 +151,12 @@ function sheetArm3d() {
   const views = [['FRONT', { front: 1, dir: 0 }, 0], ['SIDE', { prof: 1, hprof: 1, dir: 1 }, 90], ['BACK', null, 180]], cw = cs * 8 / 6;
   views.forEach(([l, o, yw], i) => [0, 1].forEach(r => { const x = (i * 2 + r) * cw, y = 560, st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) Object.assign(st, o); if (r) { Object.assign(st, a3state(yw), o ? o : {}); if (!o) Object.assign(st, { view: 'back', front: 1, dir: 0 }); } cell(c, x, y, cw, 340, 330, 0); N.draw(c, x + cw / 2, y + 330, .95, st); lab(c, l + (r ? '  arm3d' : '  existing arm'), x + 8, y + 18, 13); frame(c, x, y, cw, 340); }));
 }
+function sheetArm3dHand() {   // cuff + hand 3x, yaw 0/45/90/135 (N arm, relax) and a second row = grip
+  const ys = [0, 45, 90, 135], cs = 380, c = mk(cs * 4, cs * 2 + 34); lab(c, 'NATEE v7 arm3d - cuff + hand, 3x zoom, yaw 0 / 45 / 90 / 135  (row 1 relax, row 2 grip)', 10, 20, 15);
+  [['relax', 'relax'], ['grip', 'grip']].forEach(([hk], r) => ys.forEach((yw, i) => { const x = i * cs, y = 30 + r * cs; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs);
+    const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN', 'armF'], handN: hk }), s0 = N.rig(st), w = NATEE7ARM3D.wrist2d(s0, st, 'N'); N.draw(c, x + cs / 2 - w[0] * 3, y + cs / 2 - (w[1] + 6) * 3, 3, st); c.restore(); lab(c, 'yaw ' + yw + ' ' + hk, x + 8, y + 18, 13); frame(c, x, y, cs, cs); }));
+}
 window.timeA3 = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const run = st => { const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); N.draw(g, 540, 1700, 2.6, st); } return (performance.now() - t0) / 100; };
   const a = P.pose('stand', {}), b = a3state(30, { handN: 'open', handF: 'grip' }); run(a); run(b); return { old: run(a).toFixed(2), arm3d: run(b).toFixed(2) }; };
-window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, arm3d: sheetArm3d, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, arm3d: sheetArm3d, a3hand: sheetArm3dHand, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
 </script></body></html>
