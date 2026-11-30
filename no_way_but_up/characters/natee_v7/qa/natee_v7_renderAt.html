@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v7 renderAt test</title><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="cv" width="1080" height="1920"></canvas>
+<script src="../natee_v7.js"></script><script src="../natee_v7_poses.js"></script><script src="../../../props/water_cooler.js"></script>
+<script>
+/* Pipeline contract check: window.renderAt(t) draws one 1080x1920 frame at time t (seconds) from the module only (no realtime clock).
+   Scene = office wall/floor + water cooler; Natee collapses beside it (stand 0-1s, hold on 1-2.6s, kneel 3.4s, fall 4.4s, lying 5.6s+). */
+const N = NATEE7, P = NATEE7P, NW = NWBU_PROPS, cv = document.getElementById('cv'), c = cv.getContext('2d'), SC = 2.6, GY = 1560, CX = 400;
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const cooler = NW.waterCooler({ fw: 1, cups: 3 }), CLX = CX + 190 * 1, KEY = [[0, P.pose('stand')], [1, P.pose('grab', { k: 0 })], [2.6, P.pose('grab', { k: 1 })], [3.4, P.pose('kneel')], [4.4, P.pose('fall', { k: .7, side: 1 })], [5.6, P.pose('lieSide', { side: 1 })]];
+window.renderAt = function (t) {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#7d8a9a'; c.fillRect(0, 0, 1080, GY); c.fillStyle = '#5d6877'; c.fillRect(0, GY, 1080, 1920 - GY); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, GY, 1080, 4);
+  cooler.draw(c, CLX, GY, SC, 'back');
+  const st = P.seq(KEY, t), w = t < 1 ? t : (t < 2.9 ? 1 : clamp(1 - (t - 2.9) / .6, 0, 1)), kk = clamp((t - 1) / 1.6, 0, 1);
+  if (w > 0) { const p = cooler.along('topEdgeN', 'sideMid', kk, CLX, GY, SC), a = JSON.parse(JSON.stringify(st)); P.holdAt(a, CX, GY, SC, 'N', p[0], p[1]); st.hNs = [lerp(st.hNs[0], a.hNs[0], w), lerp(st.hNs[1], a.hNs[1], w)]; st.handN = 'grip'; }
+  st.t = t; N.draw(c, CX, GY, SC, st); return true;
+};
+window.renderAt(0);
+</script></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v7 QA sheets</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
+<script src="../natee_v7.js"></script><script src="../natee_v7_poses.js"></script>
+<script src="../../../props/chair_office.js"></script><script src="../../../props/water_cooler.js"></script><script src="../../../props/hospital_bed.js"></script>
+<script>
+/* NATEE v7 QA sheets (level 1). window.render('poses'|'expr'|'views'|'strips') -> JPEG data URL. Labels are English (no Thai font on the render machine). */
+const N = NATEE7, P = NATEE7P, PR = NWBU_PROPS, cv = document.getElementById('cv'), BG = '#b9c6d3', FLOOR = '#9fadbb', WALL = '#aebbc8';
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mk(w, h) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = BG; c.fillRect(0, 0, w, h); return c; }
+function lab(c, t, x, y, sz) { c.font = (sz || 14) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); }
+function cell(c, x, y, w, h, gy, wall) { c.fillStyle = BG; c.fillRect(x, y, w, h); if (wall) { c.fillStyle = WALL; c.fillRect(x, y, wall, gy); c.fillStyle = '#8f9cab'; c.fillRect(x + wall - 3, y, 3, gy); c.fillStyle = '#8b98a7'; c.fillRect(x, y + gy - 14, wall, 14); } c.fillStyle = FLOOR; c.fillRect(x, y + gy, w, h - gy); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, y + gy, w, 2); }
+function frame(c, x, y, w, h) { c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
+const coolerAt = (cx, gy, sc, off) => ({ x: cx + off * sc, y: gy, o: PR.waterCooler({ fw: 1, cups: 3 }) });
+function reachCooler(st, cx, gy, sc, anchorK) {   // slide the cooler toward the character until the near hand can hold the anchor; returns {cooler, r}
+  for (let off = 120; off >= 30; off -= 4) { const cl = coolerAt(cx, gy, sc, off), p = cl.o.along('topEdgeN', 'sideMid', anchorK, cl.x, cl.y, sc), r = P.holdAt(Object.assign({}, st), cx, gy, sc, 'N', p[0], p[1]); if (r.ok) { P.holdAt(st, cx, gy, sc, 'N', p[0], p[1]); return { cl, r, p }; } }
+  const cl = coolerAt(cx, gy, sc, 60), p = cl.o.along('topEdgeN', 'sideMid', anchorK, cl.x, cl.y, sc); const r = P.holdAt(st, cx, gy, sc, 'N', p[0], p[1]); return { cl, r, p };
+}
+/* one pose cell: opts {pose, o, E, sc, cx, wall, cooler:'top'|'low', bed:rc|undefined, chair:true, label, ex} */
+function poseCell(c, x, y, w, h, it) {
+  const gy = h - 56, sc = it.sc || 1.0, cx = x + w * (it.cx || .5), wallX = it.wall ? (cx - x - 50 * sc) : 0;
+  cell(c, x, y, w, h, gy, it.wall ? wallX : 0); const Y = y + gy;
+  const st = P.pose(it.pose, it.o || {}); if (it.E) st.E = it.E; if (it.ex) Object.assign(st, it.ex);
+  let cl = null, bed = null, chair = null, note = '';
+  if (it.cooler) { const q = reachCooler(st, cx, Y, sc, it.cooler === 'low' ? 1 : 0); cl = q.cl; note = q.r.ok ? '' : ' (hand short by ' + q.r.err.toFixed(0) + ')'; }
+  if (it.bed !== undefined) { const rc = it.bed; bed = PR.hospitalBed({ fw: 1, headAngle: Math.PI / 2 - Math.abs(st.rot) }); }
+  if (it.chair) chair = PR.chairOffice({ fw: 1, seatH: 74 });
+  let px = cx, py = Y;
+  if (bed) { bed.draw(c, cx, Y, sc, 'back'); py = Y - bed.mattressH * sc; }
+  if (cl) cl.o.draw(c, cl.x, cl.y, sc, 'back');
+  if (chair) { chair.draw(c, cx, Y, sc, 'back'); px = cx + chair.anchors.hip[0] * sc; st.hipH = chair.hipH; }
+  const s = N.draw(c, px, py, sc, st);
+  if (bed) { bed.draw(c, cx, Y, sc, 'front'); const wr = s.world(s.wrN); bed.draw(c, cx, Y, sc, 'iv', { ivTo: [wr[0] - 6 * sc, wr[1] + 2 * sc] }); }
+  lab(c, it.label || it.pose, x + 8, y + 18, 14); if (note) lab(c, note, x + 8, y + 36, 12); frame(c, x, y, w, h);
+}
+function sheetPoses() {
+  const cw = 340, ch = 470, cols = 4, L = [
+    { pose: 'stand', label: 'stand', sc: 1.1 },
+    { pose: 'grab', label: 'grab: hand on cooler top', cooler: 'top', sc: 1.0, cx: .38 },
+    { pose: 'grab', o: { k: 1 }, label: 'grab: hand slid down the cooler', cooler: 'low', sc: 1.0, cx: .38 },
+    { pose: 'kneel', label: 'kneel (knees give way)', sc: 1.1 },
+    { pose: 'fall', o: { k: .25, side: 1 }, label: 'fall: start (k=.25)', sc: 1.0 },
+    { pose: 'fall', o: { k: .9, side: 1 }, label: 'fall: late (k=.9)', sc: 1.0 },
+    { pose: 'lieSide', o: { side: 1 }, label: 'lie on side (head right)', sc: .84, cx: .46 },
+    { pose: 'lieSide', o: { side: -1 }, label: 'lie on side (head left)', sc: .84, cx: .54 },
+    { pose: 'lieBed', o: { side: -1 }, bed: 0, label: 'lie on hospital bed + IV', sc: .74, cx: .54 },
+    { pose: 'lieBed', o: { side: -1, recline: .8 }, bed: 1, label: 'bed back raised (half-sit)', sc: .74, cx: .54 },
+    { pose: 'sitWall', wall: 1, label: 'sit against wall, knees up', sc: 1.05, cx: .45 },
+    { pose: 'hugFace', wall: 1, label: 'face buried in arms', sc: 1.05, cx: .45 },
+    { pose: 'hugRest', wall: 1, label: 'head resting on crossed arms (crying)', sc: 1.05, cx: .45 },
+    { pose: 'sitWallCry', wall: 1, label: 'head back, crying up', sc: 1.05, cx: .45 },
+    { pose: 'sitChair', chair: 1, label: 'office chair, leaning forward', sc: 1.05, cx: .42 },
+    { pose: 'fall', o: { k: .6, side: -1 }, label: 'fall (other side, k=.6)', sc: 1.0 }
+  ];
+  const rows = Math.ceil(L.length / cols), c = mk(cw * cols, ch * rows + 34); lab(c, 'NATEE v7 level 1 - pose contact sheet (3/4 view, 1:1 world scale shown per cell, real module + props)', 10, 22, 17);
+  L.forEach((it, i) => poseCell(c, (i % cols) * cw, 34 + Math.floor(i / cols) * ch, cw, ch, it));
+}
+function bust(c, st, x, y, s, sc) {   // head close-up
+  const s0 = N.rig(st); c.save(); c.beginPath(); c.rect(x, y, s, s); c.clip(); c.fillStyle = BG; c.fillRect(x, y, s, s);
+  const wp = N.toWorld(s0, s0.head, 0, 0, 1); N.draw(c, x + s / 2 - wp[0] * sc, y + s * .56 - wp[1] * sc, sc, st); c.restore(); frame(c, x, y, s, s);
+}
+function sheetExpr() {
+  const cs = 380, names = [['neutral', 'neutral (ref)'], ['cry', 'cry (tears + open mouth)'], ['shock', 'shock'], ['exhausted', 'exhausted'], ['exhaustedTear', 'exhausted + tears']];
+  const views = [['3/4', { dir: .55, front: 0 }], ['front', { dir: 0, front: 1 }], ['profile', { dir: .95, front: 0 }]];
+  const extra = [['cry: look up', 'cry', { look: [0, -.8], headTilt: -.14, headFwd: -2 }], ['cry: head down', 'cry', { headTilt: .45, headDrop: 5, look: [0, .9] }], ['cry: blink .45', 'cry', { blink: .45 }], ['shock: head back', 'shock', { headTilt: -.08, pitch: -2 }], ['exhausted: head down', 'exhausted', { headTilt: .35, headDrop: 5 }]];
+  const cols = 5, rows = views.length + 1, c = mk(cs * cols, cs * rows + 34); lab(c, 'NATEE v7 level 1 - expressions, head close-ups (module at scale 4.7): cry / shock / exhausted', 10, 22, 17);
+  views.forEach(([vn, v], r) => names.forEach(([n, ln], i) => { const st = P.pose('stand'); Object.assign(st, v); st.E = n; bust(c, st, i * cs, 34 + r * cs, cs, 4.7); lab(c, ln + ' - ' + vn, i * cs + 8, 34 + r * cs + 18, 14); }));
+  extra.forEach(([ln, n, ex], i) => { const st = P.pose('stand'); st.E = n; Object.assign(st, ex); bust(c, st, i * cs, 34 + views.length * cs, cs, 4.7); lab(c, ln, i * cs + 8, 34 + views.length * cs + 18, 14); });
+}
+function sheetViews() {
+  const cw = 340, ch = 470, cols = 4, L = [
+    { pose: 'standBack', label: 'BACK: stand', sc: 1.1 }, { pose: 'walkBack', o: { k: 0 }, label: 'BACK: walk away (step A)', sc: 1.1 }, { pose: 'walkBack', o: { k: 1 }, label: 'BACK: walk away (step B)', sc: 1.1 }, { pose: 'slumpBack', label: 'BACK: slumped, head down', sc: 1.1 },
+    { pose: 'armOutBack', label: 'BACK: arm raised to the side', sc: 1.1 }, { pose: 'standBack', ex: { view: 'front', front: 1, dir: 0 }, E: 'neutral', label: 'FRONT: stand (dir 0, symmetric)', sc: 1.1 }, { pose: 'standBack', ex: { view: 'front', front: 1, dir: 0 }, E: 'cry', label: 'FRONT: stand, crying', sc: 1.1 }, { pose: 'stand', label: '3/4 stand (reference)', sc: 1.1 }
+  ];
+  const rows = Math.ceil(L.length / cols), c = mk(cw * cols, ch * rows + 34); lab(c, 'NATEE v7 level 1 - BACK view (new) + front view check. High-angle view = level 2 (not built)', 10, 22, 17);
+  L.forEach((it, i) => poseCell(c, (i % cols) * cw, 34 + Math.floor(i / cols) * ch, cw, ch, it));
+}
+/* ---- continuous strips: keyframes -> P.seq -> 6 evenly spaced frames ---- */
+function stripCollapse(t, cx, Y, sc, cl) {
+  const A = P.pose('stand', {}), G0 = P.pose('grab', { k: 0 }), G1 = P.pose('grab', { k: 1 }), K = P.pose('kneel', {}), F = P.pose('fall', { k: .7, side: 1 }), Lw = P.pose('lieSide', { side: 1 });
+  const st = P.seq([[0, A], [.18, G0], [.4, G1], [.6, K], [.8, F], [1, Lw]], t);
+  const w = t < .18 ? t / .18 : (t < .42 ? 1 : clamp(1 - (t - .42) / .14, 0, 1)), kk = clamp((t - .18) / .22, 0, 1);
+  if (w > 0) { const p = cl.o.along('topEdgeN', 'sideMid', kk, cl.x, cl.y, sc), a = JSON.parse(JSON.stringify(st)); const r = P.holdAt(a, cx, Y, sc, 'N', p[0], p[1]); st.hNs = [lerp(st.hNs[0], a.hNs[0], w), lerp(st.hNs[1], a.hNs[1], w)]; st.handN = 'grip'; }
+  return st;
+}
+function stripSit(t) {
+  const a = P.pose('sitWall', {}), b = P.pose('hugFace', {}), c2 = P.pose('hugRest', {}), d = P.pose('sitWallCry', {});
+  return P.seq([[0, a], [.3, b], [.55, b], [.78, c2], [1, d]], t);
+}
+function sheetStrips() {
+  const cw = 262, ch = 440, n = 6, c = mk(cw * n, ch * 2 + 34); lab(c, 'NATEE v7 level 1 - continuous strips (6 frames, blended poses, no keyframe pops).  Row 1: stand > hold cooler > slide down > kneel > fall > lie on side.  Row 2: sit against wall > face in arms > look up and cry', 10, 22, 14);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), x = i * cw, y = 34, gy = ch - 56, sc = .76, cx = x + 104, Y = y + gy;
+    cell(c, x, y, cw, ch, gy, 0); const cl = coolerAt(cx, Y, sc, 78); cl.o.draw(c, cl.x, cl.y, sc, 'back');
+    const st = stripCollapse(t, cx, Y, sc, cl); st.hipH = st.hipH; N.draw(c, cx, Y, sc, st); lab(c, 't=' + t.toFixed(1), x + 8, y + 18, 13); frame(c, x, y, cw, ch);
+    const y2 = 34 + ch, cx2 = x + 120, wallX = cx2 - x - 50 * sc; cell(c, x, y2, cw, ch, gy, wallX); const s2 = stripSit(t); N.draw(c, cx2, y2 + gy, sc, s2); lab(c, 't=' + t.toFixed(1), x + 8, y2 + 18, 13); frame(c, x, y2, cw, ch);
+  }
+}
+
+function sheetJoints() {   // 3x zoom on every main joint of the main new poses (project rule: no seams/lines at the joints, also after rotation)
+  const cs = 230, P0 = [['lieSide', { side: 1 }], ['lieBed', { side: -1 }], ['kneel', {}], ['sitWall', {}], ['hugFace', {}], ['standBack', {}]], J = [['shN', 'shoulder N'], ['elN', 'elbow N'], ['hpN', 'hip N'], ['knN', 'knee N'], ['anN', 'ankle N'], ['elF', 'elbow F']];
+  const c = mk(cs * J.length, cs * P0.length + 30); lab(c, 'NATEE v7 - joint zoom 3x (near side unless marked F): shoulder / elbow / hip / knee / ankle', 10, 20, 15);
+  P0.forEach(([pn, o], r) => J.forEach(([k, ln], i) => { const st = P.pose(pn, o), s0 = N.rig(st), pt = N.toWorld(s0, s0[k], 0, 0, 1), x = i * cs, y = 30 + r * cs; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - pt[0] * 3, y + cs / 2 - pt[1] * 3, 3, st); c.restore(); frame(c, x, y, cs, cs); lab(c, pn + ' / ' + ln, x + 5, y + 15, 12); }));
+}
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints })[w](); return cv.toDataURL('image/jpeg', .86); };
+</script></body></html>
