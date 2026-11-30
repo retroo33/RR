@@ -120,17 +120,28 @@ function wellBG(c, cx, cy, s, t) {   // looking down a square-spiral shaft: conc
   g = c.createRadialGradient(cx, cy + 300 * s, 20, cx, cy + 300 * s, 760 * s); g.addColorStop(0, 'rgba(4,6,8,.85)'); g.addColorStop(1, 'rgba(4,6,8,0)'); c.fillStyle = g; c.fillRect(-100, -100, W + 200, H + 200);
   c.fillStyle = 'rgba(80,230,140,.55)'; c.beginPath(); c.arc(cx + 130 * s, cy + 430 * s, 7 * s, 0, TAU); c.fill();   // a tiny exit sign very far below
 }
+/* arm3d (FK, 3D) back view: shoulders flexed forward, elbows bent, forearms parallel, fists on the rail ~ shoulder width apart */
+function railArms(fl, el) { return { arm3d: true, yaw: 180, abdN: 3, flN: fl, elN: el, twN: 0, wrN: 0, abdF: 3, flF: fl, elF: el, twF: 0, wrF: 0, handN: 'grip', handF: 'grip' }; }
+function a3screen(st, x, fy, sc, side, key) {   // screen point of an arm3d joint (back view: screen.x = cx - X, screen.y = cy + Y)
+  const r = N7.rig(st), sN = N7.toWorld(r, r.shN, x, fy, sc), sF = N7.toWorld(r, r.shF, x, fy, sc), cx = (sN[0] + sF[0]) / 2, cy = (sN[1] + sF[1]) / 2, A = NATEE7ARM3D.solve(r, st, side), P = A[key];
+  return [cx - P[0] * sc, cy + P[1] * sc];
+}
+function gauzeBelly(c, st, x, fy, sc, side) {   // white wrap on the bare forearm just below the rolled cuff (3D wrist point + straight down to the fist)
+  const w = a3screen(st, x, fy, sc, side, 'W'), k = sc / 2.9, hw = 17 * k, y0 = w[1] + 8 * k, y1 = w[1] + 80 * k;
+  c.save(); c.lineJoin = 'round'; c.beginPath(); c.moveTo(w[0] - hw, y0); c.lineTo(w[0] + hw, y0); c.lineTo(w[0] + hw * .92, y1); c.lineTo(w[0] - hw * .92, y1); c.closePath(); c.fillStyle = '#f4f1ea'; c.fill(); c.strokeStyle = '#1c2232'; c.lineWidth = 2.2; c.stroke();
+  c.strokeStyle = 'rgba(150,140,125,.55)'; c.lineWidth = 1.4; for (let i = 1; i < 5; i++) { const y = lerp(y0, y1, i / 5); c.beginPath(); c.moveTo(w[0] - hw, y); c.lineTo(w[0] + hw, y); c.stroke(); } c.restore();
+}
 function shot2(c, u) {
-  const z = 1.0 + .06 * ss(0, 5, u), sc = 2.9, bx = 540, st = Object.assign(P7.pose('standBack'), { lean: .02 + .012 * Math.sin(u * 1.4), headW: V(0, -36 - 4 * ss(0, 2.5, u)), headDrop: 3, hipH: 163, E: 'exhausted', hNw: V(-66, -18), hFw: V(66, -18), handN: 'grip', handF: 'grip', elbowPrefN: V(-.1, 1), elbowPrefF: V(.1, 1) });
-  delete st.shAN; delete st.elAN; delete st.wrAN; delete st.shAF; delete st.elAF; delete st.wrAF;
-  const fy = 1900; c.save(); const hy = headW(st, bx, fy, sc); camera(c, 540, hy[1] + (.5 - .40) * H / z + 40, z);
+  const z = 1.0 + .06 * ss(0, 5, u), sc = 2.9, bx = 540, fy = 1900, br = Math.sin(TAU * u / 2.5), bow = ss(0, 2.2, u);   // breath: 1 cycle / 2.5 s
+  const st = Object.assign(P7.pose('standBack'), railArms(30 + 3.5 * br, 30 - 2 * br), { lean: .018 + .006 * br, headW: V(0, -31 - 4 * bow), headDrop: 5 + 4 * bow, hipH: 163 - 1.2 * br, E: 'exhausted' });
+  for (const k of ['shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF']) delete st[k];
+  const hy = headW(st, bx, fy, sc); c.save(); camera(c, 540, hy[1] + (.5 - .40) * H / z + 40, z);
   wellBG(c, 540, 1150, 1.3, u);
-  const ry = fy - (163 - 10 + 0) * sc + 40 * sc * 0 + 10;   // rail height ~ at the hands
-  const hands = joint(st, 'wrN', bx, fy, sc);
-  // rail across the frame (dark green steel), posts + shadow below
-  const railY = hands[1] + 6; c.fillStyle = '#0c1c16'; rr(c, -200, railY - 14, W + 400, 30, 14); c.fill(); c.fillStyle = '#2f6a54'; rr(c, -200, railY - 11, W + 400, 8, 4); c.fill(); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-200, railY - 11, W + 400, 2);
+  const hw = a3screen(st, bx, fy, sc, 'N', 'W'), railY = hw[1] + 128 * sc / 2.9;
+  c.fillStyle = '#0c1c16'; rr(c, -200, railY - 14, W + 400, 30, 14); c.fill(); c.fillStyle = '#2f6a54'; rr(c, -200, railY - 11, W + 400, 8, 4); c.fill(); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-200, railY - 11, W + 400, 2);
   for (let i = -1; i < 8; i++) { c.fillStyle = '#0f241c'; c.fillRect(i * 170 + 40, railY + 12, 14, 360); } c.fillStyle = '#0f241c'; c.fillRect(-200, railY + 330, W + 400, 12);
-  nat(c, 8, bx, fy, sc, st); gauze(c, st, bx, fy, sc, 'N'); gauze(c, st, bx, fy, sc, 'F');
+  nat(c, 8, bx, fy, sc, st); gauzeBelly(c, st, bx, fy, sc, 'N');
+  if (window.DBG) for (const sd of ['N', 'F']) for (const k of ['S', 'E', 'W']) { const q = a3screen(st, bx, fy, sc, sd, k); c.fillStyle = k === 'W' ? '#f0f' : k === 'E' ? '#ff0' : '#0f0'; c.beginPath(); c.arc(q[0], q[1], 8, 0, TAU); c.fill(); }
   c.restore(); wind(c, u, .22); dust(c, u, 16, 1.0, .3, 9); vignette(c, 1);
 }
 
