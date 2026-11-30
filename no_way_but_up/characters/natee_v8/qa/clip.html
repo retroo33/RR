@@ -8,7 +8,7 @@ const standSide = () => Object.assign(P.pose('stand', {}), { prof: 1, hprof: 1, 
 function holdPt(k) { return cl.o.along('topEdgeN', 'sideMid', k, cl.x, cl.y, sc); }
 void 0;
 function stateAt(t) {   // fall only, pure side: hold the cooler (flat hand), collapse with gravity timing (slow start, fast near the floor), rest
-  const p = t < .5 ? 0 : t > 5.3 ? 1 : P.faintEase((t - .5) / 4.8), st = P.faintAt(p), w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1);
+  const p = t < .5 ? 0 : t > 5.3 ? 1 : P.faintEase((t - .5) / 4.8), st = P.faintBackAt(p), w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1);
   if (w > 0) { const q = holdPt(Math.max(.1, kk)); P.holdBlend(st, cx, gy, sc, 'N', q[0], q[1], w); st.handN = 'flat'; st.palmN = 'down'; }
   return st;
 }

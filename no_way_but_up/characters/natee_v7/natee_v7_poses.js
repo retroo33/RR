@@ -95,6 +95,27 @@
   }
   const faintEase = u => { u = Math.max(0, Math.min(1, u)); return u * u * 0.45 + u * u * u * u * 0.55; };   // slow start, fast near the floor (gravity)
 
+  /* supine fall in PURE SIDE view (no twist to the camera): knees fold -> hips land first -> torso leans back (rot -> -90deg, head left, face up) -> lies on the back, near leg knee bent, near arm resting on the floor. */
+  function faintBackKeys() {
+    const nr = (a, b, c) => ({ kneePrefN: V(.3, -1), kneePrefF: V(.3, -1) });
+    return [
+      fk({ lean: .10, hipH: 156, headTilt: .05, fNw: V(-10, 146), fFw: V(8, 146), blink: 0, handN: 'grip' }, FA(40, 50, 25, 4, 12, -5)),
+      fk({ lean: .20, hipH: 130, headTilt: .12, headDrop: 2, fNw: V(-12, 120), fFw: V(8, 120), kneePrefN: V(1, .2), kneePrefF: V(1, .2), blink: .3, handN: 'grip' }, FA(30, 40, 20, 6, 14, -6)),
+      fk({ lean: .26, hipH: 92, headTilt: .22, headDrop: 5, fNw: V(-26, 82), fFw: V(-6, 82), kneePrefN: V(1, .2), kneePrefF: V(1, .2), blink: .6 }, FA(14, 20, -8, 18, 22, -8)),
+      fk({ lean: .20, hipH: 38, rot: -.12, headTilt: .15, headDrop: 4, fNw: V(52, 28), fFw: V(66, 28), kneePrefN: V(0, -1), kneePrefF: V(0, -1), blink: 1 }, FA(10, 15, -8, 14, 15, -8)),
+      fk({ lean: .10, hipH: 28, rot: -.55, headTilt: .05, headDrop: 2, fNw: V(70, 20), fFw: V(100, 20), kneePrefN: V(0, -1), kneePrefF: V(0, -1), blink: 1 }, FA(14, 12, -8, 24, 10, -8)),
+      fk({ lean: .04, hipH: 23, rot: -1.05, headTilt: -.02, headDrop: 1, fNw: V(78, 15), fFw: V(125, 15), kneePrefN: V(0, -1), kneePrefF: V(0, -1), blink: 1 }, FA(38, 10, 0, 44, 10, -4)),
+      fk({ lean: 0, hipH: 20, rot: -1.45, headTilt: -.12, fNw: V(82, 12), fFw: V(140, 12), kneePrefN: V(0, -1), kneePrefF: V(0, -1), blink: 1 }, FA(56, 12, 4, 66, 8, 0)),
+      fk({ lean: 0, hipH: 19, rot: -PI / 2, headTilt: -.14, fNw: V(84, 10), fFw: V(150, 10), faN: -1.1, faF: -1.2, kneePrefN: V(0, -1), kneePrefF: V(0, -1), blink: 1 }, FA(64, 16, 6, 86, 6, 0))
+    ];
+  }
+  let BKEYS = null;
+  function faintBackAt(pp, lag) {
+    BKEYS = BKEYS || faintBackKeys(); const n = BKEYS.length - 1, at = q => { q = Math.max(0, Math.min(1, q)) * n; const i = Math.min(n - 1, Math.floor(q)); return blend(BKEYS[i], BKEYS[i + 1], q - i, true); };
+    const st = at(pp), lg = at(pp - (lag === undefined ? .12 : lag)); for (const k of HEADK) if (lg[k] !== undefined) st[k] = lg[k];
+    st.t = 0; st.hair = 'A'; return st;
+  }
+
   function mirror(st) {
     st.fw = -1; st.dir = -st.dir; st.rot = -st.rot; for (const k of FKK) if (st[k] !== undefined) st[k] = -st[k];
     for (const k of VEC) if (st[k]) st[k] = [-st[k][0], st[k][1]];
@@ -146,5 +167,5 @@
   /* hip height (character units) so the pelvis rests on a seat whose top is `seatTop` units above the floor */
   const hipOnSeat = seatTop => seatTop + 6;
 
-  root.NATEE7P = { holdBlend, faintAt, faintEase, hang, toFK, POSES, pose, blend, seq, mirror, base, holdAt, hipOnSeat, floorY, NAMES: Object.keys(POSES) };
+  root.NATEE7P = { holdBlend, faintAt, faintBackAt, faintEase, hang, toFK, POSES, pose, blend, seq, mirror, base, holdAt, hipOnSeat, floorY, NAMES: Object.keys(POSES) };
 })(typeof window !== 'undefined' ? window : globalThis);
