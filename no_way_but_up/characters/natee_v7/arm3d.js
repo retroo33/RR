@@ -1,0 +1,80 @@
+/* NATEE v7 arm3d (prototype): one 3D arm+hand rig (shoulder -> elbow -> wrist -> hand, x,y,z) projected to 2D at any view yaw, depth-sorted capsules,
+   merged into ONE thick outline + flat 2-tone fills (same v7 style). Enabled per state with `arm3d:true` (states without it render exactly as before).
+   Body frame: X = body right (screen +x at yaw 0, N arm at -X, F arm at +X), Y down, Z = front of the body (toward the camera at yaw 0).
+   View yaw (deg, st.yaw): 0 front, 90 = body faces screen-right (side), 180 back, 270 faces left.  screen.x = X cos y + Z sin y ; depth = -X sin y + Z cos y (larger = nearer).
+   Per-arm params (X = N | F), all degrees: abdX (spread out from the body, +out)  flX (raise forward, +)  elX (elbow bend 0..150)  twX (elbow plane: 0 = bends forward, 90 = bends inward/ toward body)
+   wrX (wrist flex, + toward palm)  wdX (wrist sideways deviation)  rlX (forearm roll: hand rotates about the forearm axis, 0 = palm toward the thigh).  Missing abd/el/wr fall back to shA/elA/wrA.
+   Hand presets: st.handN / st.handF (relax, grip, open, flat, point, ...) as in v7. */
+(function (root) {
+  'use strict';
+  const D2R = Math.PI / 180, TAU = Math.PI * 2, HW = 46;   // HW = half shoulder width used for the 3D shoulder anchor
+  const N7 = () => root.NATEE7;
+  const v3 = (x, y, z) => [x, y, z], add3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len3 = a => Math.hypot(a[0], a[1], a[2]) || 1, nrm3 = a => { const l = len3(a); return [a[0] / l, a[1] / l, a[2] / l]; };
+  const rotAxis = (v, ax, ang) => { const c = Math.cos(ang), s = Math.sin(ang), k = nrm3(ax), d = dot3(k, v), cr = cross3(k, v); return [v[0] * c + cr[0] * s + k[0] * d * (1 - c), v[1] * c + cr[1] * s + k[1] * d * (1 - c), v[2] * c + cr[2] * s + k[2] * d * (1 - c)]; };
+  const perp = (v, w) => { const d = dot3(v, w); return nrm3([w[0] - v[0] * d, w[1] - v[1] * d, w[2] - v[2] * d]); };
+
+  function yawOf(s, st) { return (st.yaw || 0) * D2R * (s.fw < 0 ? -1 : 1); }
+  function proj(p, yaw, sh2, sh3) { const c = Math.cos(yaw), sn = Math.sin(yaw); return [sh2[0] + (p[0] - sh3[0]) * c + (p[2] - sh3[2]) * sn, sh2[1] + (p[1] - sh3[1]), -(p[0]) * sn + p[2] * c]; }
+
+  /* solve the arm (3D points relative to the body, shoulder at its 3D anchor) */
+  function solve(s, st, side) {
+    const sgn = side === 'N' ? -1 : 1, g = k => st[k + side];
+    const abd = (g('abd') !== undefined ? g('abd') : (g('shA') !== undefined ? -sgn * g('shA') : 4)) * D2R, fl = (g('fl') || 0) * D2R;
+    const el = (g('el') !== undefined ? g('el') : (g('elA') !== undefined ? Math.abs(g('elA')) : 10)) * D2R, tw = (g('tw') || 0) * D2R;
+    const wr = (g('wr') !== undefined ? g('wr') : 0) * D2R, wd = (g('wd') || 0) * D2R, rl = (g('rl') || 0) * D2R;
+    const S = v3(sgn * HW, 0, 0), L = N7().LEN;
+    const d1 = nrm3([sgn * Math.sin(abd) * Math.cos(fl), Math.cos(abd) * Math.cos(fl), Math.sin(fl)]);
+    // elbow bend direction: forward (+Z) projected perpendicular to the upper arm, turned about the upper arm by tw toward the body
+    let w0 = perp(d1, [0, 0, 1]); w0 = rotAxis(w0, d1, tw * -sgn);
+    const E = add3(S, d1, L.ua), d2 = nrm3(add3([0, 0, 0], d1, Math.cos(el)).map((v, i) => v + w0[i] * Math.sin(el))), W = add3(E, d2, L.fa);
+    // hand frame: u = finger direction, n = palm normal (neutral: toward the body), v = thumb side
+    let n0 = perp(d2, [-sgn, 0, 0]); n0 = rotAxis(n0, d2, rl * sgn);
+    const hinge = cross3(d2, n0);   // wrist flexes toward the palm normal
+    let u = rotAxis(d2, hinge, -wr), n = rotAxis(n0, hinge, -wr); u = rotAxis(u, n, wd * sgn); const v = [0, 0, 0].map((_, i) => sgn * cross3(u, n)[i]);
+    return { S, E, W, d1, d2, u, n, v, sgn, L };
+  }
+
+  function buildParts(s, st, side, kind, A, yaw, sh2) {
+    const env = N7(), HK = env.HK[kind || 'relax'] || env.HK.relax, parts = [], H = .83, pj = p => proj(p, yaw, sh2, A.S);
+    const push = (a, ra, b, rb, col, shd, z0, ln) => { const pa = pj(a), pb = pj(b); parts.push({ a: pa, b: pb, ra, rb, col, shd, ln, z: (pa[2] + pb[2]) / 2 + (z0 || 0) }); };
+    const SK = [env.COL.skin, env.COL.skinSh, env.COL.skinDk], far = side === 'F', shirt = far ? env.COL.shirtSh : env.COL.shirt, shirtSh = far ? '#7aa2c8' : env.COL.shirtSh;
+    const mid = add3(A.E, A.d2, A.L.fa * .42), W = A.W;
+    push(A.S, 9.4, A.E, 8.1, shirt, shirtSh, .6, env.COL.shirtLn);                                   // upper sleeve
+    push(A.E, 7.0, W, 4.7, SK[0], SK[1], 0, SK[2]);                                                 // forearm skin
+    push(A.E, 8.1, mid, 7.5, shirt, shirtSh, .7, env.COL.shirtLn);                                  // forearm sleeve (rolled)
+    push(add3(mid, A.d2, -5), 8.6, add3(mid, A.d2, 3), 8.4, env.COL.shirtHi, shirtSh, .8, env.COL.shirtLn);   // cuff band
+    // hand
+    const u = A.u, n = A.n, v = A.v, P = (o, m) => add3(add3(W, u, o * H), v, m * H);
+    push(P(0, 0), 4.9 * H * 1.15, P(3.6, 0), 5.2 * H * 1.15, SK[0], SK[1], .05, SK[2]);              // wrist base
+    const offs = [4.6, 1.5, -1.6, -4.6], L1 = [9.5, 10.5, 9.8, 7.8], L2 = [8, 8.8, 8.2, 6.6], rad = [3.5, 3.5, 3.3, 3.0], tips = [];
+    for (let i = 0; i < 4; i++) {
+      const b = P(16, offs[i]), root = P(4.4, offs[i] * .78); push(root, 3.6 * H, b, rad[i] * H, SK[0], SK[1], .1, SK[2]);      // palm slab strip
+      const sp = (1.5 - i) * (HK.sp || 0), cr = HK.c1[i], d1 = nrm3([0, 0, 0].map((_, k) => (u[k] * Math.cos(cr) + n[k] * Math.sin(cr)) * Math.cos(sp) + v[k] * Math.sin(sp)));
+      const p1 = add3(b, d1, L1[i] * H), cr2 = HK.c1[i] + HK.c2[i], d2 = nrm3([0, 0, 0].map((_, k) => (u[k] * Math.cos(cr2) + n[k] * Math.sin(cr2)) * Math.cos(sp) + v[k] * Math.sin(sp))), p2 = add3(p1, d2, L2[i] * H), r = rad[i] * H;
+      push(b, r, p1, r - .2, SK[0], SK[1], .2, SK[2]); push(p1, r - .2, p2, r - .6, SK[0], SK[1], .3, SK[2]);
+    }
+    const t0 = P(6, 7.2), th = HK.th, tc = HK.tc, td = nrm3([0, 0, 0].map((_, k) => u[k] * Math.cos(th) + v[k] * Math.sin(th) + n[k] * .18)), t1 = add3(t0, td, 8.5 * H),
+      td2 = nrm3([0, 0, 0].map((_, k) => u[k] * Math.cos(th + tc) + v[k] * Math.sin(th + tc) + n[k] * Math.sin(tc) * .6)), t2 = add3(t1, td2, 7.5 * H);
+    push(P(2, 3), 4.3 * H, t0, 4.4 * H, SK[0], SK[1], .12, SK[2]); push(t0, 4.4 * H, t1, 3.8 * H, SK[0], SK[1], .22, SK[2]); push(t1, 3.8 * H, t2, 3.2 * H, SK[0], SK[1], .32, SK[2]);
+    return parts;
+  }
+
+  function capPath(c, p, g) { N7().capSub(c, p.a, p.ra + (g || 0), p.b, p.rb + (g || 0)); }
+  /* draw one arm (c = local body frame, like drawArm). near/far order is decided by the caller via depth(). */
+  function drawArm(c, s, side, kind, near, st) {
+    const env = N7(), yaw = yawOf(s, st), A = solve(s, st, side), neckX = s.neck[0], shy = s['sh' + side][1];
+    const sh2 = [neckX + A.S[0] * Math.cos(yaw), shy], parts = buildParts(s, st, side, kind, A, yaw, sh2);
+    parts.sort((a, b) => a.z - b.z);
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.fillStyle = env.COL.ol; c.beginPath(); for (const p of parts) capPath(c, p, env.O); c.fill();   // ONE merged outline
+    for (const p of parts) {
+      c.save(); c.beginPath(); capPath(c, p); c.fillStyle = p.shd; c.fill(); c.clip(); c.translate(env.LT[0], env.LT[1]); c.beginPath(); capPath(c, p); c.fillStyle = p.col; c.fill(); c.restore();
+      c.save(); c.beginPath(); capPath(c, p); c.strokeStyle = p.ln; c.globalAlpha = .32; c.lineWidth = .8; c.stroke(); c.restore();
+    }
+    c.restore();
+  }
+  function depth(s, st, side) { const sgn = side === 'N' ? -1 : 1; return -sgn * HW * Math.sin(yawOf(s, st)); }
+  root.NATEE7ARM3D = { drawArm, depth, solve, VERSION: 'proto1' };
+})(typeof window !== 'undefined' ? window : globalThis);

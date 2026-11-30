@@ -95,3 +95,9 @@ NATEE7P.blend(a, b, k)   // ผสมสองท่า (ตัวเลข/เ�
 - `hang()` now: upper arm tilts inward 8°, forearm ~vertical (elbow bend 7°), wrist 3° toward the thigh (front and back views; hands no longer splay). standBack/walkBack/slumpBack use it; armOutBack unchanged.
 - Back view only: hips wider (pelvis r 19.6), waistband + 5 belt loops, centre seam, seat cheeks/under-seat crease, 2 back pockets; no side-pocket slit/knee cap; back-of-knee creases; legs parallel; shoe = heel counter + seam + sole edge (no laces).
 - Limitations: back hands reuse the front hand drawing (fingers curled toward thigh, no distinct back-of-hand shape); belt/waistband partly hidden by the shirt hem; sheet 9 = 3x zoom.
+
+## arm3d (prototype, arm + hand only)
+- File `arm3d.js` (global `NATEE7ARM3D`, load after natee_v7.js). Enable per state with `arm3d:true`; `yaw` 0..360 (0 front, 90 faces right, 180 back, 270 faces left). Other states render unchanged (regress 0).
+- Per arm (N/F): `abdX` spread, `flX` raise forward, `elX` elbow, `twX` elbow plane, `wrX` wrist flex, `wdX` wrist deviation, `rlX` forearm roll (deg). Missing abd/el/wr fall back to shA/elA/wrA. Hand presets handN/handF as before. Left/right are mirrored automatically.
+- Depth-sorted capsules, one merged outline, 2-tone fills. The arm that is farther from the camera is drawn behind the body.
+- Limits: shoulder anchor is a fixed 3D width (torso/head/legs are still the 2D view, not yaw-driven); no elbow creases/armpit folds; inner finger lines are thin strokes; hand zoom row in sheet 10 is cropped imprecisely.

@@ -191,6 +191,7 @@
     return { skin, sleeve, mid, u, nrm, H, inner, sh, el, wr };
   }
   function drawArm(c, s, side, kind, near) {
+    if (s.a3 && root.NATEE7ARM3D) return root.NATEE7ARM3D.drawArm(c, s, side, kind, near, s.a3);   // v7 arm3d prototype (opt-in per state: arm3d:true)
     const A = armGeom(s, side, kind), far = side === 'F', shirtHiC = far ? '#9dbfdc' : COL.shirtHi, shirt = far ? COL.shirtSh : COL.shirt, shirtSh = far ? '#7aa2c8' : COL.shirtSh;
     fillParts(c, A.skin.concat(A.sleeve), COL.ol, O);
     shadeParts(c, A.skin, COL.skin, COL.skinSh);
@@ -759,17 +760,18 @@
 
   /* ---------- public draw ---------- */
   function draw(c, x, y, sc, st) {
-    st = st || {}; const s = rig(st), E = getE(st), pr = st.props || {};
+    st = st || {}; const s = rig(st), E = getE(st), pr = st.props || {}; if (st.arm3d) s.a3 = st;
     const lr = rotv(LT0, -(s.rot || 0)); LT[0] = lr[0]; LT[1] = lr[1];   // v7: keep the key light upper-left in WORLD space when the body is rotated
     c.save(); c.translate(x, y); c.scale(sc || 1, sc || 1); c.lineCap = 'round'; c.lineJoin = 'round';
     if (s.rot) { c.translate(s.hip[0], s.hip[1]); c.rotate(s.rot); c.translate(-s.hip[0], -s.hip[1]); }
     const run = list => { if (list) for (const f of (Array.isArray(list) ? list : [list])) f(c, s); };
     const k = n => !(st.dbgSkip && st.dbgSkip.includes(n));   // debug/measurement only: st.dbgSkip = ['legF','armF','body','legN','armN']
-    if (k('legF')) drawLeg(c, s, 'F'); run(pr.F); if (k('armF')) drawArm(c, s, 'F', st.handF, false);
+    let sF = 'F', sN = 'N'; if (s.a3 && root.NATEE7ARM3D && root.NATEE7ARM3D.depth(s, st, 'N') < root.NATEE7ARM3D.depth(s, st, 'F')) { sF = 'N'; sN = 'F'; }   // arm3d: the arm that is farther from the camera goes behind the body
+    if (k('legF')) drawLeg(c, s, 'F'); run(pr.F); if (k('armF')) drawArm(c, s, sF, st['hand' + sF], false);
     if (k('body')) drawBody(c, s, E); run(pr.mid);
     const thighUp = unit(s.hpN, s.knN)[1] > .55;   // standing/walking: belt over the leg tops; sitting: the near thigh covers the belt
     /* v6b: belt removed */
-    if (k('legN')) drawLeg(c, s, 'N'); if (s.view === 'back' && k('legN')) backPantsDetail(c, s); run(pr.N); if (k('armN')) drawArm(c, s, 'N', st.handN, true); run(pr.top);
+    if (k('legN')) drawLeg(c, s, 'N'); if (s.view === 'back' && k('legN')) backPantsDetail(c, s); run(pr.N); if (k('armN')) drawArm(c, s, sN, st['hand' + sN], true); run(pr.top);
     c.restore();
     s.world = p => toWorld(s, p, x, y, sc);
     return s;
@@ -803,5 +805,5 @@
   };
   const HANDS = { stand: ['relax', 'relax'], walkPass: ['relax', 'relax'], walkMid: ['relax', 'relax'], walkContact: ['relax', 'relax'], walkBox: ['flat', 'flat'], sitChair: ['relax', 'relax'], sitFloor: ['relax', 'relax'], armRaise: ['open', 'relax'], coffee: ['grip', 'relax'], standStill: ['relax', 'relax'], standBreath: ['relax', 'relax'], standBreath60: ['relax', 'relax'], sipCup: ['grip', 'relax'], sideTurn: ['relax', 'relax'], lookUp: ['relax', 'relax'], lookDown: ['relax', 'relax'], handsEmpty: ['open', 'open'], typing: ['type', 'type'], mouse: ['mouse', 'type'], doc: ['pinch', 'pinch'], phone: ['grip', 'relax'], wallet: ['flat', 'flat'] };
 
-  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
+  root.NATEE7 = { toWorld, rotv, OLK, hairMaskA, MOUTH, EXPR_NAMES6, draw, rig, ik2, COL, SUB_COLOR, LEN, JOINTS, EXPR, EXPR_NAMES, exprMix, POSE, HANDS, HK, capSub, softEllipse, O, LT, handGeom, armGeom, legGeom, footCycle, VERSION: '7', HAIR_NAMES: ['A', 'B', 'C'] };
 })(typeof window !== 'undefined' ? window : globalThis);

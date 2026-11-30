@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><title>NATEE v7 QA sheets</title>
 <style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
-<script src="../natee_v7.js"></script><script src="../natee_v7_poses.js"></script>
+<script src="../natee_v7.js"></script><script src="../natee_v7_poses.js"></script><script src="../arm3d.js"></script>
 <script src="../../../props/chair_office.js"></script><script src="../../../props/water_cooler.js"></script><script src="../../../props/hospital_bed.js"></script>
 <script>
 /* NATEE v7 QA sheets (level 1). window.render('poses'|'expr'|'views'|'strips') -> JPEG data URL. Labels are English (no Thai font on the render machine). */
@@ -138,5 +138,20 @@ function sheetBackZoom() {   // 3x zoom, back view: hands / seat / heels, + fron
   lab(c, 'NATEE v7 - 3x zoom: back view hand / seat / heels, front hands', 10, 20, 15);
   items.forEach(([l, pn, k, z, off], i) => { const st = P.pose(pn, {}), s0 = N.rig(st), pt = N.toWorld(s0, s0[k], 0, 0, 1), o = off || [0, 0], x = i * cs, y = 30; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - (pt[0] + o[0]) * z, y + cs / 2 - (pt[1] + o[1]) * z, z, st); c.restore(); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cs, cs); });
 }
-window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
+function a3state(yaw, extra) { const st = P.pose('stand', {}); delete st.shAN; delete st.elAN; delete st.wrAN; delete st.shAF; delete st.elAF; delete st.wrAF;
+  return Object.assign(st, { arm3d: true, yaw, abdN: 8, abdF: 8, elN: 8, elF: 8, wrN: 0, wrF: 0, handN: 'relax', handF: 'relax' }, extra || {}); }
+function stubBody(yaw) { const cy = Math.cos(yaw * Math.PI / 180), sy = Math.sin(yaw * Math.PI / 180); return (c, s) => { const w = 44 * Math.abs(cy) + 21 * Math.abs(sy), x = s.neck[0], y0 = s.neck[1] - 4, y1 = s.hip[1] + 4;
+  c.save(); c.lineJoin = 'round'; c.fillStyle = N.COL.ol; c.beginPath(); c.roundRect(x - w - 2.6, y0 - 2.6, 2 * w + 5.2, y1 - y0 + 5.2, 14); c.fill();
+  c.fillStyle = N.COL.shirt; c.beginPath(); c.roundRect(x - w, y0, 2 * w, y1 - y0, 12); c.fill(); c.fillStyle = N.COL.shirtSh; c.globalAlpha = .5; c.beginPath(); c.roundRect(x + w * .35, y0 + 4, w * .6, y1 - y0 - 8, 8); c.fill(); c.restore(); }; }
+function sheetArm3d() {
+  const yaws = [0, 45, 90, 135, 180, 225, 270, 315], cs = 200, c = mk(cs * 8, 300 + 220 + 2 * 300 + 70); lab(c, 'NATEE v7 arm3d prototype: (a) hanging arm, yaw 0..315 (stand-in torso rotates with yaw; head/legs not drawn)   (b) hand 3x   (c) arm3d vs existing arm: front / side / back', 10, 20, 14);
+  yaws.forEach((yw, i) => { const x = i * cs, y = 30; cell(c, x, y, cs, 300, 290, 0); const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN'], props: { mid: [stubBody(yw)] } }); const s0 = N.rig(st); N.draw(c, x + cs / 2, y + 150 - (-170) * .95 * 1 - 0, .95, st); lab(c, 'yaw ' + yw, x + 8, y + 18, 13); frame(c, x, y, cs, 300); });
+  yaws.forEach((yw, i) => { const x = i * cs, y = 336; c.save(); c.beginPath(); c.rect(x, y, cs, 220); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, 220); const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN'], props: { mid: [stubBody(yw)] } }), s0 = N.rig(st), A = NATEE7ARM3D.solve(s0, st, 'N'), cy = Math.cos(yw * Math.PI / 180), sy = Math.sin(yw * Math.PI / 180);
+    const wx = s0.neck[0] + A.W[0] * cy + A.W[2] * sy - A.S[0] * cy + A.S[0] * cy, wy = s0.shN[1] + A.W[1]; N.draw(c, x + cs / 2 - wx * 3, y + 110 - wy * 3, 3, st); c.restore(); lab(c, 'hand yaw ' + yw, x + 8, y + 18, 13); frame(c, x, y, cs, 220); });
+  const views = [['FRONT', { front: 1, dir: 0 }, 0], ['SIDE', { prof: 1, hprof: 1, dir: 1 }, 90], ['BACK', null, 180]], cw = cs * 8 / 6;
+  views.forEach(([l, o, yw], i) => [0, 1].forEach(r => { const x = (i * 2 + r) * cw, y = 560, st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) Object.assign(st, o); if (r) { Object.assign(st, a3state(yw), o ? o : {}); if (!o) Object.assign(st, { view: 'back', front: 1, dir: 0 }); } cell(c, x, y, cw, 340, 330, 0); N.draw(c, x + cw / 2, y + 330, .95, st); lab(c, l + (r ? '  arm3d' : '  existing arm'), x + 8, y + 18, 13); frame(c, x, y, cw, 340); }));
+}
+window.timeA3 = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const run = st => { const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); N.draw(g, 540, 1700, 2.6, st); } return (performance.now() - t0) / 100; };
+  const a = P.pose('stand', {}), b = a3state(30, { handN: 'open', handF: 'grip' }); run(a); run(b); return { old: run(a).toFixed(2), arm3d: run(b).toFixed(2) }; };
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, arm3d: sheetArm3d, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
 </script></body></html>
