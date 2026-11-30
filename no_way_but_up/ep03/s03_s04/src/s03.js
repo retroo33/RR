@@ -131,7 +131,6 @@ function callScreen(g, w, h, t) {   // incoming call, boss name only (no other t
   g.fillStyle = '#ffffff'; g.font = `800 ${w * .15}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('หัวหน้า', cx, h * .5);
   for (const [sx, col] of [[.26, '#e5483b'], [.74, '#3fcf6a']]) { g.fillStyle = col; g.beginPath(); g.arc(w * sx, h * .82, w * .105, 0, TAU); g.fill(); g.save(); g.translate(w * sx, h * .82 + (sx < .5 ? -w * .012 : w * .012)); if (sx < .5) g.rotate(Math.PI); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = w * .034; g.lineCap = 'round'; g.beginPath(); g.arc(0, -w * .02, w * .052, .12 * Math.PI, .88 * Math.PI); g.stroke(); for (const sd of [-1, 1]) { g.save(); g.translate(sd * w * .05, -w * .004); g.rotate(sd * .35); g.beginPath(); g.roundRect(-w * .016, -w * .03, w * .032, w * .045, w * .008); g.fill(); g.restore(); } g.restore(); }
 }
-function buzz(u) { const on = ((u * 1.6) % 1) < .62 ? 1 : 0; return on ? [Math.sin(u * 95) * 1, Math.sin(u * 83 + 1)] : [0, 0]; }
 function shot6(c, u) {
   const b = buzz(u);
   if (u < 2.4) {

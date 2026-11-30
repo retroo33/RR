@@ -28,6 +28,10 @@ function roomLayer(night) {
     // wall monitor bracket + vitals monitor (right of bed head, on the wall)
     g.fillStyle = '#2a3340'; rr(g, 700, 742, 270, 190, 14); g.fill(); g.fillStyle = '#0c1118'; rr(g, 714, 756, 242, 150, 8); g.fill();
     g.strokeStyle = '#59616c'; g.lineWidth = 6; g.beginPath(); g.moveTo(835, 932); g.lineTo(835, 1000); g.stroke();
+    if (night) {   // bedside reading lamp on a wall arm over the bed head: arm + shade, light cone is added in lightOverlay
+      g.strokeStyle = '#2a3340'; g.lineWidth = 10; g.beginPath(); g.moveTo(330, 700); g.lineTo(330, 760); g.lineTo(440, 760); g.stroke(); g.fillStyle = '#2a3340'; rr(g, 316, 690, 28, 40, 6); g.fill();
+      g.fillStyle = '#c9cdd2'; g.strokeStyle = '#1c2232'; g.lineWidth = 4; g.beginPath(); g.moveTo(402, 748); g.lineTo(486, 748); g.lineTo(506, 806); g.lineTo(382, 806); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffd9a0'; g.beginPath(); g.ellipse(444, 806, 62, 9, 0, 0, TAU); g.fill();
+    }
     // wall socket, handrail, call button
     g.fillStyle = '#d9e0e0'; rr(g, 1010, 1100, 46, 46, 6); g.fill(); g.strokeStyle = '#8c9798'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#3a4250'; g.fillRect(1022, 1114, 8, 18); g.fillRect(1036, 1114, 8, 18);
     g.strokeStyle = night ? '#7d8788' : '#b4bfbf'; g.lineWidth = 18; g.beginPath(); g.moveTo(-100, 1160); g.lineTo(1180, 1160); g.stroke(); g.strokeStyle = night ? '#98a3a4' : '#d9e3e3'; g.lineWidth = 8; g.beginPath(); g.moveTo(-100, 1156); g.lineTo(1180, 1156); g.stroke();
@@ -61,7 +65,7 @@ function monitorLive(c, t, night) {
 function lightOverlay(c, night, lx, ly, lamp) {
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
   if (!night) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(20,40,60,.14)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  else { c.fillStyle = 'rgba(8,14,34,.46)'; c.fillRect(0, 0, W, H); if (lamp) { c.globalCompositeOperation = 'lighter'; const r = c.createRadialGradient(lx, ly, 30, lx, ly, 820); r.addColorStop(0, 'rgba(255,170,90,.34)'); r.addColorStop(.5, 'rgba(255,140,60,.12)'); r.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H); } }
+  else { c.fillStyle = 'rgba(8,14,34,.36)'; c.fillRect(0, 0, W, H); if (lamp) { c.globalCompositeOperation = 'lighter'; const r = c.createRadialGradient(lx, ly, 30, lx, ly, 820); r.addColorStop(0, 'rgba(255,170,90,.3)'); r.addColorStop(.5, 'rgba(255,140,60,.12)'); r.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H); } }
   c.restore();
 }
 /* bed + Natee lying (layers back -> character -> front blanket -> iv). o: {rc recline, bx, by, sc, st (extra state overrides), tAdj, ivTo} */
@@ -94,3 +98,8 @@ function ivTube(c, bx, by, sc, to, mh) {
   c.strokeStyle = '#1c2232'; c.lineWidth = 3.8 * sc; path(); c.stroke(); c.strokeStyle = 'rgba(232,244,250,.92)'; c.lineWidth = 1.8 * sc; path(); c.stroke();
   c.fillStyle = '#f4f1e8'; c.strokeStyle = '#1c2232'; c.lineWidth = 1.6 * sc; c.beginPath(); c.roundRect(to[0] - 9 * sc, to[1] - 4.5 * sc, 18 * sc, 9 * sc, 2 * sc); c.fill(); c.stroke(); c.restore();
 }
+
+/* warm cone of the bedside lamp (world space, additive): from the shade (304,810) over the pillow/chest */
+function lampCone(c, a) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, 810, 0, 1500); g.addColorStop(0, `rgba(255,190,110,${.18 * a})`); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(402, 810); c.lineTo(486, 810); c.lineTo(780, 1500); c.lineTo(200, 1500); c.closePath(); c.fill(); c.restore(); }
+
+function buzz(u) { const on = ((u * 1.6) % 1) < .62 ? 1 : 0; return on ? [Math.sin(u * 95) * 1, Math.sin(u * 83 + 1)] : [0, 0]; }
