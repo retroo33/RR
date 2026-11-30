@@ -166,33 +166,19 @@ function shot3(c, u) {
   c.save(); cam(c); draw(c); gauze(c, st, sx, FY, SC, 'N'); c.restore(); vignette(c, .9);
 }
 
-/* ================= shot 4 (A, 7 s, 16–23): sits against the wall, hammer-fist strikes DOWN low onto the wall at hip level ================= */
-const HITS = [2.2, 2.95, 3.7, 4.5, 5.4];                  // strike instants (local s)
-const F_REST = V(46, -66), F_UP = V(-50, -60), F_HIT = V(-76, -20), F_RECOIL = V(-68, -30), F_END = V(-76, -20);   // hand rel. hip: rest on knee, wind-up (chest level at most), strike low on wall, recoil, pressed
-function fistKeys() { const k = [[0, F_REST], [1.2, F_REST]]; HITS.forEach((h, i) => { k.push([h - (i ? .5 : .85), i ? F_RECOIL : F_REST], [h - .13, F_UP], [h, F_HIT], [h + .06, F_RECOIL]); }); k.push([HITS[4] + .5, F_END], [7, F_END]); return k; }
-const FK = fistKeys();
-function fistAt(u) {
-  let i = 0; while (i + 1 < FK.length && u > FK[i + 1][0]) i++; if (i + 1 >= FK.length) return FK[FK.length - 1][1]; const a = FK[i], b = FK[i + 1], k = clamp((u - a[0]) / (b[0] - a[0])), e = (b[1] === F_HIT) ? k * k * k : k * k * (3 - 2 * k);   // fast, accelerating on the way down
-  return V(lerp(a[1][0], b[1][0], e), lerp(a[1][1], b[1][1], e));
-}
-const imp = u => { let m = 0; for (const h of HITS) if (u >= h) m += Math.exp(-(u - h) / .13); return m; };
-function s4state(u) {
-  const f = fistAt(u), m = imp(u), end = ss(5.9, 6.6, u), tr = u > 6.0 ? Math.sin(u * 46) * .5 + Math.sin(u * 31 + 1) * .5 : 0, up = clamp((-60 - f[1]) / -30 * -1);   // up: 0 low .. 1 raised
-  const raised = ss(-24, -60, f[1]);
-  const st = Object.assign(P7.pose('sitWallCry'), { prof: 1, hprof: 1, dir: 1, E: cryE(1), mouth: 'ah', blink: 1, hNw: V(f[0], f[1] + .8 * tr), handN: 'fist', elbowPrefN: V(0, 1), lean: -.03 + .02 * m - .02 * raised + .30 * end, headDrop: 2 + 3 * m + 10 * end, headTilt: lerp(.02 + .06 * m, -.17, raised) + .5 * end + .02 * tr, hFw: V(70, -78) });
-  return st;
-}
+/* ================= shot 4 (A, 7 s, 16–23): fist on the concrete, trembling, face into the arms ================= */
 function shot4(c, u) {
-  const st = s4state(u), m = imp(u), z = 1.5 * (1 + .03 * ss(0, 7, u)), cam = g => camera(g, 430, FY - 200, z), shake = 3 * m * Math.sin(u * 70);
-  c.save(); cam(c); c.translate(shake, 0); landing().draw(c); neonLight(c, u + 3.1, 640, 70, 1); c.restore();
-  c.save(); cam(c); contactShadow(c, SIT_X + 70, FY + 12, 260, .5); c.restore();
+  const trem = (a, f) => a * (Math.sin(u * f) + .6 * Math.sin(u * f * 2.3 + 1.1)), L = ss(0, 1.0, u);
+  let hy; if (u < 1.0) hy = lerp(-70, -34, L); else if (u < 3.7) hy = lerp(-38, 17, Math.pow(Math.abs(Math.sin(Math.PI * (u - 1.0) / .9)), .7)); else hy = 17;
+  const rest = u >= 3.7, hx = 92 + (rest ? trem(1.5, 38) : 0);
+  const a = sitW({ lean: lerp(.04, .7, L), headTilt: lerp(.04, .5, L), headDrop: 3 + 3 * L, hNw: V(hx, hy + (rest ? trem(1.2, 41) : 0)), handN: 'grip', E: cryE(.55), hFw: V(lerp(70, 98, L), lerp(-78, -90, L)) });
+  const hug = hugP(cryE(.7)), k = ss(4.2, 5.4, u), st = k <= 0 ? a : P7.blend(a, hug, k);
+  const ref = JSON.parse(JSON.stringify(st));
+  if (u > 5.4) { const sh = Math.sin(u * 20) * .006 + Math.sin(u * 13 + 1) * .004; st.lean = (st.lean || 0) + sh; st.headDrop = (st.headDrop || 0) + 1.2 * Math.sin(u * 20 + .5); }
+  const z = 1.9 * (1 + .065 * ss(0, 7, u)), cam = g => frameHead(g, ref, SIT_X, FY, SC, z, .55, .42);
+  c.save(); cam(c); landing().draw(c); neonLight(c, u + 3.1, 640, 70, 1); contactShadow(c, SIT_X + 90, FY + 12, 280, .5); c.restore();
   const draw = g => nat(g, 7, SIT_X, FY, SC, st); wallShadow(c, cam, draw, 120 * z, -6, .2);
-  c.save(); cam(c); draw(c); gauze(c, st, SIT_X, FY, SC, 'N'); c.restore();
-  // lime dust at the impact point (fist at the strike key), falling with gravity
-  const hitPt = joint(s4state(HITS[0]), 'wrN', SIT_X, FY, SC);
-  c.save(); cam(c); for (let h = 0; h < HITS.length; h++) { const a = u - HITS[h]; if (a < 0 || a > 1.0) continue; for (let i = 0; i < 12; i++) { const r1 = hash(h * 40 + i), r2 = hash(h * 40 + i + 7), vx = (r1 - .15) * 60, vy = -10 + r2 * 30, px = hitPt[0] + 4 + vx * a * .8, py = hitPt[1] + vy * a + 220 * a * a * (.4 + r1 * .3), al = (1 - a / 1.0) * .8;
-      c.fillStyle = `rgba(205,210,208,${al})`; c.beginPath(); c.arc(px, py, 2 + 3.5 * r2 * (1 - a * .4), 0, TAU); c.fill(); } } c.restore();
-  vignette(c, 1);
+  c.save(); cam(c); draw(c); gauze(c, st, SIT_X, FY, SC, 'N'); c.restore(); vignette(c, 1);
 }
 
 /* ================= shot 5 (A, 4 s, 23–27): looks up, tears, silent scream; absolute stillness 24.0–26.0 (local 1.0–3.0) ================= */

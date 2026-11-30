@@ -1,6 +1,6 @@
 # EP.03 S05 + S06 — progress
 
-Both scenes finished (render v3: S05-4 low hammer-fist redo (centered full body); subs S05-6, S06-2, S06-4 in EP.02 caption style (no label, speaker colour fill); mp4 *_v3.mp4
+Both scenes finished (render v4: S05-4 restored to the original floor-pound version at the user's request (S05-2, S06-3/4/5 and EP.02 subs kept); mp4 *_v4.mp4
 
 | Scene | Shots | Length | Status |
 |---|---|---|---|
