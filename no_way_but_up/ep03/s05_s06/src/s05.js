@@ -167,18 +167,32 @@ function shot3(c, u) {
 }
 
 /* ================= shot 4 (A, 7 s, 16–23): fist on the concrete, trembling, face into the arms ================= */
+const HITS = [2.5, 3.3, 4.1, 4.95, 5.85];                  // strike instants (local s) — the rhythm slows down
+const FIST_W = V(-44, -176), FIST_S = V(-79, -150), FIST_R = V(-73, -154), FIST_K = V(48, -70);   // wind-up (elbow bent), strike (elbow ~half open), recoil, rest on the knee
+function fistKeys() { const k = [[0, FIST_K], [1.7, FIST_K]]; HITS.forEach((h, i) => { k.push([h - (i ? .36 : .62), FIST_W], [h, FIST_S], [h + .12, FIST_R]); if (i < HITS.length - 1) k.push([h + .42, FIST_W]); }); k.push([HITS[4] + .5, FIST_S], [7, FIST_S]); return k; }
+const FK = fistKeys();
+function fistAt(u) {
+  let i = 0; while (i + 1 < FK.length && u > FK[i + 1][0]) i++; if (i + 1 >= FK.length) return FK[FK.length - 1][1]; const a = FK[i], b = FK[i + 1], k = clamp((u - a[0]) / (b[0] - a[0])), strike = b[1] === FIST_S && a[1] === FIST_W, e = strike ? k * k * k : k * k * (3 - 2 * k);
+  return V(lerp(a[1][0], b[1][0], e), lerp(a[1][1], b[1][1], e));
+}
+const imp = u => { let m = 0; for (const h of HITS) if (u >= h) m += Math.exp(-(u - h) / .13); return m; };
+function s4state(u) {
+  const f = fistAt(u), m = imp(u), tr = u > 6.0 ? Math.sin(u * 46) * .5 + Math.sin(u * 31 + 1) * .5 : 0, rest = u < 1.7;
+  const st = Object.assign(P7.pose('sitWallCry'), { prof: 1, hprof: 1, dir: 1, E: cryE(1), blink: u < 6.2 ? 1 : .6, hNw: V(f[0] + .8 * tr, f[1] + .8 * tr), handN: 'grip', elbowPrefN: V(.3, 1), lean: -.03 - .016 * m + .005 * tr, headDrop: 2 + 3.2 * m, headTilt: -.16 + .05 * m, hFw: V(70, -78) });
+  if (rest) { st.hNw = V(48, -70); st.elbowPrefN = V(0, 1); }
+  return st;
+}
 function shot4(c, u) {
-  const trem = (a, f) => a * (Math.sin(u * f) + .6 * Math.sin(u * f * 2.3 + 1.1)), L = ss(0, 1.0, u);
-  let hy; if (u < 1.0) hy = lerp(-70, -34, L); else if (u < 3.7) hy = lerp(-38, 17, Math.pow(Math.abs(Math.sin(Math.PI * (u - 1.0) / .9)), .7)); else hy = 17;
-  const rest = u >= 3.7, hx = 92 + (rest ? trem(1.5, 38) : 0);
-  const a = sitW({ lean: lerp(.04, .7, L), headTilt: lerp(.04, .5, L), headDrop: 3 + 3 * L, hNw: V(hx, hy + (rest ? trem(1.2, 41) : 0)), handN: 'grip', E: cryE(.55), hFw: V(lerp(70, 98, L), lerp(-78, -90, L)) });
-  const hug = hugP(cryE(.7)), k = ss(4.2, 5.4, u), st = k <= 0 ? a : P7.blend(a, hug, k);
-  const ref = JSON.parse(JSON.stringify(st));
-  if (u > 5.4) { const sh = Math.sin(u * 20) * .006 + Math.sin(u * 13 + 1) * .004; st.lean = (st.lean || 0) + sh; st.headDrop = (st.headDrop || 0) + 1.2 * Math.sin(u * 20 + .5); }
-  const z = 1.9 * (1 + .065 * ss(0, 7, u)), cam = g => frameHead(g, ref, SIT_X, FY, SC, z, .55, .42);
-  c.save(); cam(c); landing().draw(c); neonLight(c, u + 3.1, 640, 70, 1); contactShadow(c, SIT_X + 90, FY + 12, 280, .5); c.restore();
+  const st = s4state(u), m = imp(u), z = 1.9 * (1 + .065 * ss(0, 7, u)), ref = s4state(0), cam = g => frameHead(g, ref, SIT_X, FY, SC, z, .55, .42), shake = 3.2 * m * Math.sin(u * 70);
+  c.save(); cam(c); c.translate(shake, 0); landing().draw(c); neonLight(c, u + 3.1, 640, 70, 1); c.restore();
+  c.save(); cam(c); contactShadow(c, SIT_X + 70, FY + 12, 260, .5); c.restore();
   const draw = g => nat(g, 7, SIT_X, FY, SC, st); wallShadow(c, cam, draw, 120 * z, -6, .2);
-  c.save(); cam(c); draw(c); gauze(c, st, SIT_X, FY, SC, 'N'); c.restore(); vignette(c, 1);
+  c.save(); cam(c); draw(c); gauze(c, st, SIT_X, FY, SC, 'N'); c.restore();
+  // lime dust from each strike (wall point = fist at the strike key), falling with gravity
+  const hitPt = joint(Object.assign({}, s4state(HITS[0]), {}), 'wrN', SIT_X, FY, SC);
+  c.save(); cam(c); for (let h = 0; h < HITS.length; h++) { const a = u - HITS[h]; if (a < 0 || a > 1.1) continue; for (let i = 0; i < 16; i++) { const r1 = hash(h * 40 + i), r2 = hash(h * 40 + i + 7), vx = (r1 - .15) * 70, vy = -20 + r2 * 40, px = hitPt[0] + 6 + vx * a * .8, py = hitPt[1] - 10 + vy * a + 260 * a * a * (.4 + r1 * .3), al = (1 - a / 1.1) * .8;
+      c.fillStyle = `rgba(205,210,208,${al})`; c.beginPath(); c.arc(px, py, 2 + 4.5 * r2 * (1 - a * .4), 0, TAU); c.fill(); } } c.restore();
+  vignette(c, 1);
 }
 
 /* ================= shot 5 (A, 4 s, 23–27): looks up, tears, silent scream; absolute stillness 24.0–26.0 (local 1.0–3.0) ================= */
