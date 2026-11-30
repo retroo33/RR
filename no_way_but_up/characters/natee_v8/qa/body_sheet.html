@@ -1,16 +1,38 @@
-<!doctype html><html><head><meta charset="utf-8"><title>NATEE v8 body step2</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
-<script src="../../natee_v7/natee_v7.js"></script><script src="../../natee_v7/arm3d.js"></script><script src="../body3d.js"></script>
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v8 body</title><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
+<script src="../../natee_v7/natee_v7.js"></script><script src="../../natee_v7/natee_v7_poses.js"></script><script src="../../natee_v7/arm3d.js"></script><script src="../body3d.js"></script>
+<script src="../../../props/chair_office.js"></script><script src="../../../props/water_cooler.js"></script>
 <script>
-const B = NATEE8BODY, N = NATEE7, cv = document.getElementById('cv'), BG = '#b9c6d3', FL = '#9fadbb';
+const B = NATEE8BODY, N = NATEE7, P = NATEE7P, PR = NWBU_PROPS, cv = document.getElementById('cv'), BG = '#b9c6d3', FL = '#9fadbb';
 function mk(w, h) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = BG; c.fillRect(0, 0, w, h); return c; }
 function lab(c, t, x, y, sz) { c.font = (sz || 13) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); }
 function cellAt(c, x, y, w, h, l, fl) { c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, w, h); if (fl) { c.fillStyle = FL; c.fillRect(x + 1, y + fl, w - 2, h - fl - 1); } lab(c, l, x + 6, y + 16, 12); }
-window.sheet = () => {
-  const W = 1600, cw = W / 8, c = mk(W, 30 + 470 + 3 * 360 + 10); lab(c, 'NATEE v8 step 3 - 3D torso/pelvis(seat lobes) + legs + shoes (heel/mid/toe + cream sole), v7 head, arm3d arms. Light fixed upper-left', 10, 20, 15);
-  for (let i = 0; i < 8; i++) { const x = i * cw; cellAt(c, x, 30, cw, 470, 'yaw ' + i * 45, 432); B.draw(c, x + cw / 2, 30 + 432, 1.0, { yaw: i * 45 }); }
-  const zw = W / 5, zoom = (row, label, yy, yaws, sc) => yaws.forEach((yw, i) => { const x = i * zw, y = 510 + row * 360; cellAt(c, x, y, zw, 360, label + ' yaw ' + yw); c.save(); c.beginPath(); c.rect(x + 2, y + 22, zw - 4, 336); c.clip(); B.draw(c, x + zw / 2, y + 22 + 168 + 163 * sc - yy * sc, sc, { yaw: yw }); c.restore(); });
-  zoom(0, '3x seat/hip', 8, [45, 90, 135, 180, 225], 3); zoom(1, '3x knee', 82, [0, 45, 90, 135, 180], 3); zoom(2, '3x shoes', 150, [0, 45, 90, 135, 180], 3);
+/* sheet 1: muscle mass before/after turnaround + 3x zooms + shoe/seat fixes */
+window.sheetMuscle = () => {
+  const W = 1600, cw = W / 8, c = mk(W, 30 + 2 * 440 + 3 * 330 + 10); lab(c, 'NATEE v8 - muscle mass (radius profiles) + fixes. Row 1: NO muscle (flat tubes). Row 2: muscle (max +12% radius). Light fixed upper-left', 10, 20, 15);
+  [0, 1].forEach(m => { NATEE8_MUSCLE = m; for (let i = 0; i < 8; i++) { const x = i * cw, y = 30 + m * 440; cellAt(c, x, y, cw, 440, (m ? 'muscle' : 'flat') + ' yaw ' + i * 45, 405); B.draw(c, x + cw / 2, y + 405, .95, { yaw: i * 45 }); } });
+  NATEE8_MUSCLE = 1; const zw = W / 5, zoom = (row, label, yy, xx, yaws, sc) => yaws.forEach((yw, i) => { const x = i * zw, y = 30 + 880 + row * 330; cellAt(c, x, y, zw, 330, label + ' yaw ' + yw); c.save(); c.beginPath(); c.rect(x + 2, y + 22, zw - 4, 306); c.clip(); B.draw(c, x + zw / 2 - xx * sc, y + 22 + 153 + 163 * sc - yy * sc, sc, { yaw: yw }); c.restore(); });
+  zoom(0, '3x upper arm / shoulder-neck', -90, 0, [0, 45, 90, 135, 180], 2.6); zoom(1, '3x calf / thigh', 60, 0, [0, 45, 90, 135, 180], 2.6); zoom(2, '3x shoes + seat', 140, 0, [45, 90, 135, 180, 225], 3);
   return cv.toDataURL('image/jpeg', .86);
 };
-window.timeBody = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); B.draw(g, 540, 1750, 2.6, { yaw: 10 }); const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); B.draw(g, 540, 1750, 2.6, { yaw: i * 7, E: 'cry' }); } return ((performance.now() - t0) / 100).toFixed(2); };
+/* sheet 2: v7 (left) vs v8 (right), level-1 poses */
+function cooler(cx, gy, sc, off) { return { x: cx + off * sc, y: gy, o: PR.waterCooler({ fw: 1, cups: 3 }) }; }
+function poseState(it, cx, gy, sc) {
+  const st = P.pose(it.pose, it.o || {}); if (it.side) Object.assign(st, { prof: 1, hprof: 1, dir: 1 }); let cl = null;
+  if (it.cooler) { cl = cooler(cx, gy, sc, 74); const p = cl.o.along('topEdgeN', 'sideMid', it.cooler === 'low' ? 1 : .15, cl.x, cl.y, sc); P.holdAt(st, cx, gy, sc, 'N', p[0], p[1]); st.handN = 'grip'; }
+  return { st, cl };
+}
+window.sheetCompare = () => {
+  const items = [{ pose: 'stand', label: 'stand', side: 1 }, { pose: 'grab', o: { k: .4 }, cooler: 1, label: 'grab cooler' }, { pose: 'kneel', label: 'kneel' }, { pose: 'fall', o: { k: .55 }, label: 'fall k=.55 (pure side)' },
+    { pose: 'lieSide', o: { side: -1 }, label: 'lieSide', sc: .8 }, { pose: 'sitWall', label: 'sitWall', wall: 1 }, { pose: 'hugFace', label: 'hugFace', wall: 1 }, { pose: 'sitChair', label: 'sitChair', chair: 1 }];
+  const cw = 200, ch = 400, W = cw * 8, c = mk(W, 30 + 2 * ch); lab(c, 'v7 (left of each pair) vs v8 3D (right of each pair), yaw 0, same state', 10, 20, 15);
+  items.forEach((it, i) => { const row = Math.floor(i / 4), col = i % 4, sc = it.sc || .9;
+    [0, 1].forEach(m => { const x = (col * 2 + m) * cw, y = 30 + row * ch, gy = y + ch - 50, cx = x + cw * (it.pose === 'lieSide' ? .5 : .42); cellAt(c, x, y, cw, ch, it.label + (m ? ' v8' : ' v7'), ch - 50);
+      const { st, cl } = poseState(it, cx, gy, sc); let px = cx, py = gy;
+      if (it.wall) { c.fillStyle = '#aebbc8'; c.fillRect(x + 1, y + 20, cx - x - 50 * sc, ch - 70); }
+      let chair = null; if (it.chair) { chair = PR.chairOffice({ fw: 1, seatH: 74 }); chair.draw(c, cx, gy, sc, 'back'); px = cx + chair.anchors.hip[0] * sc; st.hipH = chair.hipH; }
+      if (cl) cl.o.draw(c, cl.x, cl.y, sc, 'back');
+      if (m) B.drawPoseF(c, px, py, sc, st, {}); else N.draw(c, px, py, sc, st); }); });
+  return cv.toDataURL('image/jpeg', .86);
+};
+window.timeBody = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const st = P.pose('kneel', {}); B.drawPoseF(g, 540, 1750, 2.6, st); const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); B.drawPoseF(g, 540, 1750, 2.6, st, { yaw: 0 }); } return ((performance.now() - t0) / 100).toFixed(2); };
 </script></body></html>

@@ -36,14 +36,19 @@
     return { S, E, W, d1, d2, u, n, v, sgn, L };
   }
 
-  function buildParts(s, st, side, kind, A, yaw, sh2) {
-    const env = N7(), HK = env.HK[kind || 'relax'] || env.HK.relax, parts = [], H = .83, pj = p => proj(p, yaw, sh2, A.S);
+  const bmp = (t, c, w) => Math.exp(-Math.pow((t - c) / w, 2));
+  function buildParts(s, st, side, kind, A, yaw, sh2, pjo) {
+    const env = N7(), HK = env.HK[kind || 'relax'] || env.HK.relax, parts = [], H = .83, pj = pjo || (p => proj(p, yaw, sh2, A.S));
+    const flex = Math.acos(Math.max(-1, Math.min(1, dot3(A.d1, A.d2)))) / 2.6;   // 0..~1 : elbow bend -> slightly fuller biceps/forearm
     const push = (a, ra, b, rb, col, shd, z0, ln) => { const pa = pj(a), pb = pj(b); parts.push({ a: pa, b: pb, ra, rb, col, shd, ln, z: (pa[2] + pb[2]) / 2 + (z0 || 0) }); };
     const SK = [env.COL.skin, env.COL.skinSh, env.COL.skinDk], far = side === 'F', shirt = far ? env.COL.shirtSh : env.COL.shirt, shirtSh = far ? '#7aa2c8' : env.COL.shirtSh;
     const mid = add3(A.E, A.d2, A.L.fa * .42), W = A.W;
-    push(A.S, 9.4, A.E, 8.1, shirt, shirtSh, .6, env.COL.shirtLn);                                   // upper sleeve
-    push(A.E, 7.0, W, 4.7, SK[0], SK[1], 0, SK[2]);                                                 // forearm skin
-    push(A.E, 8.1, mid, 7.5, shirt, shirtSh, .7, env.COL.shirtLn);                                  // forearm sleeve (rolled)
+    const chain = (a, ra, b, rb, bumps, col, shd, z0, ln, k) => { const n = 6; let pp = null; for (let i = 0; i <= n; i++) { const t = i / n; let g = 1; for (const [m, c, w] of bumps) g += (root.NATEE8_MUSCLE === undefined ? 1 : root.NATEE8_MUSCLE) * m * (1 + (k || 0)) * bmp(t, c, w); const q = pj(add3(a, sub3(b, a), t)), r = (ra + (rb - ra) * t) * g;
+        if (pp) parts.push({ a: pp[0], b: q, ra: pp[1], rb: r, col, shd, ln, z: (pp[0][2] + q[2]) / 2 + (z0 || 0) }); pp = [q, r]; } };
+    // muscle mass: radius profile along the bone (deltoid + biceps/triceps on the upper arm, forearm belly near the elbow); max +12% (+ a little more when the elbow bends)
+    chain(A.S, 9.4, A.E, 8.1, [[.1, .06, .16], [.12, .38, .22]], shirt, shirtSh, .6, env.COL.shirtLn, flex * .35);   // upper sleeve
+    chain(A.E, 7.0, W, 4.7, [[.11, .14, .2]], SK[0], SK[1], 0, SK[2], flex * .3);                                  // forearm skin
+    chain(A.E, 8.1, mid, 7.5, [[.08, .1, .2]], shirt, shirtSh, .7, env.COL.shirtLn, flex * .3);                    // forearm sleeve (rolled)
     for (const [o0, o1, col, z0] of [[-9.5, -4.5, shirt, .8], [-.5, 4.5, env.COL.shirtHi, .9]]) {   // rolled cuff = 2 FLAT bands wrapped around the forearm (never wider than the sleeve + .5)
       const pa = pj(add3(mid, A.d2, o0)), pb = pj(add3(mid, A.d2, o1)); parts.push({ band: true, a: pa, b: pb, r: 7.9, col, shd: shirtSh, ln: env.COL.shirtLn, z: (pa[2] + pb[2]) / 2 + z0 });
     }
@@ -74,7 +79,10 @@
   /* draw one arm (c = local body frame, like drawArm). near/far order is decided by the caller via depth(). */
   function drawArm(c, s, side, kind, near, st) {
     const env = N7(), yaw = yawOf(s, st), A = solve(s, st, side), neckX = s.neck[0], shy = s['sh' + side][1];
-    const sh2 = [neckX + A.S[0] * Math.cos(yaw), shy], parts = buildParts(s, st, side, kind, A, yaw, sh2);
+    const sh2 = [neckX + A.S[0] * Math.cos(yaw), shy], parts = buildParts(s, st, side, kind, A, yaw, sh2); paint(c, parts); }
+  function drawJ(c, A, side, kind, st) { paint(c, buildParts(null, st || {}, side, kind, A, 0, null, p => p)); }   // A = joints already in camera space (x,y screen; z depth): S,E,W,u,n,v,d1,d2,L,sgn
+  function paint(c, parts) {
+    const env = N7();
     parts.sort((a, b) => a.z - b.z);
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     c.fillStyle = env.COL.ol; c.beginPath(); for (const p of parts) if (!p.sep) capPath(c, p, env.O); c.fill();   // ONE merged outline
@@ -86,5 +94,5 @@
     c.restore();
   }
   function depth(s, st, side) { const sgn = side === 'N' ? -1 : 1; return -sgn * HW * Math.sin(yawOf(s, st)); }
-  root.NATEE7ARM3D = { drawArm, depth, solve, wrist2d, VERSION: 'proto1' };
+  root.NATEE7ARM3D = { drawArm, drawJ, depth, solve, wrist2d, VERSION: 'proto1' };
 })(typeof window !== 'undefined' ? window : globalThis);
