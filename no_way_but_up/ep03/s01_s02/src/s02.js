@@ -164,6 +164,20 @@ function shot6(c, u) {
   c.restore(); vignette(c, .55);
 }
 
+/* guard silhouette: the real v8 module (walk state) filled one dark colour, ~12% taller / broader than Natee, Natee's head erased and replaced by a boxy uniform-cap head, torch + keys at the belt; thin cool rim light from behind */
+function guardFig(c, gx, gfy, gh, ph) {
+  const sc = gh * 1.12 / 325, st = walkS(ph, 0, { E: 'neutral', lean: .05, headTilt: 0, headDrop: 0, hipH: 158, kneePrefN: V(1, -.2), kneePrefF: V(1, -.2) }), A = 22; st.fNw = V(-6 + A * Math.sin(ph), 153 - 16 * Math.max(0, Math.cos(ph))); st.fFw = V(8 + A * Math.sin(ph + Math.PI), 153 - 16 * Math.max(0, Math.cos(ph + Math.PI)));
+  const s = cvs(W, H), g = s.getContext('2d'), put = (gg) => { gg.setTransform(c.getTransform()); gg.translate(gx, gfy); gg.scale(-1.14, 1); };
+  put(g); nat(g, 8, 0, 0, sc, st); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05070b'; g.fillRect(-4000, -4000, 8000, 8000); g.globalCompositeOperation = 'source-over';
+  const h = joint(st, 'head', 0, 0, sc), hp = joint(st, 'hip', 0, 0, sc), u = sc;
+  g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(h[0] - 2 * u, h[1] - 8 * u, 32 * u, 33 * u, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#05070b'; g.beginPath(); g.roundRect(h[0] - 21 * u, h[1] - 18 * u, 42 * u, 52 * u, 6 * u); g.fill();               // square jaw / head
+  g.beginPath(); g.roundRect(h[0] - 25 * u, h[1] - 32 * u, 50 * u, 17 * u, [9 * u, 9 * u, 2 * u, 2 * u]); g.fill();                 // flat-top cap crown
+  g.beginPath(); g.moveTo(h[0] + 8 * u, h[1] - 20 * u); g.lineTo(h[0] + 46 * u, h[1] - 14 * u); g.lineTo(h[0] + 44 * u, h[1] - 8 * u); g.lineTo(h[0] + 8 * u, h[1] - 12 * u); g.fill();   // brim (faces forward)
+  g.save(); g.translate(hp[0] - 14 * u, hp[1] - 6 * u); g.fillRect(-4 * u, 0, 8 * u, 7 * u); g.beginPath(); g.roundRect(-5 * u, 6 * u, 10 * u, 34 * u, 3 * u); g.fill(); g.beginPath(); g.arc(8 * u, 4 * u, 5 * u, 0, TAU); g.fill(); g.restore();   // belt: torch + key ring
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = .75; c.filter = 'brightness(7)'; c.drawImage(s, -3, -2); c.filter = 'none'; c.globalAlpha = 1; c.drawImage(s, 0, 0); c.restore();
+}
+
 /* ================= shot 7 (B, 4 s): flashlight from afar, guard silhouette runs in, light reaches his face; guard sub 1.5–3.07 ================= */
 function shot7(c, u) {
   const z = 1.0 * (1 + .06 * ss(0, 4, u)), st = Object.assign(P7.pose('lieBed', { side: -1 }), { E: 'exhausted', t: 0 }), sc = 3.0, bx = 880, by = 940, FXp = bx - 480, FYp = by - 130;
@@ -175,7 +189,7 @@ function shot7(c, u) {
   // guard: flat silhouette runs in from the far right (grows), holds a flashlight; its beam swings across the floor onto Natee's face
   const gt = ss(.2, 3.3, u), gx = lerp(1180, 640, gt), gh = lerp(190, 620, gt), gfy = lerp(760, by + 420, gt), ph = u * 11, sx = gx - gh * .22, sy = gfy - gh * .46;
   const tx = lerp(700, FXp + 20, ss(.3, 1.9, u)), ty = lerp(800, FYp + 30, ss(.3, 1.9, u));
-  const front = gfy > by + 60, guard = () => personSil(c, gx, gfy, gh, { run: ph * (1 - .6 * ss(2.6, 3.4, u)), dir: -1, col: '#05070b', kind: 'worker' }); if (!front) guard();
+  const front = gfy > by + 60, guard = () => guardFig(c, gx, gfy, gh, ph * (1 - .6 * ss(2.6, 3.4, u))); if (!front) guard();
   contactShadow(c, bx - 150, by + 6, 640, .55);
   drawLit(c, g => nat(g, 7, bx, by, sc, st), { light: { x: FXp, y: FYp, r: 900, a: .06 + .20 * lit, col: '255,246,215' }, ambA: .34, rim: { x0: 0, x1: 700, a: .05 } });
   c.save(); c.globalCompositeOperation = 'lighter'; const len = Math.hypot(tx - sx, ty - sy), ang = Math.atan2(ty - sy, tx - sx), wd = 90 + 110 * gt, a = Math.min(1, .3 + u * .5);

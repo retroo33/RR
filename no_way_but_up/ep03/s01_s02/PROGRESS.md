@@ -3,7 +3,7 @@
 | Scene | Shots | Length | Status |
 |---|---|---|---|
 | S01 ตีสองสี่สิบ | 1-5 | 20.000 s, 1080x1920, 30 fps (600 frames, ffprobe) | done — `nwbu_ep03_s01_silent_v1.mp4` |
-| S02 ล้ม | 1-7 | 30.000 s, 1080x1920, 30 fps (900 frames, ffprobe) | done — `nwbu_ep03_s02_silent_v1.mp4` |
+| S02 ล้ม | 1-7 | 30.000 s, 1080x1920, 30 fps | done — `nwbu_ep03_s02_silent_v2.mp4` (v2: guard silhouette rebuilt from the v8 module, boxy cap head, belt torch+keys; only shot 7 re-rendered and spliced) |
 
 Subtitles = EP.02 caption style (`drawSub` in `src/common.js`, same as S05/S06): S01 inner voice "อีกนิดเดียว" 10.0-12.27 (#FF9A7A). S02 guard "คุณ! คุณ!" 27.5-29.07 (#B8B8C8). No bracket labels.
 Mp4 files are in /mnt/project-files/ep03/ (not committed).
