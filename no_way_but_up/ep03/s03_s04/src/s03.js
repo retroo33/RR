@@ -9,7 +9,7 @@ const V = (x, y) => [x, y];
 const LOOK_UP = [1, 0];
 /* common lying state: u-time driven expression bits */
 function lieSt(o) { return Object.assign({}, o); }
-function bedFrame(c, bo, z, hx, hy, night, t, ivon) { const st = Object.assign(P7.pose('lieBed', { side: -1, recline: bo.rc }), bo.st); c.save(); frameHead(c, st, BX, BY - 118 * BSC, BSC, z, hx, hy); const r = stageRoom(c, night, t, bo); c.restore(); return r; }
+function bedFrame(c, bo, z, hx, hy, night, t, ivon) { const st = Object.assign(P7.pose('lieBed', { side: -1, recline: bo.rc }), bo.st); c.save(); frameHead(c, st, BX, CYB, BSC, z, hx, hy); const r = stageRoom(c, night, t, bo); c.restore(); return r; }
 
 /* ---------- shot 1 (B, 5 s): stretcher POV, hospital ceiling sliding past ---------- */
 function ceilingPOV(c, u) {
@@ -49,7 +49,7 @@ function shot1(c, u) {
 }
 
 /* ---------- shot 2 (A, 5 s): eyes open, staring at the ceiling ---------- */
-function lieA(u, o2) { o2 = o2 || {}; return Object.assign({ rc: .12, st: {} }, o2); }
+function lieA(u, o2) { o2 = o2 || {}; return Object.assign({ rc: .2, st: {} }, o2); }
 function shot2(c, u) {
   const z = 2.3 * (1 + .06 * ss(0, 5, u)), op = ss(.5, 1.5, u), br = .5 - .5 * Math.cos(TAU * u / 4.2);
   const E = Object.assign({}, N7.EXPR.sadStill, { look: LOOK_UP, lid: [.34 - .12 * op, 0] });
@@ -62,7 +62,7 @@ function shot3(c, u) {
   const z = 1.9 * (1 + .06 * ss(0, 5, u)), br = ss(1.2, 2.8, u) - ss(3.0, 3.8, u), turn = ss(3.2, 4.4, u);
   const E = Object.assign({}, N7.EXPR.sadStill, { look: LOOK_UP, lid: [.3, 0] }); E.look = [lerp(.55, .9, ss(1, 1.6, u)), lerp(.55, 0, ss(1.6, 3, u))];
   const st = { E, dir: lerp(.95, -.75, turn), headTilt: -.04 + .06 * br + .08 * turn, hipH: 30 + 1.6 * br, blink: u > 2.7 && u < 3.0 ? .8 : 0 };
-  c.save(); camera(c, 440, 1300, z); const bo = lieA(u, { rc: .18, st }); stageRoom(c, 0, u, bo); curtain(c, 0); c.restore(); lightOverlay(c, 0); vignette(c, .5);
+  c.save(); camera(c, 440, 1300, z); const bo = lieA(u, { rc: .2, st }); stageRoom(c, 0, u, bo); curtain(c, 0); c.restore(); lightOverlay(c, 0); vignette(c, .5);
 }
 
 /* ---------- supporting-cast bits (hand / torso only, no face) ---------- */
@@ -111,8 +111,8 @@ function shot5(c, u) {
   const z = 10.5 * (1 + .07 * ss(0, 4, u)), red = ss(.6, 3.6, u), pulse = ss(.5, 1.2, u);
   const E = Object.assign({}, N7.EXPR.betrayed, { look: [.55, .1], lid: [.2, .05], pale: .3 }); const st = { E, dir: .95, headTilt: -.02 + .01 * Math.sin(u * 1.1), blink: u > 2.9 && u < 3.15 ? .6 * Math.sin((u - 2.9) / .25 * Math.PI) : 0 };
   const bo = lieA(u, { rc: .2, st }), full = Object.assign(P7.pose('lieBed', { side: -1, recline: bo.rc }), st);
-  c.save(); { const h0 = headW(full, BX, BY - 118 * BSC, BSC); camera(c, h0[0] + 12.4, h0[1] - 14 + .06 * H / z, z); } roomLayer(0).draw(c); bedScene(c, bo);
-  const h = headW(full, BX, BY - 118 * BSC, BSC);
+  c.save(); { const h0 = headW(full, BX, CYB, BSC); camera(c, h0[0] + 12.4, h0[1] - 14 + .06 * H / z, z); } roomLayer(0).draw(c); bedScene(c, bo);
+  const h = headW(full, BX, CYB, BSC);
   if (window.DBGEYE) { c.fillStyle = '#0f0'; c.beginPath(); c.arc(h[0], h[1], 3, 0, TAU); c.fill(); }
   for (const [ex, ey] of EYEO) {
     const px = h[0] + ex * BSC, py = h[1] + ey * BSC; c.save(); c.beginPath(); c.ellipse(px, py, 6.2 * BSC, 5.6 * BSC, -.5, 0, TAU); c.clip();   // clip = eye opening (reflection/redness only inside the eye)

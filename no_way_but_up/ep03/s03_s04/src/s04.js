@@ -9,34 +9,22 @@ const SBX = 700, TBX = 720, PH_X = 765, PH_Y = 1190;   // table left edge (moved
 const SMALL = Object.assign({}, N7.EXPR.forcedSmile, { tear: 1, stream: 1, m: { w: 8.6, c: .5 }, pitch: 1, bags: .9 });   // override: smallSmile + tear (>=.5 draws drops)
 function nightRoom(c, t) { roomLayer(1).draw(c); table(c, TBX, 1520, 1); tableTop(c, TBX, 1190); monitorLive(c, t, 1); }
 function lieSt(rc, st) { return Object.assign(P7.pose('lieBed', { side: -1, recline: rc }), st || {}); }
-function cyOf() { return BY - 118 * BSC; }
+const CYS = CYB + SINK;
+function cyOf() { return CYS; }
 function frameOn(c, st, z, hx, hy) { frameHead(c, st, SBX, cyOf(), BSC, z, hx, hy); }
 /* bed + Natee (night), phone drawing hook between body and blanket handled by caller via o.after */
-function nightBed(c, st, rc, ivTo, fix) { const bed = bedObj4(!!fix); const cy = BY - bed.mattressH * BSC; bed.draw(c, SBX, BY, BSC, 'back'); if (fix) bedFix(c, st, bed, cy); N7.draw(c, SBX, cy + (fix ? 5 : 0), BSC, st); bed.draw(c, SBX, BY, BSC, 'front'); const wr = joint(st, 'wrN', SBX, cy, BSC); ivTube(c, SBX, BY, BSC, ivTo || wr, bed.mattressH * BSC); return { bed, cy }; }
 /* generic held phone (seen from the back, dark) at a world point with angle; glow = cool screen light on the user's side */
 function heldPhone(c, p, ang, glow, scl) { c.save(); c.translate(p[0], p[1]); c.rotate(ang); c.scale(scl || 1, scl || 1); c.fillStyle = '#12161d'; c.strokeStyle = '#3a4250'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-14, -58, 28, 58, 4); c.fill(); c.stroke(); c.fillStyle = '#2a313c'; c.beginPath(); c.arc(-6, -50, 2.6, 0, TAU); c.fill(); c.restore(); }
 function phoneGlow(c, p, a) { const g = c.createRadialGradient(p[0], p[1], 6, p[0], p[1], 260); g.addColorStop(0, `rgba(150,185,255,${.16 * a})`); g.addColorStop(1, 'rgba(150,185,255,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p[0] - 280, p[1] - 280, 560, 560); c.restore(); }
 
 
-/* S04: bed with its back section raised to match recline .5 (headAngle = PI/2 - |rot|) */
-const BED4 = {};
-function bedObj4(raised) { const k = raised ? 'r' : 'f'; return BED4[k] || (BED4[k] = NWBU_PROPS.hospitalBed({ fw: 1, blanket: true, blanketCol: '#cfe2ee', sheet: '#f3f6f7', iv: true, ivLevel: .7, headAngle: raised ? Math.PI / 2 - Math.abs(lieSt(.5).rot) : 0 })); }
 const wrOf = (st, side) => joint(st, 'wr' + side, SBX, cyOf(), BSC);
 const mixE = (a, b, k) => N7.exprMix(N7.EXPR[a] || a, N7.EXPR[b] || b, k);
-function bedAt(c, st, o) { o = o || {}; const bed = bedObj4(0), mh = bed.mattressH * BSC; return { cy: BY - mh }; }
 /* arm helper: IK the free (far) hand to a world target. returns err (>0 = beyond reach) */
-function armF(st, wx, wy) { const mh = bedObj4(0).mattressH * BSC, r = P7.holdAt(st, SBX, BY - mh, BSC, 'F', wx, wy); window.REACHERR = Math.max(window.REACHERR || 0, r.err); return r.err; }
-function armN(st, wx, wy) { const mh = bedObj4(0).mattressH * BSC, r = P7.holdAt(st, SBX, BY - mh, BSC, 'N', wx, wy); window.REACHERR = Math.max(window.REACHERR || 0, r.err); return r.err; }
-/* S04-3 only: pillow at 35% x 9% of body height on the raised back section, soft dent + contact shadow under the body */
-function bedFix(c, st, bed, cy) {
-  const ha = bed.headAngle, mh = bedObj4(0).mattressH;
-  c.save(); c.translate(SBX, BY); c.scale(BSC, BSC); c.translate(-24, -(mh - 26)); c.rotate(ha); c.fillStyle = '#f8fafb'; c.strokeStyle = '#1c2232'; c.lineWidth = 2.8; c.beginPath(); c.roundRect(-186, -56, 114, 30, 14); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(130,150,170,.3)'; c.beginPath(); c.roundRect(-182, -40, 106, 12, 6); c.fill(); c.restore();
-  const sil = silhouette(g => { N7.draw(g, SBX, cy + 5, BSC, st); }, 'rgba(20,34,50,1)'); c.save(); c.globalAlpha = .3; c.drawImage(sil, 4, 9); c.restore();
-  c.save(); c.fillStyle = 'rgba(40,60,80,.22)'; c.beginPath(); c.ellipse(SBX - 20 * BSC, BY - mh * BSC + 4, 88 * BSC, 7, 0, 0, TAU); c.fill(); c.restore();
-}
-function nightStage(c, st, u, o) {   // world: room + (optional pre-body layer) + bed/body + lamp cone; o.back(c) draws before the body, o.front(c) after
-  nightRoom(c, u); if (o && o.back) o.back(c); const r = nightBed(c, st, .5, o && o.ivTo, o && o.fix); if (o && o.front) o.front(c, r); lampCone(c, 1); curtain(c, 1);
+function armF(st, wx, wy) { const r = P7.holdAt(st, SBX, CYS, BSC, 'F', wx, wy); window.REACHERR = Math.max(window.REACHERR || 0, r.err); return r.err; }
+function armN(st, wx, wy) { const r = P7.holdAt(st, SBX, CYS, BSC, 'N', wx, wy); window.REACHERR = Math.max(window.REACHERR || 0, r.err); return r.err; }
+function nightStage(c, st, u, o) {   // world: room + bed prop (shared central bed) + lamp cone
+  o = o || {}; nightRoom(c, u); bedScene(c, { bx: SBX, rc: .5, st, ivTo: o.ivTo, back: o.back, front: o.front }); lampCone(c, 1); curtain(c, 1);
 }
 function nightFin(c, a) { lightOverlay(c, 1, 440, 900, true); vignette(c, a === undefined ? .5 : a); }
 
@@ -44,9 +32,9 @@ function nightFin(c, a) { lightOverlay(c, 1, 440, 900, true); vignette(c, a === 
 function shot1(c, u) {
   const k1 = ss(.4, 2.3, u), k2 = ss(2.8, 3.9, u), br = .5 - .5 * Math.cos(TAU * u / 4.2), E = Object.assign({}, N7.EXPR.exhausted, { look: [.8, .3] });
   const st = lieSt(.5, { E, headTilt: -.02, hipH: 30 + .8 * br, handF: k1 > .9 ? 'grip' : 'relax' });
-  const mh = bedObj4(0).mattressH * BSC, rest = joint(st, 'wrF', SBX, BY - mh, BSC), ph = [PH_X + 4, PH_Y - 34], chest = [rest[0] - 30, rest[1] - 90];
+  const rest = joint(st, 'wrF', SBX, CYS, BSC), ph = [PH_X + 4, PH_Y - 34], chest = [rest[0] - 30, rest[1] - 90];
   let tgt = [lerp(rest[0], ph[0], k1) + lerp(0, chest[0] - ph[0], k2), lerp(rest[1], ph[1], k1) - 50 * Math.sin(Math.PI * k1) + lerp(0, chest[1] - ph[1], k2)];
-  armF(st, tgt[0], tgt[1]); const w = joint(st, 'wrF', SBX, BY - mh, BSC);
+  armF(st, tgt[0], tgt[1]); const w = joint(st, 'wrF', SBX, CYS, BSC);
   c.save(); camera(c, 640, 1280, 1.5 * (1 + .06 * ss(0, 4, u)));
   nightStage(c, st, u, { front: () => { if (k1 > .92) heldPhone(c, [w[0] + 8, w[1] + 22], -.25 + .3 * k2, 0, 1.15); } }); phoneOnTableDraw(c, k1 <= .92); c.restore(); nightFin(c);
 }
@@ -102,9 +90,9 @@ function readSt(u, wob) {
   return lieSt(.5, { E, headTilt: -.03 + .012 * br, hipH: 30 + .8 * br, handF: 'grip' });
 }
 function shot3(c, u) {
-  const st = readSt(u), z = 1.0 * (1 + .06 * ss(0, 5, u)), mh = bedObj4(0).mattressH * BSC, hd = joint(st, 'head', SBX, BY - mh, BSC), WT = window.ARMT || [145, 72];
+  const st = readSt(u), z = 1.0 * (1 + .06 * ss(0, 5, u)), hd = joint(st, 'head', SBX, CYS, BSC), WT = window.ARMT || [145, 72];
   st.handN = 'grip'; delete st.handF; st.handF = 'relax';
-  const tgt = [hd[0] + WT[0], hd[1] + WT[1] + 2 * Math.sin(u * 1.7)]; armN(st, tgt[0], tgt[1]); const w = joint(st, 'wrN', SBX, BY - mh, BSC), pp = [w[0] + 4, w[1] + 20];
+  const tgt = [hd[0] + WT[0], hd[1] + WT[1] + 2 * Math.sin(u * 1.7)]; armN(st, tgt[0], tgt[1]); const w = joint(st, 'wrN', SBX, CYS, BSC), pp = [w[0] + 4, w[1] + 20];
   c.save(); camera(c, 620, 1330, z); nightStage(c, st, u, { fix: true, front: () => heldPhone(c, pp, -.55, 0, 1.0) }); phoneGlow(c, [pp[0] - 24, pp[1] - 14], .9 + .1 * Math.sin(u * 2)); c.restore(); nightFin(c, .55);
   drawSub(c, 'ไม่มีใครถามเลย…', SUBCOL.inner, u + 8, 9.5, 11.54);
 }
@@ -121,8 +109,8 @@ function shot4(c, u) {
 function shot5(c, u) { nightBlurBG(c, u); const b = buzz(u); phoneInHand(c, (g, w, h) => momScreen(g, w, h, u), b, 1 + .05 * ss(0, 4, u), null); vignette(c, .4); }
 /* ---------- shots 6/7: phone to the ear, forced smile + silent tears ---------- */
 function earPose(u, o) {
-  const st = lieSt(.5, Object.assign({ handF: 'grip' }, o)), mh = bedObj4(0).mattressH * BSC, hd = joint(st, 'head', SBX, BY - mh, BSC);
-  return { st, mh, hd };
+  const st = lieSt(.5, Object.assign({ handF: 'grip' }, o)), hd = joint(st, 'head', SBX, CYS, BSC);
+  return { st, mh: MH_PX, hd };
 }
 function drawSubSmall(c, text, col, t, t0, t1) {   // same EP.02 caption style, smaller (36px), lower corner (y = .90 H)
   if (t < t0 || t >= t1) return; const a = t - t0, pop = .9 + .1 * (1 - Math.pow(1 - clamp(a / .16), 3));
@@ -133,14 +121,14 @@ function shot6(c, u) {
   const E = N7.exprMix(N7.EXPR.betrayed, SMALL, sm); E.m = Object.assign({}, E.m, { o: 1.4 * sp }); E.look = [.5, .3];
   const { st, mh, hd } = earPose(u, { E, headTilt: -.03 }); armF(st, hd[0] + 14, hd[1] - 10 + 2 * Math.sin(u * 1.3));
   const WO = window.WIPEO || [22, -16]; const wp = [hd[0] + WO[0] - 10 * Math.sin(u * 14) * wipe, hd[1] + WO[1] + 10 * Math.sin(u * 20) * wipe]; if (wipe > 0) armN(st, lerp(wrOf(st, 'N')[0], wp[0], wipe), lerp(wrOf(st, 'N')[1], wp[1], wipe));
-  const z = 2.4 * (1 + .06 * ss(0, 4, u)), w = joint(st, 'wrF', SBX, BY - mh, BSC);
-  c.save(); frameOn(c, st, z, .46, .44); nightStage(c, st, u, { back: () => heldPhone(c, [w[0] - 2, w[1] + 40], .25, 0, 1.15), ivTo: wipe > 0 ? joint(st, 'wrN', SBX, BY - mh, BSC) : undefined }); c.restore(); nightFin(c, .55);
+  const z = 2.4 * (1 + .06 * ss(0, 4, u)), w = joint(st, 'wrF', SBX, CYS, BSC);
+  c.save(); frameOn(c, st, z, .46, .44); nightStage(c, st, u, { back: () => heldPhone(c, [w[0] - 2, w[1] + 40], .25, 0, 1.15), ivTo: wipe > 0 ? joint(st, 'wrN', SBX, CYS, BSC) : undefined }); c.restore(); nightFin(c, .55);
   drawSub(c, 'ครับแม่… สบายดีครับ', SUBCOL.natee, u + 22, 22.4, 25.64);
 }
 function shot7(c, u) {
   const tear = ss(0, 1, u), E = Object.assign({}, SMALL, { tear: 1, stream: .6 + .4 * ss(0, 1.5, u), m: { w: 8.6 + .3 * Math.sin(u * 20), c: .46 + .06 * Math.sin(u * 14) } }); E.look = [.45, .35];
   const { st, mh, hd } = earPose(u, { E, headTilt: -.03 + .01 * Math.sin(u * 1.1), blink: u > 2.2 && u < 2.45 ? .7 * Math.sin((u - 2.2) / .25 * Math.PI) : 0 }); armF(st, hd[0] + 14, hd[1] - 10);
-  const z = 3.3 * (1 + .06 * ss(0, 4, u)), w = joint(st, 'wrF', SBX, BY - mh, BSC);
+  const z = 3.3 * (1 + .06 * ss(0, 4, u)), w = joint(st, 'wrF', SBX, CYS, BSC);
   c.save(); frameOn(c, st, z, .46, .42); nightStage(c, st, u, { back: () => heldPhone(c, [w[0] - 2, w[1] + 40], .25, 0, 1.15) }); c.restore(); nightFin(c, .55);
   drawSubSmall(c, 'ได้ข่าวว่าลูกได้ผลงานดี แม่ภูมิใจนะ', SUBCOL.mom, u + 26, 26.1, 29.97);
 }

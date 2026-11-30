@@ -1,8 +1,8 @@
 /* NO WAY BUT UP EP.03 — S03/S04 shared hospital room (single room, curtain, bedside table, vitals monitor) + bed/Natee stage.
    World = un-zoomed 1080x1920 frame. Bed floor line BY, bed centre BX, scale BSC. Scene files only; modules untouched. */
-const BSC = 2.0, BX = 560, BY = 1560, FLOORY = 1410, MATT = 118 * BSC;
+const BSC = 2.0, BX = 560, BY = 1560, FLOORY = 1410, BEDZ = .97, MHU = 118 * BEDZ, MH_PX = MHU * BSC, CYB = BY - MH_PX, SINK = 4;   // BEDZ: bed prop size so the mattress is ~118% of Natee's height (384 / 325 units)
 let BED = null;
-const bedObj = ha => { if (!BED) BED = NWBU_PROPS.hospitalBed({ fw: 1, blanket: true, blanketCol: '#cfe2ee', sheet: '#f3f6f7', iv: true, ivLevel: .7, headAngle: ha }); return BED; };
+const bedObjOld = ha => { if (!BED) BED = NWBU_PROPS.hospitalBed({ fw: 1, blanket: true, blanketCol: '#cfe2ee', sheet: '#f3f6f7', iv: true, ivLevel: .7, headAngle: ha }); return BED; };
 
 /* ---- phone prop (drawn upright at world pos; screen drawn separately) ---- */
 function phoneBody(c, x, y, w, h, ang, fn) { c.save(); c.translate(x, y); c.rotate(ang || 0); c.fillStyle = '#12161d'; rr(c, -w / 2 - 8, -h / 2 - 8, w + 16, h + 16, 40); c.fill(); c.strokeStyle = '#3a4250'; c.lineWidth = 3; c.stroke(); c.save(); rr(c, -w / 2, -h / 2, w, h, 32); c.clip(); c.translate(-w / 2, -h / 2); fn(c, w, h); c.restore(); c.restore(); }
@@ -68,17 +68,35 @@ function lightOverlay(c, night, lx, ly, lamp) {
   else { c.fillStyle = 'rgba(8,14,34,.36)'; c.fillRect(0, 0, W, H); if (lamp) { c.globalCompositeOperation = 'lighter'; const r = c.createRadialGradient(lx, ly, 30, lx, ly, 820); r.addColorStop(0, 'rgba(255,170,90,.3)'); r.addColorStop(.5, 'rgba(255,140,60,.12)'); r.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H); } }
   c.restore();
 }
-/* bed + Natee lying (layers back -> character -> front blanket -> iv). o: {rc recline, bx, by, sc, st (extra state overrides), tAdj, ivTo} */
+/* ===== THE bed prop (single function used by every shot with a bed, S03 and S04) =====
+   Reference (Natee 325 units = 100%): mattress 384 u long (118%), ~12% thick (frame+mattress 39 u), pillow 114x30 u (35% x 9%) flush to the head end,
+   IV stand 341 u (105%), bag 33x47 u. Same scale (BSC*BEDZ) in every shot; close-ups = camera zoom only.
+   o: { bx, by, sc, rc (recline), st (pose overrides), ivTo, back(c), front(c,r) } */
+const _beds = {};
+function bedFor(ha) { const k = Math.round(ha * 100); return _beds[k] || (_beds[k] = NWBU_PROPS.hospitalBed({ fw: 1, size: BEDZ, blanket: true, blanketCol: '#cfe2ee', sheet: '#f3f6f7', iv: true, ivLevel: .7, headAngle: ha })); }
 function bedScene(c, o) {
   const sc = o.sc || BSC, bx = o.bx === undefined ? BX : o.bx, by = o.by === undefined ? BY : o.by, rc = o.rc || 0;
-  const st = Object.assign(P7.pose('lieBed', { side: -1, recline: rc }), o.st || {});
-  const bed = bedObj(Math.PI / 2 - Math.abs(st.rot)); bed.headAngle = Math.PI / 2 - Math.abs(st.rot);
-  const cy = by - bed.mattressH * sc;
+  const st = Object.assign(P7.pose('lieBed', { side: -1, recline: rc }), o.st || {}), ha = Math.PI / 2 - Math.abs(st.rot), bed = bedFor(ha), mh = bed.mattressH * sc, cy = by - mh + SINK;
   bed.draw(c, bx, by, sc, 'back');
-  if (!o.noBody) { N7.draw(c, bx, cy, sc, st); }
+  // pillow (35% x 9%) on the raised back section, flush to the head end
+  c.save(); c.translate(bx, by); c.scale(sc * BEDZ, sc * BEDZ); c.translate(-24, -(118 - 26)); c.rotate(ha); c.fillStyle = '#f8fafb'; c.strokeStyle = '#1c2232'; c.lineWidth = 2.8; c.beginPath(); c.roundRect(-186, -54, 114, 30, 14); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(130,150,170,.3)'; c.beginPath(); c.roundRect(-182, -38, 106, 11, 5); c.fill(); c.restore();
+  if (o.back) o.back(c);
+  // contact: soft cast shadow + dent under the body
+  const sil = silhouette(g => N7.draw(g, bx, cy, sc, st), 'rgba(20,34,50,1)'); c.save(); c.globalAlpha = .28; c.drawImage(sil, 4, 9); c.restore();
+  c.save(); c.fillStyle = 'rgba(40,60,80,.2)'; c.beginPath(); c.ellipse(bx - 20 * sc, by - mh + 6, 88 * sc * BEDZ, 6, 0, 0, TAU); c.fill(); c.restore();
+  N7.draw(c, bx, cy, sc, st); const r = { st, bed, cy, bx, by, sc, mh };
   bed.draw(c, bx, by, sc, 'front');
-  const wr = joint(st, 'wrN', bx, cy, sc); if (o.iv !== false) ivTube(c, bx, by, sc, o.ivTo || [wr[0], wr[1]], bed.mattressH * sc);
-  return { st, bed, cy, bx, by, sc };
+  const wr = joint(st, 'wrN', bx, cy, sc); if (o.iv !== false) ivTube(c, bx, by, sc, o.ivTo || [wr[0], wr[1]], mh);
+  if (o.front) o.front(c, r);
+  return r;
+}
+/* IV tube routed along the near mattress edge (never across the face/torso): bag outlet -> down the stand -> along the bed side -> up to the wrist. */
+function ivTube(c, bx, by, sc, to, mh) {
+  const z = BEDZ, p0 = [bx - 228 * z * sc, by - 296 * z * sc], yb = by - mh + 34 * z * sc, sag = 14 * sc;
+  c.save(); c.lineCap = c.lineJoin = 'round'; const path = () => { c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p0[0] + 2, yb - 40 * sc); c.bezierCurveTo(p0[0] + 4, yb + 24 * sc, p0[0] + 70 * sc, yb + sag, (p0[0] + to[0]) / 2, yb + sag); c.bezierCurveTo(to[0] - 20 * sc, yb + sag * .6, to[0] - 8 * sc, to[1] + 30 * sc, to[0], to[1]); };
+  c.strokeStyle = '#1c2232'; c.lineWidth = 3.8 * sc; path(); c.stroke(); c.strokeStyle = 'rgba(232,244,250,.92)'; c.lineWidth = 1.8 * sc; path(); c.stroke();
+  c.fillStyle = '#f4f1e8'; c.strokeStyle = '#1c2232'; c.lineWidth = 1.6 * sc; c.beginPath(); c.roundRect(to[0] - 9 * sc, to[1] - 4.5 * sc, 18 * sc, 9 * sc, 2 * sc); c.fill(); c.stroke(); c.restore();
 }
 
 const _bgc = {};
@@ -89,14 +107,6 @@ function frameHead(c, st, x, fy, sc, z, hx, hy) { const h = headW(st, x, fy, sc)
 function stageRoom(c, night, t, bo) {
   roomLayer(night).draw(c); table(c, 840, 1520, night); tableTop(c, 840, 1520 - 330); monitorLive(c, t, night);
   return bedScene(c, bo);
-}
-
-/* IV tube routed along the near mattress edge (never across the face/torso): bag outlet -> down the stand -> along the bed side -> up to the wrist. */
-function ivTube(c, bx, by, sc, to, mh) {
-  const p0 = [bx - 228 * sc, by - 296 * sc], yb = by - mh + 34 * sc, sag = 14 * sc;
-  c.save(); c.lineCap = c.lineJoin = 'round'; const path = () => { c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p0[0] + 2, yb - 40 * sc); c.bezierCurveTo(p0[0] + 4, yb + 24 * sc, p0[0] + 70 * sc, yb + sag, (p0[0] + to[0]) / 2, yb + sag); c.bezierCurveTo(to[0] - 20 * sc, yb + sag * .6, to[0] - 8 * sc, to[1] + 30 * sc, to[0], to[1]); };
-  c.strokeStyle = '#1c2232'; c.lineWidth = 3.8 * sc; path(); c.stroke(); c.strokeStyle = 'rgba(232,244,250,.92)'; c.lineWidth = 1.8 * sc; path(); c.stroke();
-  c.fillStyle = '#f4f1e8'; c.strokeStyle = '#1c2232'; c.lineWidth = 1.6 * sc; c.beginPath(); c.roundRect(to[0] - 9 * sc, to[1] - 4.5 * sc, 18 * sc, 9 * sc, 2 * sc); c.fill(); c.stroke(); c.restore();
 }
 
 /* warm cone of the bedside lamp (world space, additive): from the shade (304,810) over the pillow/chest */
