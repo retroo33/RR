@@ -9,3 +9,18 @@ Known issues: sitting poses sink the pelvis below the floor; lieSide head/placem
 - Sneaker rebuilt: heel collar, cream toe cap, 3 laces (hidden from behind), thin cream sole, short sock hidden under the hem (hem 11 above ankle). Same size as v7.
 - QA: `qa/final_sheet.html` + `qa/render_final.js`. Regress v6b/v7 = 0 (36 states). ~9.7 ms/frame for the clip scene (max 15.7).
 - Sit/hug/bed remain v7 (v8 sits sink below the floor; not fixed by request).
+
+## Which model per shot (v7 vs v8) - READY TO MERGE PR #57
+| Pose / angle | Model | Note |
+|---|---|---|
+| stand, walk (any yaw, incl. back / side / 3-4) | **v8** | 8-angle turnaround verified |
+| grab cooler (flat supporting hand) | **v8** | `handN='flat'`, `palmN='down'` |
+| kneel | **v8** | |
+| fall, pure side (`faintBackAt`) incl. supine end pose | **v8** | torso stays in profile (no buttons/pocket to camera) in frames 5-6 of the test clip, so no switch to v7 was needed |
+| fall / lie with the chest twisted to camera (`lieSide`) | v7 | v8 head/placement not signed off |
+| sit on floor / chair, hug, hospital bed (`lieBed`) | **v7** | v8 pelvis sinks below the floor when sitting |
+| close-up faces / expressions | v7 head (v8 reuses the v7 head) | |
+Colours/shoes: v8 uses the same COL palette and the v7 sneaker size, but the v8 sneaker is new (collar, toe cap, laces). If a shot cuts v8 -> v7 on the same action, check the shoe at the cut.
+
+## Muscle (medium) - actual numbers
+Radius bumps (fraction of radius, at full flex +~35-45%): upper arm deltoid .14 + biceps/triceps .20, forearm skin .19, rolled sleeve .12, thigh .20 + .28 wide, calf .22. So max about +14-22% at rest (+~20-30% on a bent elbow/knee). On screen at normal zoom this reads as soft shaping, NOT clearly muscular; clearest on the forearm and calf at 3x. Not changed this round.
