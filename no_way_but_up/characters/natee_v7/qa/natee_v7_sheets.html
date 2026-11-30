@@ -1,0 +1,162 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v7 QA sheets</title>
+<style>body{margin:0;background:#2a3140}canvas{display:block}</style></head><body><canvas id="cv"></canvas>
+<script src="../natee_v7.js"></script><script src="../natee_v7_poses.js"></script><script src="../arm3d.js"></script>
+<script src="../../../props/chair_office.js"></script><script src="../../../props/water_cooler.js"></script><script src="../../../props/hospital_bed.js"></script>
+<script>
+/* NATEE v7 QA sheets (level 1). window.render('poses'|'expr'|'views'|'strips') -> JPEG data URL. Labels are English (no Thai font on the render machine). */
+const N = NATEE7, P = NATEE7P, PR = NWBU_PROPS, cv = document.getElementById('cv'), BG = '#b9c6d3', FLOOR = '#9fadbb', WALL = '#aebbc8';
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function mk(w, h) { cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = BG; c.fillRect(0, 0, w, h); return c; }
+function lab(c, t, x, y, sz) { c.font = (sz || 14) + 'px sans-serif'; c.fillStyle = '#1c2232'; c.fillText(t, x, y); }
+function cell(c, x, y, w, h, gy, wall) { c.fillStyle = BG; c.fillRect(x, y, w, h); if (wall) { c.fillStyle = WALL; c.fillRect(x, y, wall, gy); c.fillStyle = '#8f9cab'; c.fillRect(x + wall - 3, y, 3, gy); c.fillStyle = '#8b98a7'; c.fillRect(x, y + gy - 14, wall, 14); } c.fillStyle = FLOOR; c.fillRect(x, y + gy, w, h - gy); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x, y + gy, w, 2); }
+function frame(c, x, y, w, h) { c.strokeStyle = '#2a3140'; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
+const coolerAt = (cx, gy, sc, off) => ({ x: cx + off * sc, y: gy, o: PR.waterCooler({ fw: 1, cups: 3 }) });
+function reachCooler(st, cx, gy, sc, anchorK) {   // slide the cooler toward the character until the near hand can hold the anchor; returns {cooler, r}
+  for (let off = 120; off >= 30; off -= 4) { const cl = coolerAt(cx, gy, sc, off), p = cl.o.along('topEdgeN', 'sideMid', anchorK, cl.x, cl.y, sc), r = P.holdAt(Object.assign({}, st), cx, gy, sc, 'N', p[0], p[1]); if (r.ok) { P.holdAt(st, cx, gy, sc, 'N', p[0], p[1]); return { cl, r, p }; } }
+  const cl = coolerAt(cx, gy, sc, 60), p = cl.o.along('topEdgeN', 'sideMid', anchorK, cl.x, cl.y, sc); const r = P.holdAt(st, cx, gy, sc, 'N', p[0], p[1]); return { cl, r, p };
+}
+/* one pose cell: opts {pose, o, E, sc, cx, wall, cooler:'top'|'low', bed:rc|undefined, chair:true, label, ex} */
+function poseCell(c, x, y, w, h, it) {
+  const gy = h - 56, sc = it.sc || 1.0, cx = x + w * (it.cx || .5), wallX = it.wall ? (cx - x - 50 * sc) : 0;
+  cell(c, x, y, w, h, gy, it.wall ? wallX : 0); const Y = y + gy;
+  const st = P.pose(it.pose, it.o || {}); if (it.E) st.E = it.E; if (it.ex) Object.assign(st, it.ex); if (it.mod) it.mod(st);
+  let cl = null, bed = null, chair = null, note = '';
+  if (it.cooler) { const q = reachCooler(st, cx, Y, sc, it.cooler === 'low' ? 1 : 0); cl = q.cl; note = q.r.ok ? '' : ' (hand short by ' + q.r.err.toFixed(0) + ')'; }
+  if (it.bed !== undefined) { const rc = it.bed; bed = PR.hospitalBed({ fw: 1, headAngle: Math.PI / 2 - Math.abs(st.rot) }); }
+  if (it.chair) chair = PR.chairOffice({ fw: 1, seatH: 74 });
+  let px = cx, py = Y;
+  if (bed) { bed.draw(c, cx, Y, sc, 'back'); py = Y - bed.mattressH * sc; }
+  if (cl) cl.o.draw(c, cl.x, cl.y, sc, 'back');
+  if (chair) { chair.draw(c, cx, Y, sc, 'back'); px = cx + chair.anchors.hip[0] * sc; st.hipH = chair.hipH; }
+  const s = N.draw(c, px, py, sc, st);
+  if (bed) { bed.draw(c, cx, Y, sc, 'front'); const wr = s.world(s.wrN); bed.draw(c, cx, Y, sc, 'iv', { ivTo: [wr[0] - 6 * sc, wr[1] + 2 * sc] }); }
+  lab(c, it.label || it.pose, x + 8, y + 18, 14); if (note) lab(c, note, x + 8, y + 36, 12); frame(c, x, y, w, h);
+}
+function sheetPoses() {
+  const cw = 340, ch = 470, cols = 4, L = [
+    { pose: 'stand', label: 'stand', sc: 1.1 },
+    { pose: 'grab', label: 'grab: hand on cooler top', cooler: 'top', sc: 1.0, cx: .38 },
+    { pose: 'grab', o: { k: 1 }, label: 'grab: hand slid down the cooler', cooler: 'low', sc: 1.0, cx: .38 },
+    { pose: 'kneel', label: 'kneel (knees give way)', sc: 1.1 },
+    { pose: 'fall', o: { k: .35 }, label: 'faint: knees fold (k=.35)', sc: 1.0 },
+    { pose: 'fall', o: { k: .65 }, label: 'faint: hip down, rolling (k=.65)', sc: 1.0 },
+    { pose: 'lieSide', o: { side: 1 }, label: 'lie on side (head right)', sc: .84, cx: .46 },
+    { pose: 'lieSide', o: { side: -1 }, label: 'lie on side (head left)', sc: .84, cx: .54 },
+    { pose: 'lieBed', o: { side: -1 }, bed: 0, label: 'lie on hospital bed + IV', sc: .74, cx: .54 },
+    { pose: 'lieBed', o: { side: -1, recline: .8 }, bed: 1, label: 'bed back raised (half-sit)', sc: .74, cx: .54 },
+    { pose: 'sitWall', wall: 1, label: 'sit against wall, knees up', sc: 1.05, cx: .45 },
+    { pose: 'hugFace', wall: 1, label: 'face buried in arms', sc: 1.05, cx: .45 },
+    { pose: 'hugRest', wall: 1, label: 'head resting on crossed arms (crying)', sc: 1.05, cx: .45 },
+    { pose: 'sitWallCry', wall: 1, label: 'head back, crying up', sc: 1.05, cx: .45 },
+    { pose: 'sitChair', chair: 1, label: 'office chair, leaning forward', sc: 1.05, cx: .42 },
+    { pose: 'fall', o: { k: .85 }, label: 'faint: almost down (k=.85)', sc: 1.0, cx: .6 }
+  ];
+  const rows = Math.ceil(L.length / cols), c = mk(cw * cols, ch * rows + 34); lab(c, 'NATEE v7 level 1 - pose contact sheet (3/4 view, 1:1 world scale shown per cell, real module + props)', 10, 22, 17);
+  L.forEach((it, i) => poseCell(c, (i % cols) * cw, 34 + Math.floor(i / cols) * ch, cw, ch, it));
+}
+function bust(c, st, x, y, s, sc) {   // head close-up
+  const s0 = N.rig(st); c.save(); c.beginPath(); c.rect(x, y, s, s); c.clip(); c.fillStyle = BG; c.fillRect(x, y, s, s);
+  const wp = N.toWorld(s0, s0.head, 0, 0, 1); N.draw(c, x + s / 2 - wp[0] * sc, y + s * .56 - wp[1] * sc, sc, st); c.restore(); frame(c, x, y, s, s);
+}
+function sheetExpr() {
+  const cs = 380, names = [['neutral', 'neutral (ref)'], ['cry', 'cry (tears + open mouth)'], ['shock', 'shock'], ['exhausted', 'exhausted'], ['exhaustedTear', 'exhausted + tears']];
+  const views = [['3/4', { dir: .55, front: 0 }], ['front', { dir: 0, front: 1 }], ['profile', { dir: .95, front: 0 }]];
+  const extra = [['cry: look up', 'cry', { look: [0, -.8], headTilt: -.14, headFwd: -2 }], ['cry: head down', 'cry', { headTilt: .45, headDrop: 5, look: [0, .9] }], ['cry: blink .45', 'cry', { blink: .45 }], ['shock: head back', 'shock', { headTilt: -.08, pitch: -2 }], ['exhausted: head down', 'exhausted', { headTilt: .35, headDrop: 5 }]];
+  const cols = 5, rows = views.length + 1, c = mk(cs * cols, cs * rows + 34); lab(c, 'NATEE v7 level 1 - expressions, head close-ups (module at scale 4.7): cry / shock / exhausted', 10, 22, 17);
+  views.forEach(([vn, v], r) => names.forEach(([n, ln], i) => { const st = P.pose('stand'); Object.assign(st, v); st.E = n; bust(c, st, i * cs, 34 + r * cs, cs, 4.7); lab(c, ln + ' - ' + vn, i * cs + 8, 34 + r * cs + 18, 14); }));
+  extra.forEach(([ln, n, ex], i) => { const st = P.pose('stand'); st.E = n; Object.assign(st, ex); bust(c, st, i * cs, 34 + views.length * cs, cs, 4.7); lab(c, ln, i * cs + 8, 34 + views.length * cs + 18, 14); });
+}
+function sheetViews() {
+  const cw = 340, ch = 470, cols = 4, L = [
+    { pose: 'standBack', label: 'BACK: stand', sc: 1.1 }, { pose: 'walkBack', o: { k: 0 }, label: 'BACK: walk away (step A)', sc: 1.1 }, { pose: 'walkBack', o: { k: 1 }, label: 'BACK: walk away (step B)', sc: 1.1 }, { pose: 'slumpBack', label: 'BACK: slumped, head down', sc: 1.1 },
+    { pose: 'armOutBack', label: 'BACK: arm raised to the side', sc: 1.1 }, { pose: 'standBack', ex: { view: 'front', front: 1, dir: 0 }, E: 'neutral', label: 'FRONT: stand (dir 0, symmetric)', sc: 1.1 }, { pose: 'standBack', ex: { view: 'front', front: 1, dir: 0 }, E: 'cry', label: 'FRONT: stand, crying', sc: 1.1 }, { pose: 'stand', label: '3/4 stand (reference)', sc: 1.1 }
+  ];
+  const rows = Math.ceil(L.length / cols), c = mk(cw * cols, ch * rows + 34); lab(c, 'NATEE v7 level 1 - BACK view (new) + front view check. High-angle view = level 2 (not built)', 10, 22, 17);
+  L.forEach((it, i) => poseCell(c, (i % cols) * cw, 34 + Math.floor(i / cols) * ch, cw, ch, it));
+}
+/* ---- continuous strips: keyframes -> P.seq -> 6 evenly spaced frames ---- */
+function stripCollapse(t, cx, Y, sc, cl) {
+  const A = P.pose('stand', {}), G0 = P.pose('grab', { k: 0 }), G1 = P.pose('grab', { k: 1 }), K = P.pose('kneel', {}), F = P.pose('fall', { k: .75 }), Lw = P.pose('lieSide', { side: -1 });
+  const st = P.seq([[0, A], [.18, G0], [.4, G1], [.6, K], [.8, F], [1, Lw]], t);
+  const w = t < .18 ? t / .18 : (t < .42 ? 1 : clamp(1 - (t - .42) / .14, 0, 1)), kk = clamp((t - .18) / .22, 0, 1);
+  if (w > 0) { const p = cl.o.along('topEdgeN', 'sideMid', kk, cl.x, cl.y, sc); P.holdBlend(st, cx, Y, sc, 'N', p[0], p[1], w); st.handN = 'grip'; }
+  return st;
+}
+function stripSit(t) {
+  const a = P.pose('sitWall', {}), b = P.pose('hugFace', {}), c2 = P.pose('hugRest', {}), d = P.pose('sitWallCry', {});
+  return P.seq([[0, a], [.3, b], [.55, b], [.78, c2], [1, d]], t);
+}
+function sheetStrips() {
+  const cw = 262, ch = 440, n = 6, c = mk(cw * n, ch * 2 + 34); lab(c, 'NATEE v7 level 1 - continuous strips (6 frames, blended poses, no keyframe pops).  Row 1: stand > hold cooler > slide down > kneel > fall > lie on side.  Row 2: sit against wall > face in arms > look up and cry', 10, 22, 14);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), x = i * cw, y = 34, gy = ch - 56, sc = .76, cx = x + 104, Y = y + gy;
+    cell(c, x, y, cw, ch, gy, 0); const cl = coolerAt(cx, Y, sc, 78); cl.o.draw(c, cl.x, cl.y, sc, 'back');
+    const st = stripCollapse(t, cx, Y, sc, cl); st.hipH = st.hipH; N.draw(c, cx, Y, sc, st); lab(c, 't=' + t.toFixed(1), x + 8, y + 18, 13); frame(c, x, y, cw, ch);
+    const y2 = 34 + ch, cx2 = x + 120, wallX = cx2 - x - 50 * sc; cell(c, x, y2, cw, ch, gy, wallX); const s2 = stripSit(t); N.draw(c, cx2, y2 + gy, sc, s2); lab(c, 't=' + t.toFixed(1), x + 8, y2 + 18, 13); frame(c, x, y2, cw, ch);
+  }
+}
+
+function sheetJoints() {   // 3x zoom on every main joint of the main new poses (project rule: no seams/lines at the joints, also after rotation)
+  const cs = 230, P0 = [['lieSide', { side: 1 }], ['lieBed', { side: -1 }], ['kneel', {}], ['sitWall', {}], ['hugFace', {}], ['standBack', {}]], J = [['shN', 'shoulder N'], ['elN', 'elbow N'], ['hpN', 'hip N'], ['knN', 'knee N'], ['anN', 'ankle N'], ['elF', 'elbow F']];
+  const c = mk(cs * J.length, cs * P0.length + 30); lab(c, 'NATEE v7 - joint zoom 3x (near side unless marked F): shoulder / elbow / hip / knee / ankle', 10, 20, 15);
+  P0.forEach(([pn, o], r) => J.forEach(([k, ln], i) => { const st = P.pose(pn, o), s0 = N.rig(st), pt = N.toWorld(s0, s0[k], 0, 0, 1), x = i * cs, y = 30 + r * cs; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - pt[0] * 3, y + cs / 2 - pt[1] * 3, 3, st); c.restore(); frame(c, x, y, cs, cs); lab(c, pn + ' / ' + ln, x + 5, y + 15, 12); }));
+}
+
+function faintFrame(p, cx, Y, sc, cl) {
+  const st = P.faintAt(p), w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1);
+  if (w > 0) { const q = cl.o.along('topEdgeN', 'sideMid', kk, cl.x, cl.y, sc); P.holdBlend(st, cx, Y, sc, 'N', q[0], q[1], w); st.handN = 'grip'; }
+  return st;
+}
+function sheetFaint() {   // 8 frames, pure side view, evenly spaced along the keys (timing curve for playback: NATEE7P.faintEase(u) = slow start, fast at the floor)
+  const cw = 250, ch = 430, n = 8, c = mk(cw * n, ch + 34); lab(c, 'NATEE v7 - faint in pure profile, 8 frames (p = 0..1 along keys). Arms hang by gravity (FK), head/arms land last, ends = lieSide. Playback timing: p = faintEase(u)', 10, 22, 14);
+  for (let i = 0; i < n; i++) { const p = i / (n - 1), x = i * cw, y = 34, gy = ch - 56, sc = .72, cx = x + 158, Y = y + gy; cell(c, x, y, cw, ch, gy, 0); const cl = coolerAt(cx, Y, sc, 78); cl.o.draw(c, cl.x, cl.y, sc, 'back'); N.draw(c, cx, Y, sc, faintFrame(p, cx, Y, sc, cl)); lab(c, 'p=' + p.toFixed(2), x + 8, y + 18, 13); frame(c, x, y, cw, ch); }
+}
+const OLDIK = { stand: { hNs: [-4, 98], hFs: [3, 98] }, standBack: { hNs: [-3, 98], hFs: [3, 98], elbowPrefN: [-.4, 1], elbowPrefF: [.4, 1] }, grab: { hNs: [97, 22], hFs: [20, 84], elbowPrefN: [0, 1] }, kneel: { hNs: [14, 92], hFs: [26, 86] }, sitChair: { hNs: [34, 92], hFs: [14, 92], elbowPrefN: [0, 1], elbowPrefF: [0, 1] }, hugFace: { hNw: [70, -88], hFw: [96, -92], elbowPrefN: [-.5, -1], elbowPrefF: [0, -1] } };
+const FKKEYS = ['shAN', 'elAN', 'wrAN', 'shAF', 'elAF', 'wrAF'];
+const beforeMod = n => st => { for (const k of FKKEYS) delete st[k]; if (n === 'fall') { const sd = 1, k = .9; Object.assign(st, P.base(), { rot: sd * (.25 + .7 * k), lean: .05, hipH: 94 + (62 - 94) * k, headTilt: sd * .1, dir: .3, front: .5 * k, hNs: [sd * 58, 52], hFs: [sd * 36, 78], fNw: [-sd * 56, 80 + (50 - 80) * k], fFw: [-sd * 74, 80 + (48 - 80) * k], faN: Math.PI - .4, faF: Math.PI - .2, kneePrefN: [0, -1], kneePrefF: [0, -1], E: 'shock', hair: 'A', t: 0 }); } else Object.assign(st, OLDIK[n]); };
+function sheetArms() {
+  const cs = 230, cols = 7, top = 34 + 2 * 250, c = mk(cs * cols, top + 2 * 380 + 34); lab(c, 'NATEE v7 - FK arm test (3x on the arm): elbow 0/30/60/90/120/150 deg (wrist 0), wrist -60/-30/0/+30/+60 (elbow 60), then BEFORE (IK) / AFTER (FK) of 7 poses', 10, 22, 14);
+  const arm = (x, y, el, wr, label) => { const st = P.pose('stand'); Object.assign(st, { shAN: 12, elAN: el, wrAN: wr, shAF: 4, elAF: 10, wrAF: -5, handN: 'relax' }); const s0 = N.rig(st), m = N.toWorld(s0, [(s0.elN[0] + s0.shN[0]) / 2 + 6, (s0.elN[1] + s0.wrN[1]) / 2 + 6], 0, 0, 1); c.save(); c.beginPath(); c.rect(x, y, cs, 250); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, 250); N.draw(c, x + cs / 2 - m[0] * 2.1, y + 125 - m[1] * 2.1, 2.1, st); c.restore(); frame(c, x, y, cs, 250); lab(c, label, x + 6, y + 15, 12); };
+  [0, 30, 60, 90, 120, 150].forEach((e, i) => arm(i * cs, 34, e, 0, 'elbow ' + e + ' wrist 0'));
+  [-60, -30, 0, 30, 60].forEach((w, i) => arm(i * cs, 34 + 250, 60, w, 'elbow 60 wrist ' + w));
+  const L = [['stand', {}, 1.0], ['standBack', {}, 1.0], ['grab', {}, 1.0], ['fall', {}, 1.0], ['kneel', {}, 1.0], ['sitChair', {}, 1.0], ['hugFace', {}, 1.05]];
+  [0, 1].forEach(r => L.forEach(([n, o, sc], i) => { const it = { pose: n === 'fall' ? 'stand' : n, o: n === 'fall' ? {} : o, sc: sc * .86, label: (r ? 'AFTER ' : 'BEFORE ') + n, cx: n === 'sitChair' ? .42 : .5 };
+    if (n === 'fall') { it.pose = 'fall'; it.o = { k: .65 }; }
+    if (n === 'grab') it.cooler = 'top'; if (n === 'sitChair') it.chair = 1; if (n === 'hugFace') it.wall = 1; if (n === 'standBack') it.ex = { view: 'back', front: 1, dir: 0 };
+    if (!r) it.mod = beforeMod(n); else if (n === 'standBack') it.ex = { view: 'back', front: 1, dir: 0 };
+    if (!r && n === 'fall') it.pose = 'stand';
+    poseCell(c, i * cs, top + r * 380, cs, 380, it); }));
+}
+function sheetTurn() {   // standing turnaround (front / left / right / back) + 3/4 -> side blend row
+  const cw = 270, ch = 440, c = mk(cw * 4, ch * 2 + 40); lab(c, 'NATEE v7 - turnaround: FRONT / SIDE LEFT / SIDE RIGHT / BACK   (row 2: continuous blend 3/4 -> true side, prof = 0 .25 .5 .75 1)', 10, 22, 14);
+  const gy = ch - 40, cells = [['FRONT', { front: 1, dir: 0 }], ['SIDE LEFT (faces left)', { prof: 1, hprof: 1, dir: -1, fw: -1 }], ['SIDE RIGHT (faces right)', { prof: 1, hprof: 1, dir: 1 }], ['BACK', null]];
+  cells.forEach(([l, o], i) => { const x = i * cw, y = 34; cell(c, x, y, cw, ch, gy, 0); const st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) { const f = o.fw; Object.assign(st, o); if (f) st.fw = f; } st.E = 'neutral'; N.draw(c, x + cw / 2, y + gy, .95, st); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cw, ch); });
+  [0, .25, .5, .75, 1].forEach((k, i) => { const x = i * (cw * 4 / 5), w = cw * 4 / 5, y = 34 + ch + 6; cell(c, x, y, w, ch, gy, 0); const st = P.pose('stand', {}); st.prof = k; st.hprof = k; st.dir = lerp(.55, 1, k); N.draw(c, x + w / 2, y + gy, .95, st); lab(c, 'prof=' + k, x + 8, y + 18, 13); frame(c, x, y, w, ch); });
+}
+function sheetBackZoom() {   // 3x zoom, back view: hands / seat / heels, + front hands
+  const cs = 330, items = [['BACK: hand N', 'standBack', 'wrN', 3], ['BACK: seat (pockets, seam, loops)', 'standBack', 'hip', 3, [0, 22]], ['BACK: heels', 'standBack', 'anN', 3, [20, 0]], ['BACK: hand F', 'standBack', 'wrF', 3], ['FRONT 3/4: hands', 'stand', 'wrN', 3, [26, 0]]], c = mk(cs * items.length, cs + 30);
+  lab(c, 'NATEE v7 - 3x zoom: back view hand / seat / heels, front hands', 10, 20, 15);
+  items.forEach(([l, pn, k, z, off], i) => { const st = P.pose(pn, {}), s0 = N.rig(st), pt = N.toWorld(s0, s0[k], 0, 0, 1), o = off || [0, 0], x = i * cs, y = 30; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs); N.draw(c, x + cs / 2 - (pt[0] + o[0]) * z, y + cs / 2 - (pt[1] + o[1]) * z, z, st); c.restore(); lab(c, l, x + 8, y + 18, 13); frame(c, x, y, cs, cs); });
+}
+function a3state(yaw, extra) { const st = P.pose('stand', {}); delete st.shAN; delete st.elAN; delete st.wrAN; delete st.shAF; delete st.elAF; delete st.wrAF;
+  return Object.assign(st, { arm3d: true, yaw, abdN: 8, abdF: 8, elN: 8, elF: 8, wrN: 0, wrF: 0, handN: 'relax', handF: 'relax' }, extra || {}); }
+function stubBody(yaw) { const cy = Math.cos(yaw * Math.PI / 180), sy = Math.sin(yaw * Math.PI / 180); return (c, s) => { const w = 44 * Math.abs(cy) + 21 * Math.abs(sy), x = s.neck[0], y0 = s.neck[1] - 4, y1 = s.hip[1] + 4;
+  c.save(); c.lineJoin = 'round'; c.fillStyle = N.COL.ol; c.beginPath(); c.roundRect(x - w - 2.6, y0 - 2.6, 2 * w + 5.2, y1 - y0 + 5.2, 14); c.fill();
+  c.fillStyle = N.COL.shirt; c.beginPath(); c.roundRect(x - w, y0, 2 * w, y1 - y0, 12); c.fill(); c.fillStyle = N.COL.shirtSh; c.globalAlpha = .5; c.beginPath(); c.roundRect(x + w * .35, y0 + 4, w * .6, y1 - y0 - 8, 8); c.fill(); c.restore(); }; }
+function sheetArm3d() {
+  const yaws = [0, 45, 90, 135, 180, 225, 270, 315], cs = 200, c = mk(cs * 8, 300 + 220 + 2 * 300 + 70); lab(c, 'NATEE v7 arm3d prototype: (a) hanging arm, yaw 0..315 (stand-in torso rotates with yaw; head/legs not drawn)   (b) hand 3x   (c) arm3d vs existing arm: front / side / back', 10, 20, 14);
+  yaws.forEach((yw, i) => { const x = i * cs, y = 30; cell(c, x, y, cs, 300, 290, 0); const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN'], props: { mid: [stubBody(yw)] } }); const s0 = N.rig(st); N.draw(c, x + cs / 2, y + 150 - (-170) * .95 * 1 - 0, .95, st); lab(c, 'yaw ' + yw, x + 8, y + 18, 13); frame(c, x, y, cs, 300); });
+  yaws.forEach((yw, i) => { const x = i * cs, y = 336; c.save(); c.beginPath(); c.rect(x, y, cs, 220); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, 220); const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN'], props: { mid: [stubBody(yw)] } }), s0 = N.rig(st), A = NATEE7ARM3D.solve(s0, st, 'N'), cy = Math.cos(yw * Math.PI / 180), sy = Math.sin(yw * Math.PI / 180);
+    const wx = s0.neck[0] + A.W[0] * cy + A.W[2] * sy - A.S[0] * cy + A.S[0] * cy, wy = s0.shN[1] + A.W[1]; N.draw(c, x + cs / 2 - wx * 3, y + 110 - wy * 3, 3, st); c.restore(); lab(c, 'hand yaw ' + yw, x + 8, y + 18, 13); frame(c, x, y, cs, 220); });
+  const views = [['FRONT', { front: 1, dir: 0 }, 0], ['SIDE', { prof: 1, hprof: 1, dir: 1 }, 90], ['BACK', null, 180]], cw = cs * 8 / 6;
+  views.forEach(([l, o, yw], i) => [0, 1].forEach(r => { const x = (i * 2 + r) * cw, y = 560, st = o ? P.pose('stand', {}) : P.pose('standBack', {}); if (o) Object.assign(st, o); if (r) { Object.assign(st, a3state(yw), o ? o : {}); if (!o) Object.assign(st, { view: 'back', front: 1, dir: 0 }); } cell(c, x, y, cw, 340, 330, 0); N.draw(c, x + cw / 2, y + 330, .95, st); lab(c, l + (r ? '  arm3d' : '  existing arm'), x + 8, y + 18, 13); frame(c, x, y, cw, 340); }));
+}
+function sheetArm3dHand() {   // cuff + hand 3x, yaw 0/45/90/135 (N arm, relax) and a second row = grip
+  const ys = [0, 45, 90, 135], cs = 380, c = mk(cs * 4, cs * 2 + 34); lab(c, 'NATEE v7 arm3d - cuff + hand, 3x zoom, yaw 0 / 45 / 90 / 135  (row 1 relax, row 2 grip)', 10, 20, 15);
+  [['relax', 'relax'], ['grip', 'grip']].forEach(([hk], r) => ys.forEach((yw, i) => { const x = i * cs, y = 30 + r * cs; c.save(); c.beginPath(); c.rect(x, y, cs, cs); c.clip(); c.fillStyle = BG; c.fillRect(x, y, cs, cs);
+    const st = a3state(yw, { dbgSkip: ['body', 'legF', 'legN', 'armF'], handN: hk }), s0 = N.rig(st), w = NATEE7ARM3D.wrist2d(s0, st, 'N'); N.draw(c, x + cs / 2 - w[0] * 3, y + cs / 2 - (w[1] + 6) * 3, 3, st); c.restore(); lab(c, 'yaw ' + yw + ' ' + hk, x + 8, y + 18, 13); frame(c, x, y, cs, cs); }));
+}
+window.timeA3 = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; const g = cc.getContext('2d'); const run = st => { const t0 = performance.now(); for (let i = 0; i < 100; i++) { g.clearRect(0, 0, 1080, 1920); N.draw(g, 540, 1700, 2.6, st); } return (performance.now() - t0) / 100; };
+  const a = P.pose('stand', {}), b = a3state(30, { handN: 'open', handF: 'grip' }); run(a); run(b); return { old: run(a).toFixed(2), arm3d: run(b).toFixed(2) }; };
+window.render = (w) => { ({ poses: sheetPoses, expr: sheetExpr, views: sheetViews, strips: sheetStrips, joints: sheetJoints, faint: sheetFaint, turn: sheetTurn, arm3d: sheetArm3d, a3hand: sheetArm3dHand, backzoom: sheetBackZoom, side: sheetFaint, arms: sheetArms })[w](); return cv.toDataURL('image/jpeg', .86); };
+</script></body></html>

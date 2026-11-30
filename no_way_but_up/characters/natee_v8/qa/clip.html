@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NATEE v8 test clip</title><style>body{margin:0;background:#222}canvas{display:block}</style></head><body><canvas id="cv" width="1080" height="1920"></canvas><canvas id="mt" width="2160" height="640" style="display:none"></canvas>
+<script src="../../natee_v7/natee_v7.js"></script><script src="../../natee_v7/natee_v7_poses.js"></script><script src="../../natee_v7/arm3d.js"></script><script src="../body3d.js"></script><script src="../../../props/water_cooler.js"></script>
+<script>
+const B = NATEE8BODY, N = NATEE7, P = NATEE7P, PR = NWBU_PROPS, cv = document.getElementById('cv'), c = cv.getContext('2d'), mt = document.getElementById('mt'), mc = mt.getContext('2d');
+const sc = 2.7, cx = 560, gy = 1640, cl = { x: cx + 78 * sc, y: gy, o: PR.waterCooler({ fw: 1, cups: 3 }) };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const standSide = () => Object.assign(P.pose('stand', {}), { prof: 1, hprof: 1, dir: 1 });
+function holdPt(k) { return cl.o.along('topEdgeN', 'sideMid', k, cl.x, cl.y, sc); }
+void 0;
+function stateAt(t) {   // fall only, pure side: hold the cooler (flat hand), collapse with gravity timing (slow start, fast near the floor), rest
+  const p = t < .5 ? 0 : t > 5.3 ? 1 : P.faintEase((t - .5) / 4.8), st = P.faintBackAt(p), w = p <= .2 ? 1 : clamp(1 - (p - .2) / .18, 0, 1), kk = clamp(p / .2, 0, 1);
+  if (w > 0) { const q = holdPt(Math.max(.1, kk)); P.holdBlend(st, cx, gy, sc, 'N', q[0], q[1], w); st.handN = 'flat'; st.palmN = 'down'; }
+  return st;
+}
+function scene() { c.fillStyle = '#d3dae2'; c.fillRect(0, 0, 1080, gy); c.fillStyle = '#c5cdd7'; c.fillRect(0, gy - 90, 1080, 90); c.fillStyle = '#aebbc8'; c.fillRect(0, gy - 26, 1080, 26);   // wall, wainscot, skirting
+  c.fillStyle = '#9fadbb'; c.fillRect(0, gy, 1080, 1920 - gy); c.fillStyle = '#8a98a7'; c.fillRect(0, gy, 1080, 6);
+  c.fillStyle = '#e8eef4'; c.strokeStyle = '#1c2232'; c.lineWidth = 6; c.beginPath(); c.roundRect(120, 300, 360, 520, 6); c.fill(); c.stroke(); c.fillStyle = '#c8dcea'; c.fillRect(132, 312, 336, 496); c.strokeStyle = '#1c2232'; c.lineWidth = 4; c.beginPath(); c.moveTo(300, 312); c.lineTo(300, 808); c.moveTo(132, 560); c.lineTo(468, 560); c.stroke(); }   // plain window
+let times = [], STILLS = [8, 40, 75, 110, 140, 176];
+window.frame = (i) => { const t = i / 30, st = stateAt(t); const t0 = performance.now(); scene(); cl.o.draw(c, cl.x, cl.y, sc, 'back'); B.drawPoseF(c, cx, gy, sc, st, {}); times.push(performance.now() - t0);
+  const k = STILLS.indexOf(i); if (k >= 0) { mt.width = 6 * 360; mc.drawImage(cv, k * 360, 0, 360, 640); window._m = window._m || {}; window._m[k] = 1; mtDraw(k); }
+  return cv.toDataURL('image/jpeg', .9); };
+let MT = document.createElement('canvas'); MT.width = 2160; MT.height = 640; const mg = MT.getContext('2d');
+function mtDraw(k) { mg.drawImage(cv, k * 360, 0, 360, 640); }
+window.stills = () => MT.toDataURL('image/jpeg', .88);
+window.avg = () => { const a = times.slice(5); return { avg: (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1), max: Math.max(...a).toFixed(1) }; };
+</script></body></html>
