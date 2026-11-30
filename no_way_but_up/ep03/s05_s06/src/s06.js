@@ -101,27 +101,25 @@ function contactShadow(c, x, fy, w, a) { const g = c.createRadialGradient(x, fy,
 
 /* ================= shot 3 (A, 4 s): doors open, morning floods the frame, he squints ================= */
 function shot3(c, u) {
-  const open = ss(.7, 2.1, u), glare = ss(.5, 4, u), z = 1.0 + .06 * ss(0, 4, u), sc = 2.9, nx = 330, fy = 1700;
-  const st = Object.assign(P7.pose('stand'), { dir: .55, prof: 0, hprof: 0, E: Object.assign({}, N7.EXPR.exhausted), blink: .5 + .12 * ss(1, 3, u), headTilt: -.02 - .04 * glare, headDrop: 1, lean: -.01, hipH: 163 });
+  const open = ss(.7, 2.1, u), glare = ss(.5, 4, u), z = 1.0 + .06 * ss(0, 4, u), sc = 2.9, nx = 330, fy = 1700, r = ss(1.0, 2.8, u);
+  // v7 standing 3/4 toward the door/light; natural hang() arm (far), near arm lifts slowly to shade the eyes (FK: elbow bent, wrist upright)
+  const st = Object.assign(P7.pose('stand'), { dir: .55, prof: 0, hprof: 0, E: Object.assign({}, N7.EXPR.exhausted), blink: .5 + .12 * ss(1, 3, u), headTilt: -.02 - .04 * glare, headDrop: 1, lean: -.01, hipH: 163,
+    handF: r > .3 ? 'flat' : 'relax', wrAF: lerp(-3, -10, r), elbowPrefF: V(1, .5) });
+  if (r > 0) { delete st.shAF; delete st.elAF; st.hFs = V(lerp(3, 2, r) + 34 * Math.sin(Math.PI * r), lerp(98, -50, r)); }
   c.save(); camera(c, 540, 1010, z);
-  // interior: warm-grey lobby wall, floor; exterior glare seen through the doors (right part of the frame)
   let gr = c.createLinearGradient(0, 0, 0, fy); gr.addColorStop(0, '#d6d1c4'); gr.addColorStop(1, '#bdb6a4'); c.fillStyle = gr; c.fillRect(-100, -200, 1300, fy + 200);
   gr = c.createLinearGradient(0, fy, 0, 2200); gr.addColorStop(0, '#bfb7a3'); gr.addColorStop(1, '#8c8470'); c.fillStyle = gr; c.fillRect(-100, fy, 1300, 600); c.fillStyle = '#8c8470'; c.fillRect(-100, fy - 6, 1300, 10);
-  const DX = 520, DW = 560, DY = 380, DH = fy - DY;   // door opening
+  const DX = 520, DW = 560, DY = 380, DH = fy - DY;
   gr = c.createLinearGradient(0, DY, 0, fy); gr.addColorStop(0, '#fffef6'); gr.addColorStop(1, '#fff0c8'); c.fillStyle = gr; c.fillRect(DX, DY, DW, DH);
-  c.fillStyle = 'rgba(160,175,130,.45)'; for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(DX + 40 + i * 80, fy - 110 + hash(i) * 40, 60 + hash(i + 3) * 40, 0, TAU); c.fill(); }   // trees seen against the glare
+  c.fillStyle = 'rgba(160,175,130,.45)'; for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(DX + 40 + i * 80, fy - 110 + hash(i) * 40, 60 + hash(i + 3) * 40, 0, TAU); c.fill(); }
   c.fillStyle = 'rgba(210,200,170,.6)'; c.fillRect(DX, fy - 60, DW, 60);
-  // the two glass panels slide apart; frame header
-  const pw = DW / 2 + 10; glassDoor(c, DX, DY, pw, DH, -open * (DW / 2 - 20) * .0 - open * 0 - 0, 'rgba(210,230,235,.38)'); glassDoor(c, DX + DW - pw, DY, pw, DH, open * (DW / 2 - 10), 'rgba(210,230,235,.38)');
-  // left panel slides behind the wall (hidden by the wall strip), right panel slides right past the frame
+  const pw = DW / 2 + 10; glassDoor(c, DX, DY, pw, DH, 0, 'rgba(210,230,235,.38)'); glassDoor(c, DX + DW - pw, DY, pw, DH, open * (DW / 2 - 10), 'rgba(210,230,235,.38)');
   c.fillStyle = '#cdc7b8'; c.fillRect(DX - 220, DY - 40, 220, DH + 40); c.fillStyle = '#8f9aa3'; c.fillRect(DX - 10, DY - 34, DW + 20, 34);
   contactShadow(c, nx + 40, fy + 8, 200, .35);
-  const draw = g => { g.save(); camera(g, 540, 1010, z); nat(g, 8, nx, fy, sc, st); gauze(g, st, nx, fy, sc, 'N'); g.restore(); };
-  // body (lit from the door side): module rendered, then a warm-white rim on its right edge
+  const draw = g => { g.save(); camera(g, 540, 1010, z); nat(g, 7, nx, fy, sc, st); gauze(g, st, nx, fy, sc, 'N'); g.restore(); };
   c.restore(); c.save(); draw(c); c.restore(); rim(c, draw, .75 * glare, 120, 700, 'rgba(255,248,225,A)');
-  // growing white bloom from the door (monotonic: no flicker)
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; const gx = 780, gy = 900, R = lerp(500, 1900, glare); const bg = c.createRadialGradient(gx, gy, 40, gx, gy, R); bg.addColorStop(0, `rgba(255,252,238,${.85 * glare})`); bg.addColorStop(1, 'rgba(255,245,215,0)'); c.fillStyle = bg; c.fillRect(0, 0, W, H); c.restore();
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,250,235,${.38 * ss(2.2, 4, u)})`; c.fillRect(0, 0, W, H); c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; const gx = 780, gy = 900, R = lerp(500, 1900, glare); const bg = c.createRadialGradient(gx, gy, 40, gx, gy, R); bg.addColorStop(0, `rgba(255,252,238,${.6 * glare})`); bg.addColorStop(1, 'rgba(255,245,215,0)'); c.fillStyle = bg; c.fillRect(0, 0, W, H); c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,250,235,${.2 * ss(2.2, 4, u)})`; c.fillRect(0, 0, W, H); c.restore();
 }
 
 /* ================= shot 4 (A, 5 s): in front of the hospital, deep breath, red-eyed but steady ================= */
@@ -143,15 +141,20 @@ function hospitalBG() {
     g.fillStyle = '#7da36a'; for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(-40 + i * 70, 1390, 34 + hash(i) * 12, 0, TAU); g.fill(); }
   });
 }
+const EYE = [17, -5.5];   // eye centre vs head centre (profile, units) — tuned on close-ups
+function redEyes(c, st, x, fy, sc, a) {   // reddened lid rim + sclera tint (module has no red-eye state)
+  const h = headW(st, x, fy, sc), ex = h[0] + EYE[0] * sc, ey = h[1] + EYE[1] * sc; c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(214,80,80,.16)'; c.beginPath(); c.ellipse(ex, ey, 4.6 * sc, 3.2 * sc, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(200,64,72,.75)'; c.lineWidth = 1.5 * sc; c.beginPath(); c.ellipse(ex, ey + .4 * sc, 5.6 * sc, 4.3 * sc, 0, .2, Math.PI - .2); c.stroke(); c.restore();
+}
 function shot4(c, u) {
-  const z = 1.1 * (1 + .065 * ss(0, 5, u)), sc = 2.8, nx = 470, fy = 1700, br = ss(.2, 1.6, u) - ss(1.8, 3.4, u);   // breath in (0.2–1.6), out (1.8–3.4)
-  const E = Object.assign({}, N7.EXPR.resolute, { bags: 1 }), st = Object.assign(P7.pose('stand'), { dir: .75, prof: .6, hprof: .7, E, lean: -.01 - .02 * br, headTilt: -.05 * br + .02 * ss(3.4, 4.2, u), headDrop: 2 - 3 * br + 3 * ss(3.4, 3.9, u), hipH: 163, shAN: 6 - 8 * br, shAF: -6 + 8 * br, blink: u > 3.2 && u < 3.45 ? .8 : 0 });
+  const z = 1.1 * (1 + .065 * ss(0, 5, u)), sc = 2.8, nx = 470, fy = 1700, br = ss(.2, 1.6, u) - ss(1.8, 3.4, u);   // one deep breath: in 0.2-1.6, out 1.8-3.4
+  const E = Object.assign({}, N7.EXPR.resolute, { bags: 1 }), hn = P7.hang('N'), hf = P7.hang('F');
+  const st = Object.assign(P7.pose('stand'), { dir: 1, prof: 1, hprof: 1, E, lean: -.01 - .02 * br, headTilt: -.05 * br + .02 * ss(3.4, 4.2, u), headDrop: 2 - 3 * br + 3 * ss(3.4, 3.9, u), hipH: 163 - 2 * br, handN: 'relax', handF: 'relax',
+    shAN: hn.shAN + 5 * br, elAN: hn.elAN + 4 * br, wrAN: hn.wrAN, shAF: hf.shAF - 4 * br, elAF: hf.elAF, wrAF: hf.wrAF, blink: u > 3.2 && u < 3.45 ? .8 : 0 });
   const cam = g => frameHead(g, st, nx, fy, sc, z, .28, .42);
   c.save(); cam(c); hospitalBG().draw(c);
-  // long cast shadow on the pavement (module drawn flat, sheared away from the low sun)
-  const sil = silhouette(g => { g.save(); cam(g); g.translate(nx, fy); g.transform(1, 0, 0, 1, 0, 0); g.translate(-nx, -fy); nat(g, 8, nx, fy, sc, st); g.restore(); }, '#3a2f22');
-  c.restore(); c.save(); c.globalAlpha = .28; c.setTransform(1, 0, 0, 1, 0, 0); const fx = W / 2 + (nx - (headW(st, nx, fy, sc)[0] + (.5 - .28) * W / z)) * z, fyy = H / 2 + (fy - (headW(st, nx, fy, sc)[1] + (.5 - .42) * H / z)) * z; c.translate(fx, fyy); c.transform(1, 0, 1.15, -.38, 0, 0); c.drawImage(sil, -fx, -fyy); c.restore();
-  c.save(); cam(c); contactShadow(c, nx, fy + 8, 150, .35); nat(c, 8, nx, fy, sc, st); gauze(c, st, nx, fy, sc, 'N'); c.restore();
+  const sil = silhouette(g => { g.save(); cam(g); nat(g, 7, nx, fy, sc, st); g.restore(); }, '#3a2f22');
+  c.restore(); c.save(); c.globalAlpha = .28; c.setTransform(1, 0, 0, 1, 0, 0); const hh0 = headW(st, nx, fy, sc), fx = W / 2 + (nx - (hh0[0] + (.5 - .28) * W / z)) * z, fyy = H / 2 + (fy - (hh0[1] + (.5 - .42) * H / z)) * z; c.translate(fx, fyy); c.transform(1, 0, 1.15, -.38, 0, 0); c.drawImage(sil, -fx, -fyy); c.restore();
+  c.save(); cam(c); contactShadow(c, nx, fy + 8, 150, .35); nat(c, 7, nx, fy, sc, st); gauze(c, st, nx, fy, sc, 'N'); if (window.DBGEYE) { const h = headW(st, nx, fy, sc); c.fillStyle = '#0f0'; c.beginPath(); c.arc(h[0], h[1], 5, 0, TAU); c.fill(); } redEyes(c, st, nx, fy, sc, .9); c.restore();
   c.save(); c.globalCompositeOperation = 'lighter'; const gl = c.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, 'rgba(255,214,150,.30)'); gl.addColorStop(1, 'rgba(255,214,150,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H); c.restore();
   vignette(c, .5); drawSub(c, 'ยังไม่พอ', SUBCOL.inner, u, 2.0, 3.31);
 }
@@ -176,16 +179,20 @@ function officeBG() {
   });
 }
 function shot5(c, u) {
-  const z = 1.0 + .06 * ss(0, 4, u), open = ss(.05, .75, u), th = TAU * .75 * (u - .5), sc = 2.5, fy = 1640;
-  c.save(); camera(c, 540, 1010, z); officeBG().draw(c);
-  // lift interior seen through the opening (warm car light) + doors sliding
+  const z = 1.0 + .06 * ss(0, 4, u), open = ss(.05, .75, u), sc = 2.5, fy = 1640, walk = 1 - ss(3.0, 3.5, u);
+  c.save(); camera(c, 540, 1010, z);
+  c.save(); c.translate(W, 0); c.scale(-1, 1); officeBG().draw(c);   // office mirrored: lift on the RIGHT, he walks right into it
   const LX = 110, LY = 430, LW = 320, LH = 760; let gr = c.createLinearGradient(0, LY, 0, LY + LH); gr.addColorStop(0, '#f0e6c8'); gr.addColorStop(1, '#b9ad8c'); c.fillStyle = gr; c.fillRect(LX, LY, LW, LH); c.fillStyle = '#7d7358'; c.fillRect(LX, LY + LH - 40, LW, 40); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(LX, LY, 22, LH); c.fillRect(LX + LW - 22, LY, 22, LH);
-  const dw = LW / 2 * (1 - open) + 6; for (const sd of [0, 1]) { const dx = sd ? LX + LW - dw : LX; gr = c.createLinearGradient(dx, 0, dx + dw, 0); gr.addColorStop(0, '#c4ccd2'); gr.addColorStop(.5, '#e9eef1'); gr.addColorStop(1, '#a9b3ba'); c.fillStyle = gr; c.fillRect(dx, LY, dw, LH); c.strokeStyle = '#6e7a84'; c.lineWidth = 4; c.strokeRect(dx, LY, dw, LH); }
-  // silhouettes at the desks turn to look (flat fill; heads turn toward the lift)
+  c.fillStyle = '#5b6770'; c.fillRect(LX + 20, LY + 30, LW - 40, 14);   // car ceiling strip
+  { const dw = LW / 2 * (1 - open) + 6; for (const sd of [0, 1]) { const dx = sd ? LX + LW - dw : LX; const g2 = c.createLinearGradient(dx, 0, dx + dw, 0); g2.addColorStop(0, '#c4ccd2'); g2.addColorStop(.5, '#e9eef1'); g2.addColorStop(1, '#a9b3ba'); c.fillStyle = g2; c.fillRect(dx, LY, dw, LH); c.strokeStyle = '#6e7a84'; c.lineWidth = 4; c.strokeRect(dx, LY, dw, LH); } }
   const turn = ss(.9, 1.9, u); for (let i = 0; i < 3; i++) { const dx = 540 + i * 190 + 85, dy = 1100; personSil(c, dx, dy + 110, 190, { kind: 'worker', dir: -1, turn: lerp(-1, 1, turn * (i === 1 ? .9 : 1)), col: '#252d38' }); }
-  personSil(c, 800, 1620, 380, { kind: 'worker', dir: -1, turn: lerp(-1, 1, ss(1.3, 2.3, u)), col: '#202833' });   // a standing coworker in front, back-lit
-  // Natee: steps out of the lift and walks right (v8 profile walk)
-  const wx = lerp(300, 560, ss(.5, 4, u)), st = shirtWalk(th, 12, 10, 1); contactShadow(c, wx, fy + 6, 130, .3); nat(c, 8, wx, fy, sc, st); gauze(c, st, wx, fy, sc, 'N');
+  personSil(c, 950, 1620, 380, { kind: 'worker', dir: -1, turn: lerp(-1, 1, ss(1.3, 2.3, u)), col: '#202833' });
+  c.restore();
+  // Natee: v8 pure side profile (dir 1, prof 1), walks right and steps into the lift; hands closed loosely (no spread fingers)
+  const th = TAU * .95 * u, A = 17 * walk, lift = 13 * walk, wx = lerp(250, 800, ss(.2, 3.3, u)), sw = Math.sin(th) * walk;
+  const leg = (o, off) => V(o + A * Math.sin(th + off), 153 - lift * Math.max(0, Math.cos(th + off)));
+  const st = Object.assign(P7.pose('stand'), { prof: 1, hprof: 1, dir: 1, lean: .02 + .012 * sw, hipH: 160 - 2.5 * Math.abs(Math.cos(th)) * walk, headTilt: .02, fNw: leg(-6, 0), fFw: leg(8, Math.PI), kneePrefN: V(1, -.3), kneePrefF: V(1, -.3), E: 'resolute', shAN: 4 + 18 * sw, elAN: 14, wrAN: -4, shAF: -4 - 16 * sw, elAF: 12, wrAF: 4, handN: 'grip', handF: 'grip' });
+  contactShadow(c, wx, fy + 6, 130, .3); nat(c, 8, wx, fy, sc, st); gauze(c, st, wx, fy, sc, 'N');
   c.restore(); vignette(c, .35);
 }
 

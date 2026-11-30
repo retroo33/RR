@@ -1,6 +1,6 @@
 # EP.03 S05 + S06 — progress
 
-Both scenes finished (render v1). Rebuild: `NODE_PATH=$(npm root -g) node qa/render.js <s05|s06> video out.mp4` (frames mode: `... frames <dir> t1,t2`).
+Both scenes finished (render v2: S05-2, S05-4, S06-3/4/5 reworked; mp4 `*_v2.mp4`). Rebuild: `NODE_PATH=$(npm root -g) node qa/render.js <s05|s06> video out.mp4` (frames mode: `... frames <dir> t1,t2`).
 
 | Scene | Shots | Length | Status |
 |---|---|---|---|

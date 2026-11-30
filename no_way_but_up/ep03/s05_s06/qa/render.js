@@ -11,7 +11,7 @@ fs.writeFileSync(page, '<!doctype html><meta charset="utf-8"><body style="margin
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox'] }), p = await b.newPage({ viewport: { width: 1080, height: 1920 } }), errs = [];
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.stack)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + page); if (process.env.DBG) await p.evaluate('window.DBG=1'); await p.waitForFunction('window.__ready===true'); await p.evaluate(() => document.fonts.load('800 58px Loma', 'ก')).catch(() => {});
+  await p.goto('file://' + page); if (process.env.DBG) await p.evaluate('window.DBG=1;window.DBGEYE=1'); await p.waitForFunction('window.__ready===true'); await p.evaluate(() => document.fonts.load('800 58px Loma', 'ก')).catch(() => {});
   if (errs.length) console.log('ERRORS', errs.slice(0, 4)); const DUR = await p.evaluate('window.DUR'), grab = async (ty, q) => Buffer.from((await p.evaluate(([t, q]) => document.getElementById('cv').toDataURL(t, q), [ty, q])).split(',')[1], 'base64');
   if (mode === 'frames') { fs.mkdirSync(a1, { recursive: true }); for (const t of a2.split(',').map(Number)) { await p.evaluate(t => window.renderAt(t), t); fs.writeFileSync(path.join(a1, `${scene}_${t.toFixed(2).padStart(5, '0')}.jpg`), await grab('image/jpeg', .92)); } }
   else if (mode === 'bench') { const t0 = +(a1 || 0), t1 = +(a2 || DUR), ms = []; for (let f = Math.round(t0 * 30); f < Math.round(t1 * 30); f++) { const s = performance.now(); await p.evaluate(t => { window.renderAt(t); cv.getContext('2d').getImageData(0, 0, 1, 1); }, f / 30); ms.push(performance.now() - s); }
