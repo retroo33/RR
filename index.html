@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manhwa Shorts Engine | EP01</title>
+<style>body{margin:0;background:#090c14;color:#e5edf9;font:16px system-ui;display:grid;justify-items:center;gap:12px;padding:16px;box-sizing:border-box}canvas{display:block;width:min(92vw,calc(72vh * 9 / 16));height:auto;background:#000;box-shadow:0 0 30px #162a43}button{background:#192b42;color:white;border:1px solid #52728a;border-radius:8px;padding:12px;cursor:pointer}button:disabled{opacity:.5}#status{max-width:500px;text-align:center;font-size:14px}h1{font-size:18px;margin:0}</style></head>
+<body><h1>MANHWA ENGINE / EP01 TEST</h1><canvas id="screen" width="1080" height="1920"></canvas><div><button id="play">Play / Replay</button> <button id="export">Export WebM</button></div><div id="status">พร้อมเล่น · 5s / 60fps</div>
+<script type="module">
+import {Camera} from './engine/camera.js';
+import {AudioEngine} from './engine/audio.js';
+import {Episode,FPS,DURATION,WIDTH,HEIGHT,AUDIO_BASE} from './episodes/ep01/script.js';
+const canvas=document.querySelector('#screen'),ctx=canvas.getContext('2d',{alpha:false}),status=document.querySelector('#status'),play=document.querySelector('#play'),exp=document.querySelector('#export');
+const episode=new Episode(new Camera(WIDTH,HEIGHT)),audio=new AudioEngine(AUDIO_BASE);episode.render(ctx,0);
+let busy=false;
+function lock(value){busy=value;play.disabled=exp.disabled=value;}
+async function run(record=false){
+ if(busy)return;lock(true);let recorder,stream;
+ try{
+  await audio.init();episode.reset();episode.render(ctx,0);
+  if(record){
+   if(!window.MediaRecorder||!canvas.captureStream)throw Error('Browser does not support recording');
+   const mimeType=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mimeType)throw Error('WebM unavailable; use Chrome/Edge');
+   stream=canvas.captureStream(FPS);const mixed=new MediaStream([...stream.getVideoTracks(),...audio.stream.getAudioTracks()]);
+   recorder=new MediaRecorder(mixed,{mimeType,videoBitsPerSecond:12000000});const chunks=[];
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   const finished=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}));recorder.onerror=e=>reject(e.error||Error('Recorder failed'));});
+   recorder.start();recorder.finished=finished;
+  }
+  const start=audio.context.currentTime+.05;audio.play(start);
+  await new Promise((resolve,reject)=>{let last=-1;function tick(){try{const elapsed=audio.context.currentTime-start;if(elapsed>=DURATION){resolve();return;}const frame=Math.max(0,Math.floor(elapsed*FPS));if(frame!==last){episode.render(ctx,frame);last=frame;}status.textContent=`${record?'REC':'PLAY'} ${Math.max(0,elapsed).toFixed(2)} / ${DURATION}s`;requestAnimationFrame(tick);}catch(e){reject(e);}}requestAnimationFrame(tick);});
+  audio.stop();if(recorder){recorder.stop();const blob=await recorder.finished;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ep01-test.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  status.textContent=(record?'Export complete':'Playback complete')+(audio.missing.length?' · Missing audio: '+audio.missing.join(', '):'');
+ }catch(e){status.textContent=e.message;audio.stop();if(recorder?.state==='recording')recorder.stop();}finally{stream?.getVideoTracks().forEach(t=>t.stop());lock(false);}
+}
+play.onclick=()=>run();exp.onclick=()=>run(true);
+</script></body></html>
